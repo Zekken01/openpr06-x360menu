@@ -1,7 +1,7 @@
 From 7decfd57cc76d81c962138491c76d8965c07382c Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 19:22:51 -0500
-Subject: [PATCH 05/20] Session: 360 save slots use safe file names and show
+Subject: [PATCH 05/21] Session: 360 save slots use safe file names and show
  their previews
 
 Save slots are X360_Slot_N (a name with spaces is refused as unsafe);

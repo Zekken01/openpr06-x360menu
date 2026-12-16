@@ -1,7 +1,7 @@
 From 09b6736b118cebb542675536a0ef09215698491f Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 18:54:52 -0500
-Subject: [PATCH 01/20] UI: Xbox 360 (Venom) pad-focus menus
+Subject: [PATCH 01/21] UI: Xbox 360 (Venom) pad-focus menus
 
 Adds what the Xbox 360 Prey menu scripts need to run as a mod's
 mainmenu.gui:

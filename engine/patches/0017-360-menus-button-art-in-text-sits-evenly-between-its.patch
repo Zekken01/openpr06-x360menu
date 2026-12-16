@@ -1,7 +1,7 @@
 From 3e6cdd98b88e36d4105b478a33b3d33aa4c610b7 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 08:03:45 -0500
-Subject: [PATCH 17/20] 360 menus: button art in text sits evenly between its
+Subject: [PATCH 17/21] 360 menus: button art in text sits evenly between its
  spaces
 
 The 360 fonts' letters stand a little past their pen position and the

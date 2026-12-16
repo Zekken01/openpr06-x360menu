@@ -1,0 +1,115 @@
+From 317d07161210dda3281d8a5d252ddbafeacb5290 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 15:18:10 -0500
+Subject: [PATCH 21/21] 360 menus: venomStyle sliders, mouse clicks on choice
+ rows
+
+- venomStyle sliders draw as the 360 drew them (from its exe): a 2-unit
+  line at the value in the fore colour, the track right of it in the
+  hover colour, no thumb. The brightness, gamma and volume bars showed
+  no value before.
+- A mouse click on a choice row steps it left or right by the half of
+  the row it lands on. It ran the row's onAction (the 360's A), which on
+  the create pages starts the match.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/SliderWindow.cpp | 23 +++++++++++++++++++++++
+ src/ui/SliderWindow.h   |  3 +++
+ src/ui/Window.cpp       | 11 +++++++++++
+ 3 files changed, 37 insertions(+)
+
+diff --git a/src/ui/SliderWindow.cpp b/src/ui/SliderWindow.cpp
+index b6a9d10d6..bce62f69e 100644
+--- a/src/ui/SliderWindow.cpp
++++ b/src/ui/SliderWindow.cpp
+@@ -70,6 +70,7 @@ void idSliderWindow::CommonInit() {
+ 
+ 	verticalFlip = false;
+ 	volumeSlider = false;
++	venomStyle = false;
+ 	thumbWidth = 0.0f;
+ 	thumbHeight = 0.0f;
+ 	lastValue = 0.0f;
+@@ -115,6 +116,10 @@ bool idSliderWindow::ParseInternalVar(const char *_name, idParser *src) {
+ 		volumeSlider = src->ParseBool();
+ 		return true;
+ 	}
++	if (idStr::Icmp(_name, "venomStyle") == 0) {
++		venomStyle = src->ParseBool();
++		return true;
++	}
+ 	if (idStr::Icmp(_name, "scrollbar") == 0) {
+ 		scrollbar = src->ParseBool();
+ 		return true;
+@@ -310,6 +315,11 @@ void idSliderWindow::SetValue(float _value) {
+ }
+ 
+ void idSliderWindow::UpdateThumbMetrics( const idRectangle& sliderRect ) {
++	if ( venomStyle ) {
++		thumbWidth = vertical ? sliderRect.w : 2.0f;
++		thumbHeight = vertical ? 2.0f : sliderRect.h;
++		return;
++	}
+ 	if ( thumbMat == NULL ) {
+ 		thumbWidth = thumbHeight = 0.0f;
+ 		return;
+@@ -383,6 +393,19 @@ void idSliderWindow::Draw(int time, float x, float y) {
+ 		hover = true;
+ 	}
+ 
++	if ( venomStyle ) {
++		// As the 360 drew it: the value line, then the rest of the track
++		// shaded.
++		if ( vertical ) {
++			dc->DrawFilledRect( drawRect.x, thumbRect.y, drawRect.w, thumbRect.h, foreColor );
++			dc->DrawFilledRect( drawRect.x, thumbRect.y + thumbRect.h, drawRect.w, drawRect.Bottom() - ( thumbRect.y + thumbRect.h ), hoverColor );
++		} else {
++			dc->DrawFilledRect( thumbRect.x, drawRect.y, thumbRect.w, drawRect.h, foreColor );
++			dc->DrawFilledRect( thumbRect.x + thumbRect.w, drawRect.y, drawRect.Right() - ( thumbRect.x + thumbRect.w ), drawRect.h, hoverColor );
++		}
++		return;
++	}
++
+ 	dc->DrawMaterial(thumbRect.x, thumbRect.y, thumbRect.w, thumbRect.h, thumbMat, color);
+ 	if ( !scrollbar && ( flags & WIN_FOCUS ) ) {
+ 		dc->DrawRect(thumbRect.x+1.0f, thumbRect.y+1.0f, thumbRect.w-2.0f, thumbRect.h-2.0f, 1.0f, color);
+diff --git a/src/ui/SliderWindow.h b/src/ui/SliderWindow.h
+index 547d2f36f..08487b6c9 100644
+--- a/src/ui/SliderWindow.h
++++ b/src/ui/SliderWindow.h
+@@ -89,6 +89,9 @@ public:
+ private:
+ 	bool				verticalFlip;
+ 	bool				volumeSlider;
++	// The 360's look: a 2-unit line at the value in the fore colour, the
++	// track right of it covered in the hover colour, and no thumb.
++	bool				venomStyle;
+ 	bool				scrollbar;
+ 	idWindow *			buddyWin;
+ 	idStr				thumbShader;
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index e05e6a0b5..310d003c3 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8204,6 +8204,17 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 			}
+ 			VenomSetFocus( item );
+ 		}
++		// A click on a choice steps it like the pad's left or right, by the
++		// half of the row it lands on. Its own click handling would run its
++		// onAction, the 360's A, which on the create pages starts the match.
++		if ( dynamic_cast<idChoiceWindow *>( item ) != NULL ) {
++			if ( event->evValue2 ) {
++				sysEvent_t step = *event;
++				step.evValue = gui->CursorX() < item->actualX + item->drawRect.w * 0.5f ? K_LEFTARROW : K_RIGHTARROW;
++				VenomHandleEvent( &step, updateVisuals );
++			}
++			return true;
++		}
+ 		if ( event->evValue2 && ( item->flags & WIN_HOLDCAPTURE ) ) {
+ 			SetCapture( item );
+ 		}
+-- 
+2.56.1.windows.1
+
