@@ -171,7 +171,6 @@ def convert_sounds(dump, out, ffmpeg):
 
 STRING_RE = re.compile(r'^\s*"(#str_\d+)"\s*"((?:[^"\\]|\\.)*)"', re.M)
 # The 360 strings name pad buttons with 0xA3 and the registerButton index.
-PAD_GLYPH_TEXT = ['A', 'B', 'X', 'Y', 'LT', 'RT', 'LB', 'RB', 'LS', 'RS']
 
 
 def pc_string_ids(install):
@@ -194,7 +193,8 @@ def x360_strings(text, skip):
         sid, val = m.group(1), m.group(2)
         if sid in skip:
             continue
-        val = re.sub('\xa3([0-9])', lambda g: '[' + PAD_GLYPH_TEXT[int(g.group(1))] + ']', val)
+        # the engine draws ^ixaN with the 360's art for registerButton N
+        val = re.sub('\xa3([0-9])', lambda g: '^ixa' + g.group(1), val)
         out.append('\t"%s"\t"%s"' % (sid, val))
     for sid, val in menu_patches.STRINGS.items():
         out.append('\t"%s"\t"%s"' % (sid, val))
