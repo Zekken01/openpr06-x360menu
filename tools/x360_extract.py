@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpak  # noqa: E402
 import gbg  # noqa: E402
 import guipp  # noqa: E402
-import ppm  # noqa: E402
+import ppm
+import menu_patches  # noqa: E402
 
 GUIS = ['mainmenu.gui', 'mpmain.gui', 'msg.gui', 'netmenu.gui', 'scoreboard.gui',
         'venom_map/loading.gui', 'venom_map/wloading.gui',
@@ -164,6 +165,8 @@ def x360_strings(text, skip):
             continue
         val = re.sub('\xa3([0-9])', lambda g: '[' + PAD_GLYPH_TEXT[int(g.group(1))] + ']', val)
         out.append('\t"%s"\t"%s"' % (sid, val))
+    for sid, val in menu_patches.STRINGS.items():
+        out.append('\t"%s"\t"%s"' % (sid, val))
     out.append('}')
     return '\n'.join(out) + '\n'
 
@@ -194,7 +197,7 @@ def main():
         src = WIDE_LAYOUTS.get(g, g)
         text = dump.read('guis/' + src).decode('latin1')
         models.update(m.group(1).lower() for m in MODEL_RE.finditer(text))
-        write(out, key, gui_text(text).encode('latin1'))
+        write(out, key, menu_patches.patch_gui(g, gui_text(text)).encode('latin1'))
     for d in GUI_FRAGMENT_DIRS:
         for key in dump.names(d):
             text = dump.read(key).decode('latin1')
