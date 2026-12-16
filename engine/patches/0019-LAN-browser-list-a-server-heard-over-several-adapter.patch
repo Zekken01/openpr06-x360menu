@@ -1,0 +1,108 @@
+From eca1cf00b1310f69a6ab40926b91e5f38b2bf5d9 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 09:33:37 -0500
+Subject: [PATCH 19/19] LAN browser: list a server heard over several adapters
+ once
+
+A LAN scan reaches a host on every adapter that carries the broadcast, and
+the host answers on each. Replies were merged only when one came from an
+IPv6 link-local address, so a host also reached over a VPN's IPv4 and a
+routable IPv6 address (Radmin, Tailscale) was listed twice.
+
+The server now puts a number it picks once per process in its info replies
+(si_serverId, kept in the browser keys so it always fits), and the scan
+merges replies that carry the same one. Servers without it keep the old
+rule. The kept address is IPv4 first, then routable IPv6, then link-local.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/async/AsyncServer.cpp  | 17 ++++++++++++++++-
+ src/framework/async/OutOfBandReply.h |  1 +
+ src/framework/async/ServerScan.cpp   | 16 ++++++++++++++--
+ 3 files changed, 31 insertions(+), 3 deletions(-)
+
+diff --git a/src/framework/async/AsyncServer.cpp b/src/framework/async/AsyncServer.cpp
+index 2343f846d..f87e43b9a 100644
+--- a/src/framework/async/AsyncServer.cpp
++++ b/src/framework/async/AsyncServer.cpp
+@@ -3795,6 +3795,20 @@ void idAsyncServer::ProcessRemoteConsole2Message( const netadr_t from, const idB
+ idAsyncServer::ProcessGetInfoMessage
+ ==================
+ */
++// openPR06: a number this server process picks once and puts in its info
++// replies (si_serverId), so a LAN scan that hears one host over several
++// adapters (IPv4, IPv6, a VPN) lists it once.
++static const char *AsyncServer_ServerId() {
++	static char id[ 9 ];
++	if ( id[ 0 ] == '\0' ) {
++		idRandom random( Sys_Milliseconds() ^ static_cast<int>( reinterpret_cast<intptr_t>( id ) ) ^ static_cast<int>( static_cast<long long>( Sys_GetClockTicks() ) ) );
++		const unsigned int value = ( static_cast<unsigned int>( random.RandomInt( 0x10000 ) ) << 16 ) |
++			static_cast<unsigned int>( random.RandomInt( 0x10000 ) );
++		idStr::snPrintf( id, sizeof( id ), "%08x", value );
++	}
++	return id;
++}
++
+ void idAsyncServer::ProcessGetInfoMessage( const netadr_t from, const idBitMsg &msg ) {
+ 	int			i, challenge;
+ 	idBitMsg	outMsg;
+@@ -3821,7 +3835,8 @@ void idAsyncServer::ProcessGetInfoMessage( const netadr_t from, const idBitMsg &
+ 	// (OutOfBandReply.h). The browser's keys and the player list come first:
+ 	// names are cut only if those alone would not fit, and the other keys fill
+ 	// what is left.
+-	const idDict &serverInfo = sessLocal.mapSpawnData.serverInfo;
++	idDict serverInfo = sessLocal.mapSpawnData.serverInfo;
++	serverInfo.Set( "si_serverId", AsyncServer_ServerId() );
+ 	int requiredDictBytes = idOutOfBandReply::DICT_END_BYTES;
+ 	for ( i = 0; i < serverInfo.GetNumKeyVals(); i++ ) {
+ 		const idKeyValue *kv = serverInfo.GetKeyVal( i );
+diff --git a/src/framework/async/OutOfBandReply.h b/src/framework/async/OutOfBandReply.h
+index 59aa0956a..e082b363d 100644
+--- a/src/framework/async/OutOfBandReply.h
++++ b/src/framework/async/OutOfBandReply.h
+@@ -47,6 +47,7 @@ static const char *const BROWSER_KEYS[] = {
+ 	"fs_game", "fs_game_base", "net_serverDedicated", "si_repeater", "si_idleServer", "si_mapName",
+ 	"si_entityFilter", "si_fragLimit", "si_timeLimit", "si_captureLimit", "si_controlTime", "si_roundLimit",
+ 	"si_modifiers", "si_spectators", "si_teamDamage", "si_autobalance", "sv_punkbuster", "devmap",
++	"si_serverId",
+ };
+ static constexpr int BROWSER_KEY_COUNT = static_cast<int>( sizeof( BROWSER_KEYS ) / sizeof( BROWSER_KEYS[0] ) );
+ 
+diff --git a/src/framework/async/ServerScan.cpp b/src/framework/async/ServerScan.cpp
+index e302f663a..f97193be7 100644
+--- a/src/framework/async/ServerScan.cpp
++++ b/src/framework/async/ServerScan.cpp
+@@ -443,7 +443,18 @@ static bool ServerScan_IsLinkLocal6( const netadr_t &adr ) {
+ 	return adr.type == NA_IP6 && adr.ip6[ 0 ] == 0xfe && ( adr.ip6[ 1 ] & 0xc0 ) == 0x80;
+ }
+ 
++static int ServerScan_AddressRank( const netadr_t &adr ) {
++	return adr.type != NA_IP6 ? 0 : ( ServerScan_IsLinkLocal6( adr ) ? 2 : 1 );
++}
++
++// A server that names itself (si_serverId) is matched by that: one host heard
++// over two IPv4 adapters, or IPv4 and a routable IPv6 one, is one server.
+ static bool ServerScan_SameLanServer( const networkServer_t &listed, const networkServer_t &reply ) {
++	const char *listedId = listed.serverInfo.GetString( "si_serverId" );
++	const char *replyId = reply.serverInfo.GetString( "si_serverId" );
++	if ( listedId[ 0 ] != '\0' && replyId[ 0 ] != '\0' ) {
++		return listed.adr.port == reply.adr.port && idStr::Cmp( listedId, replyId ) == 0;
++	}
+ 	if ( listed.adr.port != reply.adr.port || listed.clients != reply.clients ||
+ 		( !ServerScan_IsLinkLocal6( listed.adr ) && !ServerScan_IsLinkLocal6( reply.adr ) ) ) {
+ 		return false;
+@@ -501,8 +512,9 @@ int idServerScan::InfoResponse( networkServer_t &server ) {
+ 		}
+ 		for ( int i = 0; i < Num() ; i++ ) {
+ 			if ( ServerScan_SameLanServer( (*this)[ i ], server ) ) {
+-				// The IPv4 address is the one to show and to join by.
+-				if ( ServerScan_IsLinkLocal6( (*this)[ i ].adr ) && !ServerScan_IsLinkLocal6( server.adr ) ) {
++				// The IPv4 address is the one to show and to join by, then a
++				// routable IPv6 one.
++				if ( ServerScan_AddressRank( server.adr ) < ServerScan_AddressRank( (*this)[ i ].adr ) ) {
+ 					(*this)[ i ].adr = server.adr;
+ 					(*this)[ i ].ping = server.ping;
+ 					++revision;
+-- 
+2.56.1.windows.1
+

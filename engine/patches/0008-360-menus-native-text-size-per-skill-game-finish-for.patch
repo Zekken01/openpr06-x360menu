@@ -1,7 +1,7 @@
 From ade7b0ab22426a49d5d0e37009d3f94623b39d72 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 20:17:50 -0500
-Subject: [PATCH 08/18] 360 menus: native text size, per-skill game finish for
+Subject: [PATCH 08/19] 360 menus: native text size, per-skill game finish for
  the galleries
 
 The 360 menus' text drew at 2/3 size, a scale picked while their windows
