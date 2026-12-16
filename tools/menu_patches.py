@@ -21,8 +21,8 @@ STRINGS = {EXIT_GAME_TEXT: 'EXIT GAME', EXIT_CONFIRM_TEXT: 'Exit Prey and return
 # in its units. A label sits 19,12 into its bar, as the talon's do.
 EXTRA_ITEMS = (
     # name, bar, label text, bar position, middle width
-    ('ExitGame', 'MenuBar6', EXIT_GAME_TEXT, (-89, 386), 140),
-    ('Mods', 'MenuBar7', MODS_TEXT, (555, 386), 80),
+    ('ExitGame', 'MenuBar6', EXIT_GAME_TEXT, (-89, 398), 140),
+    ('Mods', 'MenuBar7', MODS_TEXT, (555, 398), 80),
 )
 
 FADE_RE = re.compile(r'(transition|set)\s+"Extras::forecolor"\s+("[^"]*"|\w+)(?:\s+("[^"]*"|\w+)\s+("[^"]*"|\w+))?')
