@@ -15,8 +15,8 @@ STRINGS = {EXIT_GAME_TEXT: 'EXIT GAME', EXIT_CONFIRM_TEXT: 'Exit Prey and return
 BAR6_POS = (257, 367)
 OPTION6RECT = '276,379,500,24'
 # The main menu sizes each bar to its label (BARRECT_MAINMENU*).
-BAR6_MIDDLE = '40,0,140,40'
-BAR6_RIGHT = '180,0,40,40'
+BAR6_MIDDLE = '40,0,108,40'
+BAR6_RIGHT = '148,0,40,40'
 # A hook like OPTIONS's, as far left of its bar as theirs.
 HOOK_RECT = '234,357,43,86'
 BAR6_FADED = ('MenuBar6L', 'MenuBar6M', 'MenuBar6R', 'ExitGameHook')
