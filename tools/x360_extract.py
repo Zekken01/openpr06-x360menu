@@ -22,7 +22,9 @@ import guipp  # noqa: E402
 import ppm
 import menu_patches  # noqa: E402
 
-GUIS = ['mainmenu.gui', 'mpmain.gui', 'msg.gui', 'netmenu.gui', 'scoreboard.gui',
+# In-game multiplayer keeps the PC's GUIs (mpmain, netmenu, scoreboard): the
+# 360's were built around Xbox Live lobbies and gamertags.
+GUIS = ['mainmenu.gui', 'msg.gui',
         'venom_map/loading.gui', 'venom_map/wloading.gui',
         'venom_map/restart.gui', 'venom_map/wrestart.gui']
 GUI_FRAGMENT_DIRS = ['guis/mainmenu/']
