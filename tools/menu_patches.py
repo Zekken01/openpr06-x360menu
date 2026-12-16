@@ -142,17 +142,6 @@ def mods_box(text):
     return text[:b] + '\n' + box + text[b:]
 
 
-def solid_box(text):
-    """The quit box's face lets the labels under it show through; a dark
-    backing inside its frame hides them."""
-    a, b = block(text, 'QuitConfirmBG')
-    box = text[a:b]
-    i = box.index('{') + 1
-    backing = ('\n\t\t\t\t\twindowDef QuitConfirmBacking\n\t\t\t\t\t{\n\t\t\t\t\t\trect\t\t6,6,468,108\n'
-               '\t\t\t\t\t\tbackcolor\t0,0,0,0.9\n\t\t\t\t\t\tvisible\t\t1\n\t\t\t\t\t}')
-    return text[:a] + box[:i] + backing + box[i:] + text[b:]
-
-
 def boxes_on_top(text):
     """The quit and MODS boxes move to the end of Menus, their parent, so they
     draw over the main menu's labels, which come after them."""
@@ -208,7 +197,6 @@ def exit_game(text):
     text = replace_once(text, '\t\t\twindowDef MainMenu\n\t\t\t{\n\t\t\t\trect\t113,32,633,448\n',
                         '\t\t\twindowDef MainMenu\n\t\t\t{\n\t\t\t\trect\t113,32,633,448\n\t\t\t\tnoclip\t1\n')
 
-    text = solid_box(text)
     text = mods_box(text)
     text = boxes_on_top(text)
 
