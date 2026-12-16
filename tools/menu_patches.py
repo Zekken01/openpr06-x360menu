@@ -17,8 +17,8 @@ OPTION6RECT = '276,379,500,24'
 # The main menu sizes each bar to its label (BARRECT_MAINMENU*).
 BAR6_MIDDLE = '40,0,108,40'
 BAR6_RIGHT = '148,0,40,40'
-# A hook like OPTIONS's, as far left of its bar as theirs.
-HOOK_RECT = '234,357,43,86'
+# EXTRAS's hook (Curve5), as far left of its bar as that one.
+HOOK_RECT = '207,362,172,86'
 BAR6_FADED = ('MenuBar6L', 'MenuBar6M', 'MenuBar6R', 'ExitGameHook')
 
 FADE_RE = re.compile(r'(transition|set)\s+"Extras::forecolor"\s+("[^"]*"|\w+)(?:\s+("[^"]*"|\w+)\s+("[^"]*"|\w+))?')
@@ -122,7 +122,7 @@ def exit_game(text):
         pa, pb = block(bar, part)
         bar = bar[:pa] + replace_once(bar[pa:pb], 'matcolor\t1,1,1,1', 'matcolor\t1,1,1,0') + bar[pb:]
     hook = ('\t\t\t\twindowDef ExitGameHook\n\t\t\t\t{\n\t\t\t\t\trect\t%s\n\t\t\t\t\tvisible\t1\n'
-            '\t\t\t\t\tbackground\t"guis/assets/hawk4/talonkit03"\n\t\t\t\t\tmatcolor\t1,1,1,0\n\t\t\t\t}\n' % HOOK_RECT)
+            '\t\t\t\t\tbackground\t"guis/assets/hawk4/talonkit01"\n\t\t\t\t\tmatcolor\t1,1,1,0\n\t\t\t\t}\n' % HOOK_RECT)
     a, b = block(text, 'ExitGame')
     text = text[:a] + hook + bar + '\n' + text[a:]
 
