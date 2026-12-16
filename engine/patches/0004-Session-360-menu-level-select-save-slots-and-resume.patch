@@ -1,7 +1,7 @@
 From ebd1a432913ef9195c127aa489853e0e73501992 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 19:14:53 -0500
-Subject: [PATCH 04/19] Session: 360 menu level select, save slots and resume
+Subject: [PATCH 04/20] Session: 360 menu level select, save slots and resume
 
 The 360 menu's single-player commands, on openPR06's chapters and saves:
 the level select's five act openers follow the reached chapters and start

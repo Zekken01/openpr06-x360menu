@@ -1,0 +1,260 @@
+From 3a67c70fbccc1931a1968e7ba48e837f4e88ee97 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 10:16:35 -0500
+Subject: [PATCH 20/20] 360 menus: XBOX LIVE is openPR06's internet play
+
+- XBOX LIVE opens (the menu is always signed in, storageLocked 2).
+- Quick Match scans the internet servers and joins the best open one
+  (no password, room left, players first, then ping), or offers to
+  create a match, as the 360 did when none was found.
+- Custom Match lists Deathmatch or Team DM internet servers (the
+  browser's game type filter).
+- Create Match starts an internet server; its private slots are
+  si_privatePlayers, kept within the player count.
+- System Link's create now sets net_LANServer itself.
+- 360 menus' choices run their own named events, the focused one only:
+  the create pages' map and frag limit rows step over Team Damage when it
+  does not apply (they stopped there before, on System Link too).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_menu.cpp     |  3 ++
+ src/framework/Session_venom.cpp    | 71 ++++++++++++++++++++++++++++--
+ src/framework/async/ServerScan.cpp | 42 ++++++++++++++++++
+ src/framework/async/ServerScan.h   |  7 +++
+ src/ui/ChoiceWindow.cpp            |  7 +++
+ 5 files changed, 127 insertions(+), 3 deletions(-)
+
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 44147661c..6d7556ae5 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -2609,6 +2609,9 @@ void idSessionLocal::StartMenu( bool playIntro ) {
+ 			guiMainMenu->InitFromFile( menuFile.c_str(), true, true );
+ 			venomMenuRebuilt = true;
+ 		}
++		// 2: signed in to Xbox Live with a storage device, which lets XBOX
++		// LIVE (openPR06's internet play) open.
++		guiMainMenu->SetStateInt( "storageLocked", 2 );
+ 	}
+ 
+ 	if ( guiActive == guiMainMenu && !venomMenuRebuilt ) {
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index d5c5df409..7ea5223d9 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -265,10 +265,25 @@ void Session_SelectPlayerModel( idUserInterface *gui, const int time, const int
+ // The 360's create-match options the PC game has no cvar for.
+ static idCVar si_mapNumber( "si_mapNumber", "0", CVAR_GUI | CVAR_INTEGER, "Xbox 360 menu: the chosen map's place in the game type's map list" );
+ static idCVar si_mapName( "si_mapName", "", CVAR_GUI, "Xbox 360 menu: the chosen map's name" );
+-static idCVar si_privateSlots( "si_privateSlots", "0", CVAR_GUI | CVAR_INTEGER, "Xbox 360 menu: Xbox Live private slots (unused)" );
++static idCVar si_privateSlots( "si_privateSlots", "0", CVAR_GUI | CVAR_INTEGER, "Xbox 360 menu: XBOX LIVE Create Match's private slots (si_privatePlayers)" );
++extern idCVar gui_filter_gameType;
+ 
+ // The multiplayer maps of the chosen game type, as Create Server lists them
+ // (copies: GetMapDecl fills one dictionary for every map).
++// Quick Match's scan has ended: join the best server, or offer to create a
++// match (the 360's "No matches available" box).
++static void VenomQuickMatchScanned( void ) {
++	idUserInterface *gui = sessLocal.guiMainMenu;
++	if ( gui == NULL || sessLocal.GetActiveMenu() != gui ) {
++		return;
++	}
++	if ( idAsyncNetwork::client.serverList.SelectQuickMatch() ) {
++		gui->HandleNamedEvent( "QuickJoin" );
++	} else {
++		gui->HandleNamedEvent( "ServerBad" );
++	}
++}
++
+ static void VenomMultiplayerMaps( idList<idDict> &maps ) {
+ 	const char *gameType = cvarSystem->GetCVarString( "si_gameType" );
+ 	if ( gameType[0] == '\0' || !idStr::Icmp( gameType, "singleplayer" ) ) {
+@@ -546,7 +561,7 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_handleProfileChange" ) ) {
+-		gui->SetStateInt( "storageLocked", 1 );
++		gui->SetStateInt( "storageLocked", 2 );
+ 		gui->HandleNamedEvent( "ProfileOK" );
+ 		return true;
+ 	}
+@@ -652,6 +667,51 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		gui->HandleNamedEvent( "venom_AsyncEnd" );
+ 		return true;
+ 	}
++	// --- XBOX LIVE: openPR06's internet servers ---
++	if ( !idStr::Icmp( cmd, "venom_refreshLiveServers" ) || !idStr::Icmp( cmd, "venom_quickmatch" ) ) {
++		const bool quick = !idStr::Icmp( cmd, "venom_quickmatch" );
++		idServerScan &servers = idAsyncNetwork::client.serverList;
++		servers.GUIConfig( gui, "serverlist" );
++		servers.SetVenomRows( true );
++		servers.SetPlayerSearch( "" );
++		servers.GUIInit();
++		gui->SetStateBool( "lanSet", false );
++		if ( quick ) {
++			// Any game type; the list joins the best match when the scan ends.
++			gui_filter_gameType.SetInteger( 0 );
++			servers.SetScanEndHandler( VenomQuickMatchScanned );
++		} else {
++			servers.SetScanEndHandler( NULL );
++		}
++		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "NETScan" );
++		if ( !quick ) {
++			gui->HandleNamedEvent( "venom_AsyncEnd" );
++		}
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_filterType" ) ) {
++		// Custom Match: Deathmatch (0) or Team DM (1), the browser's filter.
++		gui_filter_gameType.SetInteger( ( parms.Num() > 0 ? atoi( parms[ 0 ] ) : 0 ) + 1 );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_filterRanked" ) || !idStr::Icmp( cmd, "venom_showHostGamercard" ) ||
++		 !idStr::Icmp( cmd, "serverList" ) ) {
++		// No ranked play or gamer cards on PC; the list follows its own selection.
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_capPrivateSlots" ) || !idStr::Icmp( cmd, "venom_capPrivateSlots2" ) ) {
++		// Private slots stay within the player count; stepping past either end
++		// of the choice wraps round (its list starts at -1 for that).
++		const int maxPlayers = cvarSystem->GetCVarInteger( "si_maxPlayers" );
++		int slots = si_privateSlots.GetInteger();
++		if ( !idStr::Icmp( cmd, "venom_capPrivateSlots2" ) ) {
++			slots = slots < 0 ? maxPlayers : ( slots > maxPlayers ? 0 : slots );
++		} else {
++			slots = idMath::ClampInt( 0, maxPlayers, slots );
++		}
++		si_privateSlots.SetInteger( slots );
++		return true;
++	}
+ 	if ( !idStr::Icmp( cmd, "venom_LobbyCount" ) ) {
+ 		idAsyncNetwork::client.serverList.GUIUpdateSelected();
+ 		return true;
+@@ -712,7 +772,8 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		gui->HandleNamedEvent( team ? "TeamDamagePermitted" : "TeamDamageDenied" );
+ 		return true;
+ 	}
+-	if ( !idStr::Icmp( cmd, "venom_LANCreate" ) ) {
++	if ( !idStr::Icmp( cmd, "venom_LANCreate" ) || !idStr::Icmp( cmd, "venom_LiveLobbyCreate" ) ) {
++		const bool internet = !idStr::Icmp( cmd, "venom_LiveLobbyCreate" );
+ 		// The 360 gathered players in a lobby first; a PC server takes them
+ 		// as they join, so the match starts at once.
+ 		idList<idDict> maps;
+@@ -723,6 +784,10 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		const int index = idMath::ClampInt( 0, maps.Num() - 1, si_mapNumber.GetInteger() );
+ 		cvarSystem->SetCVarString( "si_map", maps[ index ].GetString( "path" ) );
+ 		cvarSystem->SetCVarBool( "si_usePass", false );
++		// System Link stays on the LAN; XBOX LIVE's match is an internet
++		// server, its private slots openPR06's.
++		cvarSystem->SetCVarBool( "net_LANServer", !internet );
++		cvarSystem->SetCVarInteger( "si_privatePlayers", internet ? idMath::ClampInt( 0, cvarSystem->GetCVarInteger( "si_maxPlayers" ), si_privateSlots.GetInteger() ) : 0 );
+ 		cmdSystem->BufferCommandText( CMD_EXEC_INSERT, "spawnServer\n" );
+ 		return true;
+ 	}
+diff --git a/src/framework/async/ServerScan.cpp b/src/framework/async/ServerScan.cpp
+index f97193be7..98331cfbc 100644
+--- a/src/framework/async/ServerScan.cpp
++++ b/src/framework/async/ServerScan.cpp
+@@ -338,6 +338,7 @@ idServerScan::idServerScan
+ idServerScan::idServerScan( ) {
+ 	m_pGUI = NULL;
+ 	venomRows = false;
++	scanEndHandler = NULL;
+ 	listGUI = NULL;
+ 	favoritesLoaded = false;
+ 	m_sort = SORT_PING;
+@@ -604,6 +605,47 @@ void idServerScan::EndServers( ) {
+ 	l_serverScan = this;
+ 	m_sortedServers.Sort( idServerScan::Cmp );
+ 	ApplyFilter();
++	if ( scanEndHandler != NULL ) {
++		scanEndHandler_t handler = scanEndHandler;
++		scanEndHandler = NULL;
++		handler();
++	}
++}
++
++/*
++================
++idServerScan::SelectQuickMatch
++================
++*/
++bool idServerScan::SelectQuickMatch( void ) {
++	if ( m_filterPending ) {
++		ApplyFilter();
++	}
++	if ( !listGUI || !listGUI->IsConfigured() || !m_pGUI ) {
++		return false;
++	}
++	int best = -1;
++	for ( int row = 0; row < m_visibleServers.Num(); row++ ) {
++		const networkServer_t &serv = (*this)[ m_visibleServers[ row ] ];
++		const int maxPlayers = serv.serverInfo.GetInt( "si_maxPlayers", "0" );
++		if ( serv.serverInfo.GetBool( "si_usePass" ) || ( maxPlayers > 0 && serv.clients >= maxPlayers ) ) {
++			continue;
++		}
++		if ( best < 0 ) {
++			best = row;
++			continue;
++		}
++		const networkServer_t &other = (*this)[ m_visibleServers[ best ] ];
++		if ( ( serv.clients > 0 ) != ( other.clients > 0 ) ? serv.clients > 0 : serv.ping < other.ping ) {
++			best = row;
++		}
++	}
++	if ( best < 0 ) {
++		return false;
++	}
++	listGUI->SetSelection( best );
++	GUIUpdateSelected();
++	return true;
+ } 
+ 
+ /*
+diff --git a/src/framework/async/ServerScan.h b/src/framework/async/ServerScan.h
+index 119e6e89e..b577bd458 100644
+--- a/src/framework/async/ServerScan.h
++++ b/src/framework/async/ServerScan.h
+@@ -117,6 +117,12 @@ public:
+ 	void				GUIConfig( idUserInterface *pGUI, const char *name );
+ 	// The Xbox 360 menu's System Link list: its own row layout (GUIAdd).
+ 	void				SetVenomRows( bool venom ) { venomRows = venom; }
++	// The 360 menus' Quick Match: run once, when the scan under way ends.
++	typedef void		( *scanEndHandler_t )( void );
++	void				SetScanEndHandler( scanEndHandler_t handler ) { scanEndHandler = handler; }
++	// Picks the listed server a Quick Match joins: room for one more, no
++	// password, players first, then the lowest ping. False if none.
++	bool				SelectQuickMatch( void );
+ 						// update the GUI fields with information about the currently selected server
+ 	void				GUIUpdateSelected( void );
+ 	void				GUIInit();
+@@ -260,6 +266,7 @@ private:
+ 	int					scanned;			// servers the last completed scan covered; -1 until one completes
+ 
+ 	bool				venomRows;
++	scanEndHandler_t	scanEndHandler;
+ 	idStr				listName;			// the stock list's name (GUIConfig), whose _hover the list draws
+ 	int					hoverOverride;		// see SetHoverOverride
+ 	int					tooltipServer;		// the server the tooltip shows (-1 none, -2 to publish again)
+diff --git a/src/ui/ChoiceWindow.cpp b/src/ui/ChoiceWindow.cpp
+index eb0fa09c3..e409bb572 100644
+--- a/src/ui/ChoiceWindow.cpp
++++ b/src/ui/ChoiceWindow.cpp
+@@ -180,6 +180,13 @@ void idChoiceWindow::RunNamedEvent( const char* eventName ) {
+ 	if ( eventName == NULL ) {
+ 		return;
+ 	}
++	// The 360 menus' choices answer named events of their own (the create
++	// pages' rows step over Team Damage when the engine says it does not
++	// apply); a choice ran only its cvar events. Several rows answer the
++	// same event, and only the one with the focus asked.
++	if ( gui != NULL && gui->VenomPad() && ( flags & WIN_FOCUS ) ) {
++		idWindow::RunNamedEvent( eventName );
++	}
+ 	idStr event, group;
+ 	
+ 	if ( !idStr::Cmpn( eventName, "cvar read ", 10 ) ) {
+-- 
+2.56.1.windows.1
+

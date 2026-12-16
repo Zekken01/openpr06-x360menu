@@ -381,8 +381,29 @@ def no_marketplace(text):
     return text[:a] + win + text[b:]
 
 
+def live_pc(text):
+    """XBOX LIVE opens openPR06's internet play. RANKED MATCH and STATISTICS
+    (Xbox Live's rankings and leaderboards) have nothing on PC: they stay
+    grey and up and down step over them."""
+    def grey(m):
+        return m.group(0).replace('"1 1 1 1"', '".5 .5 .5 1"')
+    text, n = re.subn(r'(?:transition|set) "(?:RankedMatch|Statistics)::forecolor"[^\n]*', grey, text)
+    assert n >= 20, n
+    # No gamer cards on PC: the join list's X prompt never shows.
+    for name in ('HostGamercardGraphic', 'HostGamercardText'):
+        a, b = block(text, name)
+        win = replace_once(text[a:b], '\tvisible\t1\n', '\tvisible\t0\n')
+        text = text[:a] + win + text[b:]
+    a, b = block(text, 'StandardMatch')
+    win = replace_once(text[a:b], 'setFocus "RankedMatch";', 'setFocus "LiveSettings";')
+    text = text[:a] + win + text[b:]
+    a, b = block(text, 'LiveSettings')
+    win = replace_once(text[a:b], 'setFocus "Statistics";', 'setFocus "StandardMatch";')
+    return text[:a] + win + text[b:]
+
+
 def patch_gui(name, text):
-    patches = {'mainmenu.gui': lambda t: no_marketplace(exit_game(t)), 'venom_map/wrestart.gui': restart_quit_box}
+    patches = {'mainmenu.gui': lambda t: live_pc(no_marketplace(exit_game(t))), 'venom_map/wrestart.gui': restart_quit_box}
     if name in patches:
         nl = '\r\n' in text
         text = patches[name](text.replace('\r\n', '\n'))
