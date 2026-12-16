@@ -38,6 +38,8 @@ MOD_JSON = '''{
   "requiredopenPR06Version": "0.16.0"
 }
 '''
+WIDE_LAYOUTS = {'mainmenu.gui': 'widemenu.gui', 'venom_map/loading.gui': 'venom_map/wloading.gui',
+                'venom_map/restart.gui': 'venom_map/wrestart.gui'}
 MODEL_RE = re.compile(r'model\s+"([^"]+\.ase)"', re.I)
 
 
@@ -187,7 +189,10 @@ def main():
     models = set()
     for g in GUIS:
         key = 'guis/' + g
-        text = dump.read(key).decode('latin1')
+        # The 360 loaded the 16:9 layouts (widemenu, w*.gui) on a widescreen
+        # set, as every PC display now is.
+        src = WIDE_LAYOUTS.get(g, g)
+        text = dump.read('guis/' + src).decode('latin1')
         models.update(m.group(1).lower() for m in MODEL_RE.finditer(text))
         write(out, key, gui_text(text).encode('latin1'))
     for d in GUI_FRAGMENT_DIRS:
