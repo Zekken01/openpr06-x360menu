@@ -194,6 +194,20 @@ PC_SETTINGS = {
 }
 
 
+CONFIG_NUMBER_DROP = 24
+
+
+def config_numbers_unclipped(text):
+    """The controller pages' big faint layout number stood above the panel,
+    which cut its top off: it moves down onto it, and draws unclipped."""
+    for name in ('ButtonConfigNumber', 'ThumbsticksConfigNumber'):
+        a, b = block(text, name)
+        win = replace_once(text[a:b], '\t\t\t\t\tvisible\t1\n', '\t\t\t\t\tvisible\t1\n\t\t\t\t\tnoclip\t1\n')
+        win = replace_once(win, 'rect\t639,136,104,152', 'rect\t639,%d,104,152' % (136 + CONFIG_NUMBER_DROP))
+        text = text[:a] + win + text[b:]
+    return text
+
+
 def pc_settings(text):
     """The options the 360 kept in its own cvars write openPR06's."""
     for name, edits in PC_SETTINGS.items():
@@ -265,6 +279,7 @@ def exit_game(text):
     text = boxes_on_top(text)
     text = return_from_game(text)
     text = pc_settings(text)
+    text = config_numbers_unclipped(text)
 
     # The quit box asks its question; Yes quits out of a level, No returns to
     # whichever item opened it.
@@ -328,10 +343,27 @@ def patch_material(name, text):
     return text
 
 
+def restart_quit_box(text):
+    """The Game Over screen's quit box covers RESTART LEVEL and LOAD LAST SAVE
+    but for the gap between YES and NO, where LAST showed through its glass:
+    the two labels hide while it is up."""
+    a, b = block(text, 'QuitGame')
+    win = replace_once(text[a:b], '\t\t\t\tset "QuitConfirmBox::visible" "1";\n',
+                       '\t\t\t\tset "QuitConfirmBox::visible" "1";\n'
+                       '\t\t\t\tset "RestartLevel::visible" "0";\n\t\t\t\tset "LoadGame::visible" "0";\n')
+    text = text[:a] + win + text[b:]
+    a, b = block(text, 'QuitConfirmNo')
+    win = replace_once(text[a:b], '\t\t\t\t\tset "QuitConfirmBox::visible" "0";\n',
+                       '\t\t\t\t\tset "QuitConfirmBox::visible" "0";\n'
+                       '\t\t\t\t\tset "RestartLevel::visible" "1";\n\t\t\t\t\tset "LoadGame::visible" "1";\n')
+    return text[:a] + win + text[b:]
+
+
 def patch_gui(name, text):
-    if name == 'mainmenu.gui':
+    patches = {'mainmenu.gui': exit_game, 'venom_map/wrestart.gui': restart_quit_box}
+    if name in patches:
         nl = '\r\n' in text
-        text = exit_game(text.replace('\r\n', '\n'))
+        text = patches[name](text.replace('\r\n', '\n'))
         if nl:
             text = text.replace('\n', '\r\n')
     return text

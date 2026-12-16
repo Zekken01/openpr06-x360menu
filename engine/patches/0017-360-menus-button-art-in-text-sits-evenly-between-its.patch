@@ -1,0 +1,45 @@
+From 3e6cdd98b88e36d4105b478a33b3d33aa4c610b7 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 08:03:45 -0500
+Subject: [PATCH 17/17] 360 menus: button art in text sits evenly between its
+ spaces
+
+The 360 fonts' letters stand a little past their pen position and the
+button art did not, so the space before an icon looked narrower than the
+one after. The art moves a quarter of its width right (measured: 31 and
+31 pixels either side of the A on a locked gallery's message, from 23
+and 39).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/DeviceContext.cpp | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/src/ui/DeviceContext.cpp b/src/ui/DeviceContext.cpp
+index 7145bd54d..8ad8c07e6 100644
+--- a/src/ui/DeviceContext.cpp
++++ b/src/ui/DeviceContext.cpp
+@@ -569,6 +569,10 @@ static float dcTextShiftY = 0.0f;
+ // Embedded text icons' size against the font's capital height
+ // (SetTextIconScale): the 360 menus draw their button art larger than a capital.
+ static float dcTextIconScale = 1.0f;
++// The 360 fonts' letters stand a little past their pen position, and its
++// button art centred in its square did not: it sits this share of its width
++// to the right, so the spaces either side of it look alike (measured).
++static const float VENOM_TEXT_ICON_SHIFT = 0.25f;
+ // Scales the advance between wrapped text lines (SetTextLineSpacing).
+ static float dcTextLineSpacing = 1.0f;
+ 
+@@ -2942,7 +2946,8 @@ int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const
+ 							const float referenceHeight = referenceGlyph->height * dcTextIconScale;
+ 							const float iconWidth = GetIconDisplayWidth( *icon, referenceGlyph->height );
+ 							if ( iconWidth > 0.0f ) {
+-								float iconX = x;
++								// the 360 menus' button art (SetTextIconScale)
++								float iconX = dcTextIconScale != 1.0f ? x + iconWidth * scaledFont.renderScale * VENOM_TEXT_ICON_SHIFT : x;
+ 								// centred on the capitals it stands among
+ 								float iconY = openQ4_GlyphDrawY( y, scaledFont.renderScale, referenceGlyph ) -
+ 									( referenceHeight - referenceGlyph->height ) * 0.5f * scaledFont.renderScale;
+-- 
+2.56.1.windows.1
+
