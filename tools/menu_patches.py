@@ -150,6 +150,14 @@ def no_secret_level_list(text):
     return text[:a] + win + text[b:]
 
 
+def return_from_game(text):
+    """Back from a game the 360 menu ran IntroAnim2, which leaves the eye
+    without its fur and the screen dark; it plays the opening after Press
+    Start instead, ending on the main menu as it first appears."""
+    return replace_once(text, '\t\t\tresetTime "Anim_MenuMusic" "0";\n\t\t\tresetTime "IntroAnim2" "0";',
+                        '\t\t\tresetTime "Anim_MenuMusic" "0";\n\t\t\tresetTime "IntroAnim" "0";')
+
+
 def boxes_on_top(text):
     """The quit and MODS boxes move to the end of Menus, their parent, so they
     draw over the main menu's labels, which come after them."""
@@ -208,6 +216,7 @@ def exit_game(text):
     text = mods_box(text)
     text = no_secret_level_list(text)
     text = boxes_on_top(text)
+    text = return_from_game(text)
 
     # The quit box asks its question; Yes quits out of a level, No returns to
     # whichever item opened it.

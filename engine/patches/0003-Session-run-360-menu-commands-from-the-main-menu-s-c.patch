@@ -1,7 +1,7 @@
 From 738c3da1997cf2f6296423f6190abb39bd28e7ec Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 19:08:17 -0500
-Subject: [PATCH 03/13] Session: run 360 menu commands from the main menu's
+Subject: [PATCH 03/15] Session: run 360 menu commands from the main menu's
  command loop
 
 The hook sat in the restart menu's loop, so the 360 main menu's

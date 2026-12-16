@@ -1,0 +1,190 @@
+From fbbe26987fdeafebe8ae5d6bf427189adffda441 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 21:55:12 -0500
+Subject: [PATCH 14/15] WIP 360 menus: text clip grows by the 360 text shift;
+ 360 button art as text icons (drawn too small yet)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_venom.cpp | 39 +++++++++++++++++++++++++++++++--
+ src/ui/DeviceContext.cpp        |  4 ++++
+ src/ui/DeviceContext.h          |  2 ++
+ src/ui/UserInterface.cpp        | 29 ++++++++++++++++++++++++
+ src/ui/UserInterfaceLocal.h     |  1 +
+ src/ui/Window.cpp               |  9 ++++++++
+ 6 files changed, 82 insertions(+), 2 deletions(-)
+
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 7570fcea0..c918bd14c 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -94,7 +94,42 @@ static void VenomReadTips( void ) {
+ }
+ 
+ // The 360's tips name controls as %KeyBoundTo:<command>%; each becomes the
+-// key bound to the command, drawn as a key glyph.
++// key bound to the command as openPR06 picks it (the device last used),
++// drawn with the 360's button art for a controller button it has art for.
++static int VenomPadButtonIcon( int keyNum ) {
++	switch ( keyNum ) {
++		case K_JOY3: return 0;	// A
++		case K_JOY4: return 1;	// B
++		case K_JOY6: return 2;	// X
++		case K_JOY5: return 3;	// Y
++		case K_JOY15: return 4;	// left trigger
++		case K_JOY16: return 5;	// right trigger
++		case K_JOY1: return 6;	// left bumper
++		case K_JOY2: return 7;	// right bumper
++		case K_JOY13: return 8;	// left stick click
++		case K_JOY14: return 9;	// right stick click
++		default: return -1;
++	}
++}
++
++static idStr VenomKeyGlyphs( const char *keys ) {
++	idStr out;
++	for ( const char *s = keys; *s; ) {
++		// ^ikHH / ^ijHH: key HH, or HH + 256
++		if ( s[0] == '^' && s[1] == 'i' && ( s[2] == 'k' || s[2] == 'j' ) && s[3] && s[4] ) {
++			const int keyNum = strtol( idStr( s + 3, 0, 2 ).c_str(), NULL, 16 ) + ( s[2] == 'j' ? 256 : 0 );
++			const int icon = VenomPadButtonIcon( keyNum );
++			if ( icon >= 0 ) {
++				out += va( "^ixa%d", icon );
++				s += 5;
++				continue;
++			}
++		}
++		out += *s++;
++	}
++	return out;
++}
++
+ static idStr VenomExpandKeys( const char *text ) {
+ 	idStr out;
+ 	const char *s = text;
+@@ -103,7 +138,7 @@ static idStr VenomExpandKeys( const char *text ) {
+ 			const char *end = strchr( s + 12, '%' );
+ 			if ( end != NULL ) {
+ 				idStr bind( s + 12, 0, static_cast<int>( end - ( s + 12 ) ) );
+-				out += idKeyInput::KeysFromBinding( bind.c_str() );
++				out += VenomKeyGlyphs( idKeyInput::KeysFromBinding( bind.c_str() ) );
+ 				s = end + 1;
+ 				continue;
+ 			}
+diff --git a/src/ui/DeviceContext.cpp b/src/ui/DeviceContext.cpp
+index 5f9e536a9..201e212a6 100644
+--- a/src/ui/DeviceContext.cpp
++++ b/src/ui/DeviceContext.cpp
+@@ -4370,6 +4370,10 @@ float idDeviceContext::SetTextLineSpacing( float spacing ) {
+ 	return previous;
+ }
+ 
++float idDeviceContext::TextShiftAt( float textScale ) {
++	return dcTextShiftY * textScale * dcTextScaleMultiplier;
++}
++
+ float idDeviceContext::SetTextShiftY( float shift ) {
+ 	const float previous = dcTextShiftY;
+ 	dcTextShiftY = shift;
+diff --git a/src/ui/DeviceContext.h b/src/ui/DeviceContext.h
+index 385d003ff..7002e67c9 100644
+--- a/src/ui/DeviceContext.h
++++ b/src/ui/DeviceContext.h
+@@ -94,6 +94,8 @@ public:
+ 	// of 853x480 units (ui_venomTextScale).
+ 	static float		SetTextScaleMultiplier( float multiplier );
+ 	static float		SetTextShiftY( float shift );
++	// How far SetTextShiftY moves text drawn at textScale, in canvas units.
++	static float		TextShiftAt( float textScale );
+ 	static float		SetTextLineSpacing( float spacing );
+ 
+ 	idRegion			*GetTextRegion(const char *text, float textScale, idRectangle rectDraw, float xStart, float yStart);
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index ee4db8d6a..668f81ce7 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -76,6 +76,7 @@ static idCVar ui_retainedHudStateCache( "ui_retainedHudStateCache", "1", CVAR_GU
+ 	"reuse unchanged stock HUD state evaluation between events while its retained peer draws" );
+ 
+ idUserInterfaceManagerLocal	uiManagerLocal;
++
+ idUserInterfaceManager *	uiManager = &uiManagerLocal;
+ 
+ // Only loaded source bytes and declaration identities are cached, never a
+@@ -1375,6 +1376,33 @@ void idUserInterfaceManagerLocal::RunAlwaysThinkGUIs( int time ) {
+ 	}
+ }
+ 
++/*
++================
++VenomRegisterButtonIcons
++
++The 360 menus' pad buttons as text icons ^ixa0 to ^ixa9, numbered as its
++GUIs' registerButton calls number them (A, B, X, Y, left and right
++trigger, left and right bumper, left and right stick click), with the
++360's own button art.
++================
++*/
++void idUserInterfaceLocal::VenomRegisterButtonIcons() {
++	static const char *const art[ 10 ] = {
++		"guis/assets/hawk4/a_button", "guis/assets/hawk4/b_button", "guis/assets/hawk4/x_button",
++		"guis/assets/hawk4/y_button", "guis/assets/hawk4/ltrigger", "guis/assets/hawk4/rtrigger",
++		"guis/assets/hawk4/lbase", "guis/assets/hawk4/rbase", "guis/assets/hawk4/l_stick_click",
++		"guis/assets/hawk4/r_stick_click"
++	};
++	static bool registered = false;
++	if ( registered ) {
++		return;
++	}
++	registered = true;
++	for ( int i = 0; i < 10; i++ ) {
++		uiManagerLocal.dc.RegisterIcon( va( "xa%d", i ), art[ i ] );
++	}
++}
++
+ /*
+ ===============================================================================
+ 
+@@ -1515,6 +1543,7 @@ bool idUserInterfaceLocal::InitFromFile( const char *qpath, bool rebuild, bool c
+ 					desktop->FixupParms();
+ 					if ( venomPad ) {
+ 						desktop->VenomInheritAspect( desktop->forceAspectWidth, desktop->forceAspectHeight );
++						VenomRegisterButtonIcons();
+ 					}
+ 				} else {
+ 					parseOk = false;
+diff --git a/src/ui/UserInterfaceLocal.h b/src/ui/UserInterfaceLocal.h
+index d8597884d..61b42b678 100644
+--- a/src/ui/UserInterfaceLocal.h
++++ b/src/ui/UserInterfaceLocal.h
+@@ -114,6 +114,7 @@ public:
+ 	bool						VenomPad() const { return venomPad; }
+ 	// A 360 screen with no input (guis/venom_map/wloading.gui).
+ 	bool						VenomScreen() const { return venomScreen; }
++	static void					VenomRegisterButtonIcons();
+ 	void						DrawVenomPillarbox();
+ 	// A pad handler makes it a 360 menu with input, not a bare screen.
+ 	void						SetVenomPad() { venomPad = true; venomScreen = false; state.SetBool( "venomMenu", true ); }
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 82fedc472..8ef9044ed 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -3036,6 +3036,15 @@ void idWindow::Redraw(float x, float y) {
+ 				clipRect.h += yExpand * 2.0f;
+ 			}
+ 		}
++		// 360 text sits higher than the PC draws it (ui_venomTextShiftY); the
++		// clip grows by as much, or a text window's first line lost its top.
++		if ( gui != NULL && gui->VenomPad() && text.Length() > 0 ) {
++			const float lift = -idDeviceContext::TextShiftAt( textScale );
++			if ( lift > 0.0f ) {
++				clipRect.y -= lift;
++				clipRect.h += lift;
++			}
++		}
+ 		dc->PushClipRect( clipRect );
+ 	} 
+ 
+-- 
+2.56.1.windows.1
+

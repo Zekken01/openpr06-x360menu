@@ -1,0 +1,242 @@
+From 624b9dd08345541d14158f58bd9a97f26ea1f6c2 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 23:16:31 -0500
+Subject: [PATCH 15/15] 360 menus: 360 button art in text; a fresh menu back
+ from a game
+
+The 360 menus' pad button marks and the loading tips' %KeyBoundTo%
+controls draw with the 360's own button art (^ixa0 to ^ixa9, numbered
+as its registerButton calls), always: the controller button the player
+bound, else the 360's default for the command. ui_venomIconScale sizes
+them against a capital. A text window's clip grows by the 360 text
+shift so its first line keeps its top. Back from a game the 360 menu is
+built anew, as the console's was.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_local.h   |  1 +
+ src/framework/Session_menu.cpp  | 18 ++++++++++-
+ src/framework/Session_venom.cpp | 54 +++++++++++++++++++++------------
+ src/ui/DeviceContext.cpp        | 19 +++++++++---
+ src/ui/DeviceContext.h          |  1 +
+ src/ui/UserInterface.cpp        |  3 ++
+ 6 files changed, 72 insertions(+), 24 deletions(-)
+
+diff --git a/src/framework/Session_local.h b/src/framework/Session_local.h
+index c9ef56f28..22b8b19d2 100644
+--- a/src/framework/Session_local.h
++++ b/src/framework/Session_local.h
+@@ -1329,6 +1329,7 @@ public:
+ 	bool				IsVenomMenu( idUserInterface *gui ) const;
+ 	bool				HandleVenomMenuCommand( idUserInterface *gui, const char *cmd, idCmdArgs &args, int &icmd );
+ 	bool				venomTitleShown = false;	// the 360 menu has shown its Press Start title
++	bool				venomMenuPaused = false;	// the 360 menu has been the pause menu since it was last built
+ 	void				HandleInGameCommands( const char *menuCommand );
+ 	void				HandleMainMenuCommands( const char *menuCommand );
+ 	void				HandleChatMenuCommands( const char *menuCommand );
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 70fb3fdc8..44147661c 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -2595,7 +2595,23 @@ void idSessionLocal::StartMenu( bool playIntro ) {
+ 		return;
+ 	}
+ 
+-	if ( guiActive == guiMainMenu ) {
++	bool venomMenuRebuilt = false;
++	if ( IsVenomMenu( guiMainMenu ) ) {
++		if ( mapSpawned ) {
++			venomMenuPaused = true;
++		} else if ( venomMenuPaused ) {
++			// The 360 menu's pause setup zooms the eye and lights the
++			// starfield, and its main menu setup never undoes all of it: the
++			// console came back from a game to a newly built menu, so this
++			// does too.
++			venomMenuPaused = false;
++			const idStr menuFile = guiMainMenu->Name();
++			guiMainMenu->InitFromFile( menuFile.c_str(), true, true );
++			venomMenuRebuilt = true;
++		}
++	}
++
++	if ( guiActive == guiMainMenu && !venomMenuRebuilt ) {
+ 		return;
+ 	}
+ 
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index c918bd14c..5bc0c1fbb 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -94,16 +94,15 @@ static void VenomReadTips( void ) {
+ }
+ 
+ // The 360's tips name controls as %KeyBoundTo:<command>%; each becomes the
+-// key bound to the command as openPR06 picks it (the device last used),
+-// drawn with the 360's button art for a controller button it has art for.
++// 360 button for the command, drawn with the 360's button art.
+ static int VenomPadButtonIcon( int keyNum ) {
+ 	switch ( keyNum ) {
+ 		case K_JOY3: return 0;	// A
+ 		case K_JOY4: return 1;	// B
+ 		case K_JOY6: return 2;	// X
+ 		case K_JOY5: return 3;	// Y
+-		case K_JOY15: return 4;	// left trigger
+-		case K_JOY16: return 5;	// right trigger
++		case K_JOY16: return 4;	// left trigger
++		case K_JOY15: return 5;	// right trigger
+ 		case K_JOY1: return 6;	// left bumper
+ 		case K_JOY2: return 7;	// right bumper
+ 		case K_JOY13: return 8;	// left stick click
+@@ -112,22 +111,39 @@ static int VenomPadButtonIcon( int keyNum ) {
+ 	}
+ }
+ 
+-static idStr VenomKeyGlyphs( const char *keys ) {
+-	idStr out;
+-	for ( const char *s = keys; *s; ) {
+-		// ^ikHH / ^ijHH: key HH, or HH + 256
+-		if ( s[0] == '^' && s[1] == 'i' && ( s[2] == 'k' || s[2] == 'j' ) && s[3] && s[4] ) {
+-			const int keyNum = strtol( idStr( s + 3, 0, 2 ).c_str(), NULL, 16 ) + ( s[2] == 'j' ? 256 : 0 );
+-			const int icon = VenomPadButtonIcon( keyNum );
+-			if ( icon >= 0 ) {
+-				out += va( "^ixa%d", icon );
+-				s += 5;
+-				continue;
+-			}
++// The 360's own default layout for the commands its tips name.
++static int VenomDefaultPadIcon( const char *bind ) {
++	static const struct { const char *bind; int icon; } defaults[] = {
++		{ "_attack", 5 },		// right trigger
++		{ "_attackalt", 4 },	// left trigger
++		{ "_moveup", 0 },		// A
++		{ "_movedown", 1 },		// B
++		{ "_impulse15", 6 },	// left bumper: previous weapon
++		{ "_impulse14", 7 },	// right bumper: next weapon
++		{ "_zoom", 9 },			// right stick click
++	};
++	for ( int i = 0; i < static_cast<int>( sizeof( defaults ) / sizeof( defaults[0] ) ); i++ ) {
++		if ( !idStr::Icmp( bind, defaults[i].bind ) ) {
++			return defaults[i].icon;
+ 		}
+-		out += *s++;
+ 	}
+-	return out;
++	return -1;
++}
++
++// The 360 button for a command: the controller button the player bound to
++// it, else the 360's default. Always the 360's art, whatever was used last.
++static idStr VenomPadGlyph( const char *bind ) {
++	for ( int keyNum = K_JOY1; keyNum <= K_JOY16; keyNum++ ) {
++		const int icon = VenomPadButtonIcon( keyNum );
++		if ( icon >= 0 && !idStr::Icmp( idKeyInput::GetBinding( keyNum ), bind ) ) {
++			return va( "^ixa%d", icon );
++		}
++	}
++	const int icon = VenomDefaultPadIcon( bind );
++	if ( icon >= 0 ) {
++		return va( "^ixa%d", icon );
++	}
++	return idKeyInput::KeysFromBinding( bind );
+ }
+ 
+ static idStr VenomExpandKeys( const char *text ) {
+@@ -138,7 +154,7 @@ static idStr VenomExpandKeys( const char *text ) {
+ 			const char *end = strchr( s + 12, '%' );
+ 			if ( end != NULL ) {
+ 				idStr bind( s + 12, 0, static_cast<int>( end - ( s + 12 ) ) );
+-				out += VenomKeyGlyphs( idKeyInput::KeysFromBinding( bind.c_str() ) );
++				out += VenomPadGlyph( bind.c_str() );
+ 				s = end + 1;
+ 				continue;
+ 			}
+diff --git a/src/ui/DeviceContext.cpp b/src/ui/DeviceContext.cpp
+index 201e212a6..7145bd54d 100644
+--- a/src/ui/DeviceContext.cpp
++++ b/src/ui/DeviceContext.cpp
+@@ -566,6 +566,9 @@ static float dcTextScaleMultiplier = 1.0f;
+ // Moves every text line's baseline by this many canvas units per unit of its
+ // drawn text scale (SetTextShiftY).
+ static float dcTextShiftY = 0.0f;
++// Embedded text icons' size against the font's capital height
++// (SetTextIconScale): the 360 menus draw their button art larger than a capital.
++static float dcTextIconScale = 1.0f;
+ // Scales the advance between wrapped text lines (SetTextLineSpacing).
+ static float dcTextLineSpacing = 1.0f;
+ 
+@@ -718,7 +721,7 @@ static int openQ4_EmbeddedIconWidthUnits( float iconWidth, float iconHeight, flo
+ 	if ( referenceHeight <= 0.0f || iconWidth <= 0.0f || iconHeight <= 0.0f ) {
+ 		return 0;
+ 	}
+-	return static_cast<int>( iconWidth * ( referenceHeight / iconHeight ) );
++	return static_cast<int>( iconWidth * ( referenceHeight * dcTextIconScale / iconHeight ) );
+ }
+ 
+ static float openQ4_ScaledGlyphAdvance( float fontScale, const glyphInfo_t *glyph, float adjust ) {
+@@ -2936,11 +2939,13 @@ int idDeviceContext::DrawText(float x, float y, float scale, idVec4 color, const
+ 						const embeddedIcon_t *icon = NULL;
+ 						if ( FindIcon( iconCode, &icon ) && icon->height > 0.0f ) {
+ 							const glyphInfo_t *referenceGlyph = &scaledFont.font->glyphs[Q4_EMBEDDED_ICON_REFERENCE_GLYPH];
+-							const float referenceHeight = referenceGlyph->height;
+-							const float iconWidth = GetIconDisplayWidth( *icon, referenceHeight );
++							const float referenceHeight = referenceGlyph->height * dcTextIconScale;
++							const float iconWidth = GetIconDisplayWidth( *icon, referenceGlyph->height );
+ 							if ( iconWidth > 0.0f ) {
+ 								float iconX = x;
+-								float iconY = openQ4_GlyphDrawY( y, scaledFont.renderScale, referenceGlyph );
++								// centred on the capitals it stands among
++								float iconY = openQ4_GlyphDrawY( y, scaledFont.renderScale, referenceGlyph ) -
++									( referenceHeight - referenceGlyph->height ) * 0.5f * scaledFont.renderScale;
+ 								if ( retailSpline && retailGlyphCount > 0 ) {
+ 									const unsigned int iconHash = static_cast<unsigned int>( iconCode[0] ) |
+ 										( static_cast<unsigned int>( iconCode[1] ) << 8 ) |
+@@ -4370,6 +4375,12 @@ float idDeviceContext::SetTextLineSpacing( float spacing ) {
+ 	return previous;
+ }
+ 
++float idDeviceContext::SetTextIconScale( float scale ) {
++	const float previous = dcTextIconScale;
++	dcTextIconScale = scale;
++	return previous;
++}
++
+ float idDeviceContext::TextShiftAt( float textScale ) {
+ 	return dcTextShiftY * textScale * dcTextScaleMultiplier;
+ }
+diff --git a/src/ui/DeviceContext.h b/src/ui/DeviceContext.h
+index 7002e67c9..f8c5d37f2 100644
+--- a/src/ui/DeviceContext.h
++++ b/src/ui/DeviceContext.h
+@@ -94,6 +94,7 @@ public:
+ 	// of 853x480 units (ui_venomTextScale).
+ 	static float		SetTextScaleMultiplier( float multiplier );
+ 	static float		SetTextShiftY( float shift );
++	static float		SetTextIconScale( float scale );
+ 	// How far SetTextShiftY moves text drawn at textScale, in canvas units.
+ 	static float		TextShiftAt( float textScale );
+ 	static float		SetTextLineSpacing( float spacing );
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index 668f81ce7..eeaca90a0 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -66,6 +66,7 @@ idCVar ui_venomTextScale( "ui_venomTextScale", "1", CVAR_GUI | CVAR_FLOAT,
+ 	"text scale of the Xbox 360 menus, whose glyph pixels were set at 1280x720 against 853x480 canvas units" );
+ idCVar ui_venomTextShiftY( "ui_venomTextShiftY", "-26.5", CVAR_GUI | CVAR_FLOAT,
+ 	"canvas units per unit of drawn text scale that the Xbox 360 menus' text baselines move down (negative: up), where the console placed its text" );
++idCVar ui_venomIconScale( "ui_venomIconScale", "1.5", CVAR_GUI | CVAR_FLOAT, "size of the 360 menus' button icons in text, against a capital letter" );
+ idCVar ui_venomLineSpacing( "ui_venomLineSpacing", "0.8", CVAR_GUI | CVAR_FLOAT,
+ 	"scales the advance between wrapped lines of the Xbox 360 menus' text" );
+ idCVar ui_venomPillarbox( "ui_venomPillarbox", "1", CVAR_GUI | CVAR_ARCHIVE | CVAR_BOOL,
+@@ -1955,7 +1956,9 @@ void idUserInterfaceLocal::Redraw( int _time, bool useAspectCorrection ) {
+ 				venomPad ? ui_venomTextScale.GetFloat() : 1.0f );
+ 			const float previousTextShift = idDeviceContext::SetTextShiftY( venomPad ? ui_venomTextShiftY.GetFloat() : 0.0f );
+ 			const float previousLineSpacing = idDeviceContext::SetTextLineSpacing( venomPad ? ui_venomLineSpacing.GetFloat() : 1.0f );
++			const float previousIconScale = idDeviceContext::SetTextIconScale( venomPad ? ui_venomIconScale.GetFloat() : 1.0f );
+ 			desktop->Redraw( 0, 0 );
++			idDeviceContext::SetTextIconScale( previousIconScale );
+ 			idDeviceContext::SetTextLineSpacing( previousLineSpacing );
+ 			idDeviceContext::SetTextShiftY( previousTextShift );
+ 			idDeviceContext::SetTextScaleMultiplier( previousTextScale );
+-- 
+2.56.1.windows.1
+
