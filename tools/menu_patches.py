@@ -1,23 +1,29 @@
 """PC additions to the Xbox 360 main menu (guis/mainmenu.gui, from widemenu.gui).
 
-EXIT GAME: a sixth bar under EXTRAS. Its label copies every animation the 360
-gives EXTRAS (the only label that exists on the main menu alone), and its bar
-shows while the label does. It asks through the pause menu's quit box, with
-its own question, and Yes quits the game out of a level.
+EXIT GAME (bottom left) and MODS (bottom right): bars under the talon, reached
+down from EXTRAS. Their labels copy every animation the 360 gives EXTRAS (the
+only label that exists on the main menu alone), and their bars show while the
+labels do. EXIT GAME asks through the pause menu's quit box, with its own
+question, and Yes quits the game out of a level. MODS opens a box like the quit
+box that steps through Prey and the installed mods and loads one.
 """
 import re
 
 EXIT_GAME_TEXT = '#str_239900'
 EXIT_CONFIRM_TEXT = '#str_239901'
-STRINGS = {EXIT_GAME_TEXT: 'EXIT GAME', EXIT_CONFIRM_TEXT: 'Exit Prey and return to the desktop?'}
+MODS_TEXT = '#str_239902'
+LOAD_TEXT = '#str_239903'
+BACK_TEXT = '#str_239904'
+STRINGS = {EXIT_GAME_TEXT: 'EXIT GAME', EXIT_CONFIRM_TEXT: 'Exit Prey and return to the desktop?',
+           MODS_TEXT: 'MODS', LOAD_TEXT: 'LOAD', BACK_TEXT: 'BACK'}
 
-# Bar 5 is at 211,362 in MenuBars (110,5); the labels' MainMenu is at 113,32.
-BAR6_POS = (257, 367)
-OPTION6RECT = '276,379,500,24'
-# The main menu sizes each bar to its label (BARRECT_MAINMENU*).
-BAR6_MIDDLE = '40,0,140,40'
-BAR6_RIGHT = '180,0,40,40'
-BAR6_FADED = ('MenuBar6L', 'MenuBar6M', 'MenuBar6R')
+# The labels' window, MainMenu, sits at 113,32 on the 853x480 canvas; these are
+# in its units. A label sits 19,12 into its bar, as the talon's do.
+EXTRA_ITEMS = (
+    # name, bar, label text, bar position, middle width
+    ('ExitGame', 'MenuBar6', EXIT_GAME_TEXT, (-89, 386), 140),
+    ('Mods', 'MenuBar7', MODS_TEXT, (555, 386), 80),
+)
 
 FADE_RE = re.compile(r'(transition|set)\s+"Extras::forecolor"\s+("[^"]*"|\w+)(?:\s+("[^"]*"|\w+)\s+("[^"]*"|\w+))?')
 
@@ -33,7 +39,7 @@ def bar_fade(line, defines):
         return value[3]
     indent = line[:len(line) - len(line.lstrip())]
     out = []
-    for part in BAR6_FADED:
+    for part in [bar + piece for _n, bar, _t, _p, _w in EXTRA_ITEMS for piece in 'LMR']:
         rgb = '1 1 1'
         if m.group(1) == 'set':
             out.append('%sset "%s::matcolor" "%s %s";' % (indent, part, rgb, alpha(m.group(2))))
@@ -68,13 +74,106 @@ def replace_once(text, old, new):
     return text.replace(old, new)
 
 
-def exit_game(text):
-    # The label's rect.
-    text = replace_once(text, '#define OPTION5RECT\t227,347,500,24',
-                        '#define OPTION5RECT\t227,347,500,24\n#define OPTION6RECT\t' + OPTION6RECT)
+def bar_window(text, bar, pos, middle):
+    """Bar 5's windows as bar `bar` at `pos`, `middle` units between its caps."""
+    a, b = block(text, 'MenuBar5')
+    win = text[a:b].replace('MenuBar5', bar)
+    win = replace_once(win, 'rect\t211,362,550,40', 'rect\t%d,%d,550,40' % pos)
+    mid, right = '40,0,%d,40' % middle, '%d,0,40,40' % (40 + middle)
+    for part, rect in ((bar + 'M', mid), (bar + 'R', right), (bar + 'MH', mid), (bar + 'RH', right)):
+        pa, pb = block(win, part)
+        win = win[:pa] + re.sub(r'rect\t[^\n]*', 'rect\t' + rect, win[pa:pb], count=1) + win[pb:]
+    for part in 'LMR':
+        pa, pb = block(win, bar + part)
+        win = win[:pa] + replace_once(win[pa:pb], 'matcolor\t1,1,1,1', 'matcolor\t1,1,1,0') + win[pb:]
+    return win
 
-    # Every animation of EXTRAS, outside its own window, plays on EXIT GAME
-    # too, and fades its bar with it.
+
+def item_window(extras, name, bar, label, up, left, right, action):
+    """EXTRAS's label window as item `name`."""
+    win = extras.replace('Extras', name).replace('MenuBar5H', bar + 'H')
+    win = replace_once(win, 'OPTION5RECT', 'OPTION%sRECT' % name.upper())
+    win = replace_once(win, '"#str_16055"', '"%s"' % label)
+    win = replace_once(win, 'setFocus "Options";', 'setFocus "%s";' % up)
+    win = re.sub(r'\n\t*onNamedEvent "connection\w+" \{[^}]*\}', '', win)
+    win = re.sub(r'onAction \{[^}]*\}', 'onAction {\n' + ''.join('\t\t\t\t\t\t%s\n' % c for c in action) + '\t\t\t\t\t}', win, count=1)
+    side = ''
+    for key, target in (('onPadLeft', left), ('onPadRight', right)):
+        if target:
+            side += ('\t\t\t\t\t%s {\n\t\t\t\t\t\tset "cmd" "play Venom_MenUp";\n'
+                     '\t\t\t\t\t\tsetFocus "%s";\n\t\t\t\t\t}\n\n' % (key, target))
+    return replace_once(win, '\t\t\t\t\tonPadUp {', side + '\t\t\t\t\tonPadUp {')
+
+
+def mods_box(text):
+    """The quit box as the MODS box: the mod's name, version and author, and
+    LOAD and BACK; up and down step through the mods."""
+    a, b = block(text, 'QuitConfirmBox')
+    box = text[a:b].replace('QuitConfirm', 'ModsConfirm')
+    pa, pb = block(box, 'ModsConfirmMessage')
+    msg = box[pa:pb]
+    lines = []
+    for suffix, rect, scale, var in (('Name', '40,12,400,24', '.6', 'venom_modName'),
+                                     ('Detail', '40,36,400,20', '.45', 'venom_modDetail'),
+                                     ('Pos', '40,54,400,20', '.45', 'venom_modPos')):
+        win = msg.replace('ModsConfirmMessage', 'ModsConfirm' + suffix)
+        win = re.sub(r'rect\t+[^\n]*', 'rect\t\t' + rect, win, count=1)
+        win = replace_once(win, '"#str_16066"', '"gui::%s"' % var)
+        win = re.sub(r'textscale\t+[^\n]*', 'textscale\t' + scale, win, count=1)
+        lines.append(win)
+    box = box[:pa] + '\n'.join(lines) + box[pb:]
+    box = replace_once(box, '"#str_16052"', '"%s"' % LOAD_TEXT)
+    box = replace_once(box, '"#str_16053"', '"%s"' % BACK_TEXT)
+    step = ('\t\t\t\t\t\tonPadUp {\n\t\t\t\t\t\t\tset "cmd" "play Venom_MenUp";\n\t\t\t\t\t\t\tset "cmd" "venom_modsStep -1";\n\t\t\t\t\t\t}\n'
+            '\t\t\t\t\t\tonPadDown {\n\t\t\t\t\t\t\tset "cmd" "play Venom_MenUp";\n\t\t\t\t\t\t\tset "cmd" "venom_modsStep 1";\n\t\t\t\t\t\t}\n')
+    pa, pb = block(box, 'ModsConfirmYes')
+    yes = replace_once(box[pa:pb], 'setFocus "nullWindow";\n\t\t\t\t\t\t\tresetTime "QuitGame" "0";',
+                       'set "cmd" "play Venom_Sel";\n\t\t\t\t\t\t\tset "cmd" "venom_modsLoad";')
+    yes = replace_once(yes, '\t\t\t\t\t\tonAction {', step + '\t\t\t\t\t\tonAction {')
+    box = box[:pa] + yes + box[pb:]
+    pa, pb = block(box, 'ModsConfirmNo')
+    no = replace_once(box[pa:pb], 'SetFocus "QuitGame";', 'set "cmd" "play Venom_Back";\n\t\t\t\t\t\t\tsetFocus "Mods";')
+    no = replace_once(no, '\t\t\t\t\t\tonAction {', step + '\t\t\t\t\t\tonAction {')
+    box = box[:pa] + no + box[pb:]
+    # The running mod needs no reload: LOAD just closes the box.
+    box = box.rstrip('}').rstrip() + ('\n\t\t\t\tonNamedEvent venom_ModsClose {\n'
+                                      '\t\t\t\t\tset "ModsConfirmBox::visible" "0";\n'
+                                      '\t\t\t\t\tsetFocus "Mods";\n\t\t\t\t}\n\t\t\t}')
+    return text[:b] + '\n' + box + text[b:]
+
+
+def solid_box(text):
+    """The quit box's face lets the labels under it show through; a dark
+    backing inside its frame hides them."""
+    a, b = block(text, 'QuitConfirmBG')
+    box = text[a:b]
+    i = box.index('{') + 1
+    backing = ('\n\t\t\t\t\twindowDef QuitConfirmBacking\n\t\t\t\t\t{\n\t\t\t\t\t\trect\t\t6,6,468,108\n'
+               '\t\t\t\t\t\tbackcolor\t0,0,0,0.9\n\t\t\t\t\t\tvisible\t\t1\n\t\t\t\t\t}')
+    return text[:a] + box[:i] + backing + box[i:] + text[b:]
+
+
+def boxes_on_top(text):
+    """The quit and MODS boxes move to the end of Menus, their parent, so they
+    draw over the main menu's labels, which come after them."""
+    moved = []
+    for name in ('QuitConfirmBox', 'ModsConfirmBox'):
+        a, b = block(text, name)
+        moved.append(text[a:b])
+        text = text[:a] + text[b:]
+    a, b = block(text, 'Menus')
+    end = text.rindex('}', a, b)
+    return text[:end] + '\n'.join(moved) + '\n\t\t' + text[end:]
+
+
+def exit_game(text):
+    # The labels' rects.
+    rects = ''.join('\n#define OPTION%sRECT\t%d,%d,500,24' % (name.upper(), pos[0] + 19, pos[1] + 12)
+                    for name, _bar, _t, pos, _w in EXTRA_ITEMS)
+    text = replace_once(text, '#define OPTION5RECT\t227,347,500,24', '#define OPTION5RECT\t227,347,500,24' + rects)
+
+    # Every animation of EXTRAS, outside its own window, plays on the new
+    # labels too, and fades their bars with it.
     defines = dict(re.findall(r'#define\s+(\w+)\s+("[^"]*")', text))
     a, b = block(text, 'Extras')
 
@@ -83,46 +182,35 @@ def exit_game(text):
         for line in chunk.split('\n'):
             out.append(line)
             if '"Extras::' in line:
-                out.append(line.replace('"Extras::', '"ExitGame::'))
+                for name, _bar, _t, _p, _w in EXTRA_ITEMS:
+                    out.append(line.replace('"Extras::', '"%s::' % name))
                 out.extend(bar_fade(line, defines))
         return '\n'.join(out)
     text = follow(text[:a]) + text[a:b] + follow(text[b:])
 
-    # EXTRAS leads down to it.
+    # EXTRAS leads down to them; left and right move between them.
     a, b = block(text, 'Extras')
     extras = text[a:b]
     extras2 = replace_once(extras, '\t\t\t\t\tonPadUp {', '\t\t\t\t\tonPadDown {\n\t\t\t\t\t\tset "cmd" "play Venom_MenUp";\n'
                            '\t\t\t\t\t\tsetFocus "ExitGame";\n\t\t\t\t\t}\n\n\t\t\t\t\tonPadUp {')
-    exit_win = extras.replace('Extras', 'ExitGame').replace('MenuBar5H', 'MenuBar6H')
-    exit_win = replace_once(exit_win, 'OPTION5RECT', 'OPTION6RECT')
-    exit_win = replace_once(exit_win, '"#str_16055"', '"%s"' % EXIT_GAME_TEXT)
-    exit_win = replace_once(exit_win, 'setFocus "Options";', 'setFocus "Extras";')
-    exit_win = re.sub(r'\n\t*onNamedEvent "connection\w+" \{[^}]*\}', '', exit_win)
-    exit_win = re.sub(r'onAction \{[^}]*\}', 'onAction {\n'
-                      '\t\t\t\t\t\tset "cmd" "play Venom_Sel";\n'
-                      '\t\t\t\t\t\tsetFocus "NullWindow";\n'
-                      '\t\t\t\t\t\tset "QuitConfirmMessage::visible" "0";\n'
-                      '\t\t\t\t\t\tset "ExitConfirmMessage::visible" "1";\n'
-                      '\t\t\t\t\t\tset "QuitConfirmBox::visible" "1";\n'
-                      '\t\t\t\t\t\tsetFocus "QuitConfirmNo";\n'
-                      '\t\t\t\t\t}', exit_win, count=1)
-    text = text[:a] + extras2 + '\n' + exit_win + text[b:]
+    exit_win = item_window(extras, 'ExitGame', 'MenuBar6', EXIT_GAME_TEXT, 'Extras', None, 'Mods', (
+        'set "cmd" "play Venom_Sel";', 'setFocus "NullWindow";', 'set "QuitConfirmMessage::visible" "0";',
+        'set "ExitConfirmMessage::visible" "1";', 'set "QuitConfirmBox::visible" "1";', 'setFocus "QuitConfirmNo";'))
+    mods_win = item_window(extras, 'Mods', 'MenuBar7', MODS_TEXT, 'Extras', 'ExitGame', None, (
+        'set "cmd" "play Venom_Sel";', 'set "cmd" "venom_modsInit";', 'set "ModsConfirmBox::visible" "1";',
+        'setFocus "ModsConfirmYes";'))
+    # Their bars stand in the labels' window, before the labels, so they draw
+    # under them, with no talon hook.
+    bars = ''.join(bar_window(text, bar, pos, w) + '\n' for _n, bar, _t, pos, w in EXTRA_ITEMS)
+    text = text[:a] + extras2 + '\n' + bars + exit_win + '\n' + mods_win + text[b:]
 
-    # Its bar: bar 5's, a row lower and as long as its label, with no talon
-    # hook. It stands in the labels' window, before EXIT GAME's label, so it
-    # draws under it.
-    a, b = block(text, 'MenuBar5')
-    bar = text[a:b].replace('MenuBar5', 'MenuBar6')
-    bar = replace_once(bar, 'rect\t211,362,550,40', 'rect\t%d,%d,550,40' % BAR6_POS)
-    for part, rect in (('MenuBar6M', BAR6_MIDDLE), ('MenuBar6R', BAR6_RIGHT),
-                       ('MenuBar6MH', BAR6_MIDDLE), ('MenuBar6RH', BAR6_RIGHT)):
-        pa, pb = block(bar, part)
-        bar = bar[:pa] + re.sub(r'rect\t[^\n]*', 'rect\t' + rect, bar[pa:pb], count=1) + bar[pb:]
-    for part in BAR6_FADED:
-        pa, pb = block(bar, part)
-        bar = bar[:pa] + replace_once(bar[pa:pb], 'matcolor\t1,1,1,1', 'matcolor\t1,1,1,0') + bar[pb:]
-    a, b = block(text, 'ExitGame')
-    text = text[:a] + bar + '\n' + text[a:]
+    # The bottom corners lie outside the labels' window, which clipped them.
+    text = replace_once(text, '\t\t\twindowDef MainMenu\n\t\t\t{\n\t\t\t\trect\t113,32,633,448\n',
+                        '\t\t\twindowDef MainMenu\n\t\t\t{\n\t\t\t\trect\t113,32,633,448\n\t\t\t\tnoclip\t1\n')
+
+    text = solid_box(text)
+    text = mods_box(text)
+    text = boxes_on_top(text)
 
     # The quit box asks its question; Yes quits out of a level, No returns to
     # whichever item opened it.
