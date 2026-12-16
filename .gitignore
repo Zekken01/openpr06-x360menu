@@ -6,3 +6,4 @@ build/
 mod/
 testsave_srv/
 *.log
+engine/openPR06/

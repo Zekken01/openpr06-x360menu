@@ -1,70 +1,117 @@
-# openPR06 Xbox 360 menu
+# Xbox 360 Menu for openPR06
 
 A mod for [openPR06](https://github.com/themuffinator/openPR06) that brings
-back the Xbox 360 Prey front end: the Press Start title, the hawk-eye intro
-and zooms, the talon main menu, single player (difficulty, level select,
-save slots, pause menu), options, extras (concept art galleries, credits),
-System Link multiplayer (join list, create match, player settings), the
-loading screens with their tips, the game-over screen, plus
-EXIT GAME and MODS for the PC.
+back the menus from Prey on Xbox 360: the Press Start screen, the hawk-eye
+intro, the talon main menu, and every screen behind it.
 
-The menu needs engine support that stock openPR06 lacks (Venom pad focus,
-the 360 GUI commands, 16:9 canvas inheritance), so it is two parts:
+- **Single player:** new game (Normal or Cherokee), level select, seven save
+  slots plus the autosave, the pause menu, the game-over screen.
+- **Options:** controller layouts, sensitivity, aim assist, vibration,
+  brightness, audio.
+- **Extras:** the two concept-art galleries and the credits.
+- **System Link:** LAN games: join list, create match, player settings.
+- **Xbox Live:** openPR06's internet play: Quick Match, Custom Match,
+  Create Match.
+- **Loading screens** with the 360's level art and tips.
+- **For PC:** EXIT GAME and a MODS box on the main menu, mouse support, any
+  screen shape (16:9 with black bars on wider screens).
 
-| Part | Where |
+In-game multiplayer keeps openPR06's own scoreboard and menus.
+
+## Install
+
+You need openPR06 installed. The mod has two parts, and needs both:
+
+1. **The engine**, openPR06 with this mod's changes. Stock openPR06 can't
+   show the 360 menus.
+2. **The mod** itself.
+
+### Build it yourself (Windows)
+
+You need:
+
+- [Git](https://git-scm.com/)
+- [Python](https://www.python.org/downloads/) 3.9 or newer (tick *Add
+  python.exe to PATH*)
+- [Visual Studio](https://visualstudio.microsoft.com/) 2022 or newer
+  (Community is free) with **Desktop development with C++**
+
+Then, in this folder:
+
+1. Double-click **`build-engine.bat`**. It downloads openPR06, applies the
+   patches, builds it and installs it. The first run takes a while. Your old
+   files are kept in a `backup-before-x360menu-…` folder in the install.
+2. Double-click **`build.bat`**. It builds the mod and installs it.
+3. Start openPR06, open **Mods** and load **Xbox 360 Menu**.
+
+Both scripts install into `%LOCALAPPDATA%\Programs\openPR06`. For another
+folder, run them from a terminal:
+
+```
+build-engine.bat -Install "D:\Games\openPR06"
+build.bat -Install "D:\Games\openPR06"
+```
+
+`-NoInstall` builds without installing. Python's Pillow, Meson and Ninja are
+installed with pip on first run; so is `imageio-ffmpeg` if there's no ffmpeg
+on PATH (it decodes the 360's sounds).
+
+To start straight into the mod:
+
+```
+openPR06-client_x64.exe +set fs_game x360menu
+```
+
+## Settings
+
+| Cvar | Default | What it does |
+| --- | --- | --- |
+| `ui_venomPillarbox` | `1` | Black bars outside the 360's 16:9 area. `0` shows the backdrop there. |
+| `ui_venomTextShiftY` | `-26.5` | Moves menu text up or down on its bars. |
+| `ui_venomIconScale` | `1.5` | Size of the controller button icons in text. |
+| `ui_venomListRowScale` | `1.35` | Row height in the server lists. |
+| `g_autoCenterView` | `0` | The 360's Auto-Center: the view eases back to level as you walk. |
+| `g_viewBob` | `1` | The 360's Head Bob. |
+
+## What's in this repo
+
+| Folder | Holds |
 | --- | --- |
-| The 360 files the menu uses (GUIs, textures, fonts, sounds, strings, models), as they are in the 360 paks | `x360src/` |
-| Engine changes, as a patch series on openPR06 | `engine/patches/` |
-| Tools that build the mod from `x360src` | `tools/` |
-| Scripted menu tests | `tests/` |
+| `x360src/` | The Xbox 360 files the menu uses (GUIs, textures, fonts, sounds, strings, models), as they are in the 360 game. Only those, about 38 MB. |
+| `engine/patches/` | The engine changes, as patches on openPR06 `26e63b188c8c2d96d51963b13a4cb67c73f00d41`. |
+| `tools/` | The converter that builds the mod from `x360src`. Menu changes for PC live in `tools/menu_patches.py`. |
+| `tests/` | Scripted menu tests. |
 
-## Build
+The built mod is `x360menu/mod.json` plus one `pak000.pk4`. It's a pk4
+because pure multiplayer servers refuse loose files.
 
-1. Engine. The patches apply to openPR06 commit
-   `26e63b188c8c2d96d51963b13a4cb67c73f00d41`:
+## Development
 
-   ```
-   git clone https://github.com/themuffinator/openPR06
-   cd openPR06
-   git checkout -b x360-menu-ui 26e63b188c8c2d96d51963b13a4cb67c73f00d41
-   git am ../openpr06-x360menu/engine/patches/*.patch
-   ```
+**Changing the menus:** edit `tools/menu_patches.py`, not the built GUIs,
+then run `build.bat`.
 
-   Then build openPR06 as usual (meson) and install it over your openPR06.
-
-2. Mod. Build it (needs Python 3 with Pillow, and ffmpeg on PATH or in
-   `FFMPEG` for the 360's XMA sounds):
-
-   ```
-   python -I tools/x360_extract.py x360src mod/x360menu <openPR06 install dir>
-   ```
-
-   The install supplies the PC string ids and map thumbnails. The mod is
-   `mod.json` and one `pak000.pk4` (a pure multiplayer server accepts a pk4,
-   not loose files). Copy (or link) `mod/x360menu` into the openPR06 install
-   folder,
-   beside `base` and `basepr`, and pick it in the Mods menu or start with:
-
-   ```
-   openPR06-client_x64.exe +set fs_game x360menu
-   ```
-
-## Updating x360src
-
-`mod/x360menu` is generated and not committed; edit `tools/menu_patches.py`,
-not the GUIs. When the mod starts using another 360 file, refresh
-`x360src` from an Xbox 360 Prey dump (`Base/Paks/*.BPak*`):
+**Changing the engine:** work in `engine/openPR06` (made by
+`build-engine.bat`, on branch `x360-menu-ui`), commit, then refresh the
+patches:
 
 ```
-python -I tools/x360_extract.py <preyxbox dir> mod/x360menu <openPR06 install dir> --save-sources x360src
+git -C engine/openPR06 format-patch 26e63b188c..x360-menu-ui -o engine/patches
 ```
 
-## Tests
+**Adding 360 files:** when the mod starts using another file from the 360
+game, add it to `x360src` from an Xbox 360 Prey dump (the folder with
+`Base\Paks\*.BPak*`):
 
-`tests/run.ps1 -Cfg <name>` runs a scripted key sequence from
-`tests/<name>.cfg` against the engine build and writes a screenshot sheet
-to `tests/out/<name>.png`. Edit the paths at the top of `run.ps1` for your
-machine.
+```
+python tools/x360_extract.py <dump folder> build/x360menu <openPR06 folder> --save-sources x360src
+```
 
-The 360 assets are from Prey (2006) for Xbox 360 and remain the property of
-their owners.
+**Tests:** `tests/run.ps1 -Cfg <name>` plays `tests/<name>.cfg` (scripted
+key presses) in a built engine and writes a screenshot sheet to
+`tests/out/<name>.png`. Set the paths at the top of `run.ps1` first.
+
+## Credits
+
+Prey (2006) by Human Head Studios; the Xbox 360 version by Venom Games. The
+360 menu art, sounds and text are theirs and their publishers'. openPR06 by
+DarkMatter Productions. This port by Zekken01.

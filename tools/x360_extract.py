@@ -41,9 +41,9 @@ LOADING_TIPS = 'guis/venom_map/loading.txt'
 MOD_JSON = '''{
   "name": "Xbox 360 Menu",
   "version": "0.1.0",
-  "releaseDate": "2026-12-15",
-  "website": "https://github.com/themuffinator/openPR06",
-  "author": "local build",
+  "releaseDate": "2026-12-16",
+  "website": "https://github.com/Zekken01/openpr06-x360menu",
+  "author": "Zekken01",
   "requiredopenPR06Version": "0.16.0"
 }
 '''
