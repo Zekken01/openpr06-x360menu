@@ -202,6 +202,36 @@ def x360_strings(text, skip):
     return '\n'.join(out) + '\n'
 
 
+def pack_pk4(out):
+    """Everything the mod reads goes in one pak000.pk4 and leaves the folder.
+    A pure server lists a pk4 (a client in pure mode refuses loose files, so
+    the menus failed to load after joining one); the same build's pk4 has the
+    same checksum on the server and the client: its entries are sorted and
+    dated alike."""
+    names = []
+    for root, _dirs, files in os.walk(out):
+        for f in files:
+            rel = os.path.relpath(os.path.join(root, f), out).replace('\\', '/')
+            if rel != 'pak000.pk4':
+                names.append(rel)
+    names.sort()
+    with zipfile.ZipFile(os.path.join(out, 'pak000.pk4'), 'w', zipfile.ZIP_DEFLATED) as z:
+        for rel in names:
+            info = zipfile.ZipInfo(rel, date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            with open(os.path.join(out, rel), 'rb') as f:
+                z.writestr(info, f.read())
+    for rel in names:
+        os.remove(os.path.join(out, rel))
+    for root, dirs, _files in os.walk(out, topdown=False):
+        for d in dirs:
+            path = os.path.join(root, d)
+            if not os.listdir(path):
+                os.rmdir(path)
+    return len(names)
+
+
 def main():
     save = None
     if len(sys.argv) == 6 and sys.argv[4] == '--save-sources':
@@ -255,6 +285,7 @@ def main():
         write(out, m, ppm.to_ase(*ppm.parse(dump.read(key))).encode('latin1'))
     print('models', len(models))
     print('pc levelshots', menu_patches.pc_levelshots(sys.argv[3], out))
+    print('pk4', pack_pk4(out))
     write(out, 'mod.json', MOD_JSON.encode())
     tests = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tests')
     for f in sorted(os.listdir(tests)) if os.path.isdir(tests) else []:

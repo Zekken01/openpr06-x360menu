@@ -39,8 +39,10 @@ the 360 GUI commands, 16:9 canvas inheritance), so it is two parts:
    python -I tools/x360_extract.py x360src mod/x360menu <openPR06 install dir>
    ```
 
-   The install supplies the PC string ids and map thumbnails. Copy (or
-   link) `mod/x360menu` into the openPR06 install folder,
+   The install supplies the PC string ids and map thumbnails. The mod is
+   `mod.json` and one `pak000.pk4` (a pure multiplayer server accepts a pk4,
+   not loose files). Copy (or link) `mod/x360menu` into the openPR06 install
+   folder,
    beside `base` and `basepr`, and pick it in the Mods menu or start with:
 
    ```

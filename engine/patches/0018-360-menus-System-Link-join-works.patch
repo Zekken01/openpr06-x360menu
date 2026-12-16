@@ -1,0 +1,183 @@
+From 624072bed22a3633b3201ef5548e0b7aa4694a7b Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 09:24:30 -0500
+Subject: [PATCH 18/18] 360 menus: System Link join works
+
+- A on the join list runs its onAction (a list's Enter only ran onEnter).
+- The join list starts with its first row picked, as on the 360.
+- Joining queues its connect with CMD_EXEC_INSERT text: BufferCommandArgs
+  takes only NOW or APPEND, and INSERT was a fatal error.
+- 360 lists draw their text without the 360 text lift (each row centres
+  its own; the lift put it into the row above, under its clip), leave a
+  little room between rows (ui_venomListRowScale) and centre their icons
+  with the text.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_venom.cpp    |  6 ++---
+ src/framework/async/ServerScan.cpp |  5 +++++
+ src/ui/ListWindow.cpp              | 36 +++++++++++++++++++++++++-----
+ src/ui/ListWindow.h                |  1 +
+ src/ui/Window.cpp                  |  5 +++--
+ 5 files changed, 42 insertions(+), 11 deletions(-)
+
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index f81af084b..d5c5df409 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -661,10 +661,8 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		if ( !idAsyncNetwork::client.serverList.GetSelectedAddress( endpoint ) ) {
+ 			return true;
+ 		}
+-		idCmdArgs connectArgs;
+-		connectArgs.AppendArg( "connect" );
+-		connectArgs.AppendArg( endpoint.c_str() );
+-		cmdSystem->BufferCommandArgs( CMD_EXEC_INSERT, connectArgs );
++		// Ahead of anything already queued, so the join starts next frame.
++		cmdSystem->BufferCommandText( CMD_EXEC_INSERT, va( "connect \"%s\"\n", endpoint.c_str() ) );
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_mapList" ) || !idStr::Icmp( cmd, "venom_mapListFromName" ) ) {
+diff --git a/src/framework/async/ServerScan.cpp b/src/framework/async/ServerScan.cpp
+index bed3cdb95..e302f663a 100644
+--- a/src/framework/async/ServerScan.cpp
++++ b/src/framework/async/ServerScan.cpp
+@@ -1336,6 +1336,11 @@ void idServerScan::ApplyFilter( ) {
+ 		}
+ 	}
+ 	m_visibleRevision = revision;
++	// The 360 join list always has a row picked: its first, until the
++	// player moves.
++	if ( venomRows && newSelection < 0 && row > 0 ) {
++		newSelection = 0;
++	}
+ 	listGUI->SetSelection( newSelection );
+ 	m_pGUI->SetStateInt( "serverList_selid_0", -1 );
+ 	listGUI->SetStateChanges( true );
+diff --git a/src/ui/ListWindow.cpp b/src/ui/ListWindow.cpp
+index 3c56bc14b..69cef1c60 100644
+--- a/src/ui/ListWindow.cpp
++++ b/src/ui/ListWindow.cpp
+@@ -211,7 +211,7 @@ const char *idListWindow::HandleEvent(const sysEvent_t *event, bool *updateVisua
+ 	if ( event == NULL || gui == NULL ) {
+ 		return "";
+ 	}
+-	float lineHeight = Max( GetMaxCharHeight(), static_cast<float>( itemheight ) );
++	float lineHeight = RowHeight();
+ 	if ( lineHeight <= 0.0f ) {
+ 		lineHeight = 1.0f;
+ 	}
+@@ -671,6 +671,24 @@ void idListWindow::InitScroller( bool horizontal )
+ 	}
+ }
+ 
++/*
++================
++idListWindow::RowHeight
++
++The 360 menus' lists leave room between rows (ui_venomListRowScale): the
++bare glyph height put each row's highlight over the next row's text.
++================
++*/
++idCVar ui_venomListRowScale( "ui_venomListRowScale", "1.35", CVAR_GUI | CVAR_FLOAT, "row height of the Xbox 360 menus' lists, in glyph heights" );
++
++float idListWindow::RowHeight() {
++	float glyph = GetMaxCharHeight();
++	if ( gui != NULL && gui->VenomPad() ) {
++		glyph *= ui_venomListRowScale.GetFloat();
++	}
++	return Max( glyph, static_cast<float>( itemheight ) );
++}
++
+ void idListWindow::Draw(int time, float x, float y) {
+ 	if ( dc == NULL || gui == NULL ) {
+ 		return;
+@@ -680,13 +698,16 @@ void idListWindow::Draw(int time, float x, float y) {
+ 	int count = listItems.Num();
+ 	idRectangle rect = textRect;
+ 	float scale = textScale;
+-	float lineHeight = Max( GetMaxCharHeight(), static_cast<float>( itemheight ) );
++	float lineHeight = RowHeight();
+ 	if ( lineHeight <= 0.0f ) {
+ 		return;
+ 	}
+ 
+ 	const bool isServerList = ( listName.Icmp( "serverlist" ) == 0 );
+ 	const float textHeight = dc->MaxCharHeight( scale );
++	// A row centres its own text: the 360 menus' text lift would put each row's
++	// text into the one above, where the cell's clip cut it off.
++	const float savedTextShift = idDeviceContext::SetTextShiftY( 0.0f );
+ 	const idMaterial *defaultIconMat = NULL;
+ 
+ 	float bottom = textRect.Bottom();
+@@ -831,8 +852,12 @@ void idListWindow::Draw(int time, float x, float y) {
+ 							iconRect.x  = rect.x + rect.w - iconRect.w;
+ 						}
+ 
+-						if(tabInfo[tab].valign == 0) { //Top
++						// The 360 menus' lists centre their icons with the text,
++						// whatever the column says.
++						if(tabInfo[tab].valign == 0 && !gui->VenomPad()) { //Top
+ 							iconRect.y = rect.y + tabInfo[tab].iconVOffset;
++						} else if(tabInfo[tab].valign == 0) {
++							iconRect.y = rect.y + rect.h/2.0f - iconRect.h/2.0f + tabInfo[tab].iconVOffset;
+ 						} else if(tabInfo[tab].valign == 1) { //Center
+ 							iconRect.y = rect.y + rect.h/2.0f - iconRect.h/2.0f + tabInfo[tab].iconVOffset;
+ 						} else if(tabInfo[tab].valign == 2) { //Bottom
+@@ -872,6 +897,7 @@ void idListWindow::Draw(int time, float x, float y) {
+ 		lastHoverRow = hoveredRow;
+ 		gui->SetStateInt( va( "%s_hover", listName.c_str() ), hoveredRow );
+ 	}
++	idDeviceContext::SetTextShiftY( savedTextShift );
+ }
+ 
+ void idListWindow::Activate(bool activate, idStr &act) {
+@@ -886,7 +912,7 @@ void idListWindow::HandleBuddyUpdate(idWindow *buddy) {
+ 	if ( scroller == NULL || gui == NULL ) {
+ 		return;
+ 	}
+-	float lineHeight = Max( GetMaxCharHeight(), static_cast<float>( itemheight ) );
++	float lineHeight = RowHeight();
+ 	if ( lineHeight <= 0.0f ) {
+ 		lineHeight = 1.0f;
+ 	}
+@@ -917,7 +943,7 @@ void idListWindow::UpdateList() {
+ 	}
+ 	gui->SetStateInt( va( "%s_num", listName.c_str() ), listItems.Num() );
+ 
+-	float lineHeight = Max( GetMaxCharHeight(), static_cast<float>( itemheight ) );
++	float lineHeight = RowHeight();
+ 	if ( lineHeight <= 0.0f ) {
+ 		lineHeight = 1.0f;
+ 	}
+diff --git a/src/ui/ListWindow.h b/src/ui/ListWindow.h
+index bb5684e41..23012504c 100644
+--- a/src/ui/ListWindow.h
++++ b/src/ui/ListWindow.h
+@@ -65,6 +65,7 @@ public:
+ 	void				UpdateList();
+ 	
+ private:
++	float				RowHeight();
+ 	virtual bool		ParseInternalVar(const char *name, idParser *src);
+ 	void				CommonInit();
+ 	void				InitScroller( bool horizontal );
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 8ef9044ed..e05e6a0b5 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8246,8 +8246,9 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 		sysEvent_t press = *event;
+ 		press.evValue = K_ENTER;
+ 		VenomTakeChildResult( gui, focused->HandleEvent( &press, updateVisuals ) );
+-		// A choice takes no Enter of its own; the 360's A runs its onAction.
+-		if ( dynamic_cast<idChoiceWindow *>( focused ) != NULL ) {
++		// A choice takes no Enter of its own, and a list's Enter runs its
++		// onEnter; the 360's A runs their onAction.
++		if ( dynamic_cast<idChoiceWindow *>( focused ) != NULL || dynamic_cast<idListWindow *>( focused ) != NULL ) {
+ 			focused->RunScript( ON_ACTION );
+ 			VenomQueueWindowCommands( gui, focused );
+ 		}
+-- 
+2.56.1.windows.1
+

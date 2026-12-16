@@ -1,0 +1,4 @@
+openQ4 verified runtime packs 1
+9c63e13298a48c16094ba8ad79edbd37 105909b6 1dd8ce9d69f1b3a 1dd8ce9d7f5b2d6 c645f2e0 100000007dc26 eaa9eefb 14e F:\fuck around\openpr06-x360\builddir\basepr\pak2.pk4
+b15c4af47fb14886cc770664cc4df5c5 2776397 1dd8ce9870517d9 1dd8ce9873b8783 c645f2e0 100000007d973 b8a76083 72 F:\fuck around\openpr06-x360\builddir\basepr\pak1.pk4
+86362b74d28443a5689884ac45e58a77 26e500 1dd8ce9869d6f16 1dd8ce986a0e2b4 c645f2e0 200000007d96a 61692c38 13b F:\fuck around\openpr06-x360\builddir\basepr\pak0.pk4

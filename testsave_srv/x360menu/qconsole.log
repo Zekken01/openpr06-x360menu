@@ -1,0 +1,837 @@
+openPR06 0.16.0-dev+g3e6cdd98.dirty
+log file 'qconsole.log' opened on Wed Dec 16 09:23:01 2026
+
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\game00.pk4 with checksum 0xff851bf2
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\game01.pk4 with checksum 0xa208af14
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\game02.pk4 with checksum 0xaa46eb08
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\game03.pk4 with checksum 0x39a5ed9c
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak000.pk4 with checksum 0x7dc00ede
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak001.pk4 with checksum 0xd06647b1
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak002.pk4 with checksum 0x57dce443
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak003.pk4 with checksum 0x263006fe
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak004.pk4 with checksum 0xcc075380
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak005.pk4 with checksum 0xead35190
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak006.pk4 with checksum 0xed8ce397
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak020.pk4 with checksum 0x39191193
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak040.pk4 with checksum 0x40dd9bb5
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\basepr\pak0.pk4 with checksum 0x61692c38
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\basepr\pak1.pk4 with checksum 0xb8a76083
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\basepr\pak2.pk4 with checksum 0xeaa9eefb
+Loaded pk4 F:\fuck around\openpr06-x360\builddir\basepr\pak0.pk4 with checksum 0x61692c38
+Loaded pk4 F:\fuck around\openpr06-x360\builddir\basepr\pak1.pk4 with checksum 0xb8a76083
+Loaded pk4 F:\fuck around\openpr06-x360\builddir\basepr\pak2.pk4 with checksum 0xeaa9eefb
+Loaded pk4 C:\Users\zekken\AppData\Local\Programs\openPR06\x360menu\pak000.pk4 with checksum 0xf8b85325
+Verified pk4 F:\fuck around\openpr06-x360\builddir\basepr\pak0.pk4: unchanged since its checksum was recorded
+Verified pk4 F:\fuck around\openpr06-x360\builddir\basepr\pak1.pk4: unchanged since its checksum was recorded
+Verified pk4 F:\fuck around\openpr06-x360\builddir\basepr\pak2.pk4: unchanged since its checksum was recorded
+Current search path:
+F:\fuck around\openpr06-x360\builddir/x360menu
+C:\Users\zekken\AppData\Local\Programs\openPR06/x360menu
+C:\Users\zekken\AppData\Local\Programs\openPR06\x360menu\pak000.pk4 (350 files - 0xf8b85325 not referenced)
+F:\fuck around\openpr06-x360menu\testsave_srv/x360menu
+F:\fuck around\openpr06-x360\builddir/basepr
+F:\fuck around\openpr06-x360\builddir\basepr\pak2.pk4 (334 files - 0xeaa9eefb not referenced)
+F:\fuck around\openpr06-x360\builddir\basepr\pak1.pk4 (114 files - 0xb8a76083 not referenced)
+F:\fuck around\openpr06-x360\builddir\basepr\pak0.pk4 (315 files - 0x61692c38 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06/basepr
+F:\fuck around\openpr06-x360menu\testsave_srv/basepr
+F:\fuck around\openpr06-x360\builddir/base
+C:\Users\zekken\AppData\Local\Programs\openPR06/base
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak040.pk4 (468 files - 0x40dd9bb5 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak020.pk4 (23 files - 0x39191193 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak006.pk4 (108 files - 0xed8ce397 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak005.pk4 (10 files - 0xead35190 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak004.pk4 (3739 files - 0xcc075380 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak003.pk4 (4111 files - 0x263006fe not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak002.pk4 (5337 files - 0x57dce443 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak001.pk4 (6270 files - 0xd06647b1 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\pak000.pk4 (3318 files - 0x7dc00ede not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\game03.pk4 (2 files - 0x39a5ed9c not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\game02.pk4 (10 files - 0xaa46eb08 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\game01.pk4 (2 files - 0xa208af14 not referenced)
+C:\Users\zekken\AppData\Local\Programs\openPR06\base\game00.pk4 (2 files - 0xff851bf2 not referenced)
+F:\fuck around\openpr06-x360menu\testsave_srv/base
+game DLL: 0x0 in pak: 0x0
+Addon pk4s:
+file system initialized.
+--------------------------------------
+^1Attaching integrated BSE decl allocator with disabled runtime manager.
+Renderer API: gl (builtin)
+----- Initializing Decls -----
+Loading guides.... 0 loaded
+^1...loading 'materials/aaatables.mtr'
+^1...loading 'materials/aaronsmaterials.mtr'
+^1...loading 'materials/beams.mtr'
+^1...loading 'materials/bfrank.mtr'
+^1...loading 'materials/biolab.mtr'
+^1...loading 'materials/characters.mtr'
+^1...loading 'materials/cjrmaterials.mtr'
+^1...loading 'materials/comp_screens.mtr'
+^1...loading 'materials/corona.mtr'
+^1...loading 'materials/damage.mtr'
+^1...loading 'materials/dave.mtr'
+^1...loading 'materials/decals.mtr'
+^1...loading 'materials/dlowery.mtr'
+^1...loading 'materials/dmtunrat.mtr'
+^1...loading 'materials/dreamworld.mtr'
+^1...loading 'materials/equinn.mtr'
+^1...loading 'materials/feedingtower.mtr'
+^1...loading 'materials/fills.mtr'
+^1...loading 'materials/fogs.mtr'
+^1...loading 'materials/fragment_fx.mtr'
+^1...loading 'materials/ftower2.mtr'
+^1...loading 'materials/gfx.mtr'
+^1...loading 'materials/glass.mtr'
+^1...loading 'materials/greg.mtr'
+^1...loading 'materials/guiresources.mtr'
+^1...loading 'materials/harvesters.mtr'
+^1...loading 'materials/hawk.mtr'
+^1...loading 'materials/interface.mtr'
+^1...loading 'materials/invisible.mtr'
+^1...loading 'materials/items.mtr'
+^1...loading 'materials/keepers.mtr'
+^1...loading 'materials/lights.mtr'
+^1...loading 'materials/liquid.mtr'
+^1...loading 'materials/loading_background_aspect.mtr'
+^1...loading 'materials/loading_namenotch.mtr'
+^1...loading 'materials/mapobjects.mtr'
+^1...loading 'materials/menu_background_aspect.mtr'
+^1...loading 'materials/menu_scene.mtr'
+^1...loading 'materials/mflynn.mtr'
+^1...loading 'materials/monster_centurion.mtr'
+^1...loading 'materials/monster_creaturex.mtr'
+^1...loading 'materials/monster_droid.mtr'
+^1...loading 'materials/monster_elite_hunter.mtr'
+^1...loading 'materials/monster_fodder.mtr'
+^1...loading 'materials/monster_gasbag.mtr'
+^1...loading 'materials/monster_harvester.mtr'
+^1...loading 'materials/monster_hound.mtr'
+^1...loading 'materials/monster_hunter.mtr'
+^1...loading 'materials/monster_jetpack.mtr'
+^1...loading 'materials/monster_keeper.mtr'
+^1...loading 'materials/monster_mutate.mtr'
+^1...loading 'materials/monster_mutilated.mtr'
+^1...loading 'materials/monster_possessed.mtr'
+^1...loading 'materials/monster_sphere_boss.mtr'
+^1...loading 'materials/monster_wraith.mtr'
+^1...loading 'materials/mpchars.mtr'
+^1...loading 'materials/objects.mtr'
+^1...loading 'materials/openpr06_obituaries.mtr'
+^1...loading 'materials/openpr06_padtips.mtr'
+^1...loading 'materials/organic_decals.mtr'
+^1...loading 'materials/organic_floor.mtr'
+^1...loading 'materials/organic_light.mtr'
+^1...loading 'materials/organic_trim.mtr'
+^1...loading 'materials/organic_wall.mtr'
+^1...loading 'materials/outro.mtr'
+^1...loading 'materials/particles.mtr'
+^1...loading 'materials/paultest.mtr'
+^1...loading 'materials/player.mtr'
+^1...loading 'materials/portals.mtr'
+^1...loading 'materials/postprocess_openq4.mtr'
+^1...loading 'materials/prey_defaults.mtr'
+^1...loading 'materials/prey_walls.mtr'
+^1...loading 'materials/preymonsters.mtr'
+^1...loading 'materials/projectiles.mtr'
+^1...loading 'materials/rifle_scope_aspect.mtr'
+^1...loading 'materials/roadhouse.mtr'
+^1...loading 'materials/scorches.mtr'
+^1...loading 'materials/sfx.mtr'
+^1...loading 'materials/shaderdemo.mtr'
+^1...loading 'materials/skies.mtr'
+^1...loading 'materials/skyboxtextures.mtr'
+^1...loading 'materials/special.mtr'
+^1...loading 'materials/spiritpowers.mtr'
+^1...loading 'materials/spiritvision.mtr'
+^1...loading 'materials/tbowman.mtr'
+^1...loading 'materials/tech_decals.mtr'
+^1...loading 'materials/tech_door.mtr'
+^1...loading 'materials/tech_floor.mtr'
+^1...loading 'materials/tech_light.mtr'
+^1...loading 'materials/tech_trim.mtr'
+^1...loading 'materials/tech_wall.mtr'
+^1...loading 'materials/vehicles.mtr'
+^1...loading 'materials/video.mtr'
+^1...loading 'materials/vpaint.mtr'
+^1...loading 'materials/weaponguis.mtr'
+^1...loading 'materials/weapons.mtr'
+^1...loading 'materials/wipes.mtr'
+^1...loading 'materials/wounds.mtr'
+^1...loading 'materials/wreckedship.mtr'
+105ms to load 2071k of material
+^1...loading 'skins/characters.skin'
+^1...loading 'skins/consoles.skin'
+^1...loading 'skins/gibwall.skin'
+^1...loading 'skins/mapobjects.skin'
+^1...loading 'skins/monsters.skin'
+^1...loading 'skins/mpchars.skin'
+^1...loading 'skins/player.skin'
+^1...loading 'skins/portals.skin'
+^1...loading 'skins/skins.skin'
+^1...loading 'skins/weapons.skin'
+6ms to load 40k of skin
+^1...loading 'sound/aaa_todo.sndshd'
+^1...loading 'sound/ambientalarms.sndshd'
+^1...loading 'sound/ambientcomputers.sndshd'
+^1...loading 'sound/ambientcomputersynth.sndshd'
+^1...loading 'sound/ambientenergy.sndshd'
+^1...loading 'sound/ambientfans.sndshd'
+^1...loading 'sound/ambientfires.sndshd'
+^1...loading 'sound/ambientflesh.sndshd'
+^1...loading 'sound/ambientideas.sndshd'
+^1...loading 'sound/ambientlights.sndshd'
+^1...loading 'sound/ambientlightsamplitude.sndshd'
+^1...loading 'sound/ambientlota.sndshd'
+^1...loading 'sound/ambientmachines.sndshd'
+^1...loading 'sound/ambientradio.sndshd'
+^1...loading 'sound/ambientroadhouse.sndshd'
+^1...loading 'sound/ambientrooms.sndshd'
+^1...loading 'sound/ambientroomsynth.sndshd'
+^1...loading 'sound/ambientrumbles.sndshd'
+^1...loading 'sound/ambientsteam.sndshd'
+^1...loading 'sound/ambientvoices.sndshd'
+^1...loading 'sound/ambientwater.sndshd'
+^1...loading 'sound/ambientwind.sndshd'
+^1...loading 'sound/ammo.sndshd'
+^1...loading 'sound/artbell.sndshd'
+^1...loading 'sound/autosave.sndshd'
+^1...loading 'sound/biolabdoor.sndshd'
+^1...loading 'sound/breakinglights.sndshd'
+^1...loading 'sound/charactergirlfriend.sndshd'
+^1...loading 'sound/characterhider.sndshd'
+^1...loading 'sound/characteruwearguy.sndshd'
+^1...loading 'sound/characteryuppie.sndshd'
+^1...loading 'sound/consolearcade.sndshd'
+^1...loading 'sound/consolecards.sndshd'
+^1...loading 'sound/consolecrane.sndshd'
+^1...loading 'sound/consoleforcefield.sndshd'
+^1...loading 'sound/consolegeneric.sndshd'
+^1...loading 'sound/consolehud.sndshd'
+^1...loading 'sound/consolehunterhand.sndshd'
+^1...loading 'sound/consolejukebox.sndshd'
+^1...loading 'sound/consolekeypad.sndshd'
+^1...loading 'sound/consolemainmenu.sndshd'
+^1...loading 'sound/consoleslots.sndshd'
+^1...loading 'sound/consoletv.sndshd'
+^1...loading 'sound/consolewallwalk.sndshd'
+^1...loading 'sound/debris.sndshd'
+^1...loading 'sound/doorglass.sndshd'
+^1...loading 'sound/doors.sndshd'
+^1...loading 'sound/e3_demo.sndshd'
+^1...loading 'sound/elements.sndshd'
+^1...loading 'sound/feedingtower.sndshd'
+^1...loading 'sound/footsteps.sndshd'
+^1...loading 'sound/func.sndshd'
+^1...loading 'sound/generic_npc.sndshd'
+^1...loading 'sound/guns.sndshd'
+^1...loading 'sound/hawk4.sndshd'
+^1...loading 'sound/items.sndshd'
+^1...loading 'sound/machine.sndshd'
+^1...loading 'sound/map_biolabs.sndshd'
+^1...loading 'sound/map_biolabs_dialog.sndshd'
+^1...loading 'sound/map_deathwalk.sndshd'
+^1...loading 'sound/map_epilogue_dialog.sndshd'
+^1...loading 'sound/map_feedingtowera.sndshd'
+^1...loading 'sound/map_feedingtowera_dialog.sndshd'
+^1...loading 'sound/map_feedingtowerb.sndshd'
+^1...loading 'sound/map_feedingtowerb_dialog.sndshd'
+^1...loading 'sound/map_feedingtowerc.sndshd'
+^1...loading 'sound/map_feedingtowerc_dialog.sndshd'
+^1...loading 'sound/map_girlfriendx.sndshd'
+^1...loading 'sound/map_girlfriendx_dialog.sndshd'
+^1...loading 'sound/map_harvestera.sndshd'
+^1...loading 'sound/map_harvestera_dialog.sndshd'
+^1...loading 'sound/map_harvesterb.sndshd'
+^1...loading 'sound/map_harvesterb_dialog.sndshd'
+^1...loading 'sound/map_keeperfortress.sndshd'
+^1...loading 'sound/map_keeperfortress_dialog.sndshd'
+^1...loading 'sound/map_lota.sndshd'
+^1...loading 'sound/map_lotaa_dialog.sndshd'
+^1...loading 'sound/map_lotab_dialog.sndshd'
+^1...loading 'sound/map_lotad_dialog.sndshd'
+^1...loading 'sound/map_newtommy_dialog.sndshd'
+^1...loading 'sound/map_roadhouse.sndshd'
+^1...loading 'sound/map_roadhouse_dialog.sndshd'
+^1...loading 'sound/map_salvage.sndshd'
+^1...loading 'sound/map_salvage_dialog.sndshd'
+^1...loading 'sound/map_salvageboss.sndshd'
+^1...loading 'sound/map_salvageboss_dialog.sndshd'
+^1...loading 'sound/map_shuttle.sndshd'
+^1...loading 'sound/map_shuttle_dialog.sndshd'
+^1...loading 'sound/map_spherebrain.sndshd'
+^1...loading 'sound/map_spherebrain_dialog.sndshd'
+^1...loading 'sound/map_spindlea.sndshd'
+^1...loading 'sound/map_spindlea_dialog.sndshd'
+^1...loading 'sound/map_spindleb.sndshd'
+^1...loading 'sound/map_spindleb_dialog.sndshd'
+^1...loading 'sound/map_superportal.sndshd'
+^1...loading 'sound/map_superportal_dialog.sndshd'
+^1...loading 'sound/mapmusic.sndshd'
+^1...loading 'sound/mflynntest.sndshd'
+^1...loading 'sound/monstercenturion.sndshd'
+^1...loading 'sound/monstercreaturex.sndshd'
+^1...loading 'sound/monsterdeathwraith.sndshd'
+^1...loading 'sound/monsterdroid.sndshd'
+^1...loading 'sound/monsterdroidindoor.sndshd'
+^1...loading 'sound/monsterfodder.sndshd'
+^1...loading 'sound/monstergasbag.sndshd'
+^1...loading 'sound/monstergirlfriendx.sndshd'
+^1...loading 'sound/monsterharvester.sndshd'
+^1...loading 'sound/monsterhound.sndshd'
+^1...loading 'sound/monsterhunter.sndshd'
+^1...loading 'sound/monsterkeeper.sndshd'
+^1...loading 'sound/monsterkidgirl.sndshd'
+^1...loading 'sound/monsterlizards.sndshd'
+^1...loading 'sound/monstermutate.sndshd'
+^1...loading 'sound/monstermutilatedmale.sndshd'
+^1...loading 'sound/monstermutilatedmale2.sndshd'
+^1...loading 'sound/monsterpossessedchildren.sndshd'
+^1...loading 'sound/monstersecurityeye.sndshd'
+^1...loading 'sound/monsterwraith.sndshd'
+^1...loading 'sound/movable.sndshd'
+^1...loading 'sound/movers.sndshd'
+^1...loading 'sound/mpchar.sndshd'
+^1...loading 'sound/mpdoors.sndshd'
+^1...loading 'sound/multiplayer.sndshd'
+^1...loading 'sound/murmurbiolaba.sndshd'
+^1...loading 'sound/murmurgravea.sndshd'
+^1...loading 'sound/music.sndshd'
+^1...loading 'sound/musicharvestercomplex.sndshd'
+^1...loading 'sound/musicspindlea.sndshd'
+^1...loading 'sound/musicspindleb.sndshd'
+^1...loading 'sound/object_eggspawner.sndshd'
+^1...loading 'sound/objectasteroid.sndshd'
+^1...loading 'sound/objectcarousel.sndshd'
+^1...loading 'sound/objectcilia.sndshd'
+^1...loading 'sound/objectenergycore.sndshd'
+^1...loading 'sound/objectforcefield.sndshd'
+^1...loading 'sound/objectgravityzone.sndshd'
+^1...loading 'sound/objecthealthbasin.sndshd'
+^1...loading 'sound/objecthealthspore.sndshd'
+^1...loading 'sound/objectirisdoor.sndshd'
+^1...loading 'sound/objectitemcabinet.sndshd'
+^1...loading 'sound/objectmine.sndshd'
+^1...loading 'sound/objectmountedgun.sndshd'
+^1...loading 'sound/objectpodspawner.sndshd'
+^1...loading 'sound/objectportal.sndshd'
+^1...loading 'sound/objectportalframe.sndshd'
+^1...loading 'sound/objectpulsetube.sndshd'
+^1...loading 'sound/objectsecurityeye.sndshd'
+^1...loading 'sound/objectshuttledock.sndshd'
+^1...loading 'sound/objectshuttletransport.sndshd'
+^1...loading 'sound/objectsphincterdoor.sndshd'
+^1...loading 'sound/objectvomiter.sndshd'
+^1...loading 'sound/openpr06_menu.sndshd'
+^1...loading 'sound/player.sndshd'
+^1...loading 'sound/preymusic.sndshd'
+^1...loading 'sound/projectileacidspray.sndshd'
+^1...loading 'sound/projectilearrow.sndshd'
+^1...loading 'sound/projectileautocannon.sndshd'
+^1...loading 'sound/projectilecrawler.sndshd'
+^1...loading 'sound/projectileguns.sndshd'
+^1...loading 'sound/projectilemountedgun.sndshd'
+^1...loading 'sound/projectilerifle.sndshd'
+^1...loading 'sound/projectilerocket.sndshd'
+^1...loading 'sound/projectileshuttle.sndshd'
+^1...loading 'sound/projectilesoulstripper.sndshd'
+^1...loading 'sound/projectiletethergun.sndshd'
+^1...loading 'sound/projectilevomit.sndshd'
+^1...loading 'sound/projectilewrench.sndshd'
+^1...loading 'sound/special.sndshd'
+^1...loading 'sound/spiritpowers.sndshd'
+^1...loading 'sound/vehicledockedgun.sndshd'
+^1...loading 'sound/vehiclerailshuttle.sndshd'
+^1...loading 'sound/vehicleshuttle.sndshd'
+^1...loading 'sound/voice_sphere.sndshd'
+^1...loading 'sound/voice_tommy.sndshd'
+^1...loading 'sound/weaponautocannon.sndshd'
+^1...loading 'sound/weaponbow.sndshd'
+^1...loading 'sound/weaponcrawlergrenade.sndshd'
+^1...loading 'sound/weaponhiderweapon.sndshd'
+^1...loading 'sound/weaponrifle.sndshd'
+^1...loading 'sound/weaponrocketlauncher.sndshd'
+^1...loading 'sound/weaponsoulstripper.sndshd'
+^1...loading 'sound/weapontethergun.sndshd'
+^1...loading 'sound/weaponwrench.sndshd'
+83ms to load 540k of sound
+1ms to load 0k of materialType
+0ms to load 0k of lipSync
+1ms to load 0k of playback
+0ms to load 0k of effect
+^1...loading 'fx/character_talon.fx'
+^1...loading 'fx/gun_antishuttle.fx'
+^1...loading 'fx/map_biolabs.fx'
+^1...loading 'fx/map_deathwalk.fx'
+^1...loading 'fx/map_harvestercomplex.fx'
+^1...loading 'fx/map_keeperfortress.fx'
+^1...loading 'fx/map_lota.fx'
+^1...loading 'fx/map_roadhouse.fx'
+^1...loading 'fx/map_salvageb.fx'
+^1...loading 'fx/map_shared.fx'
+^1...loading 'fx/map_shuttle.fx'
+^1...loading 'fx/map_spherebrain.fx'
+^1...loading 'fx/map_spindle.fx'
+^1...loading 'fx/monster_centurion.fx'
+^1...loading 'fx/monster_creaturex.fx'
+^1...loading 'fx/monster_droid.fx'
+^1...loading 'fx/monster_gasbag.fx'
+^1...loading 'fx/monster_harvester.fx'
+^1...loading 'fx/monster_hunter.fx'
+^1...loading 'fx/monster_jetpack.fx'
+^1...loading 'fx/monster_keeper.fx'
+^1...loading 'fx/monster_mutilatedhuman.fx'
+^1...loading 'fx/monster_possessed_girl.fx'
+^1...loading 'fx/monster_shared.fx'
+^1...loading 'fx/monster_sphere.fx'
+^1...loading 'fx/monster_wraith.fx'
+^1...loading 'fx/object_asteroid.fx'
+^1...loading 'fx/object_cilia.fx'
+^1...loading 'fx/object_debris.fx'
+^1...loading 'fx/object_energycore.fx'
+^1...loading 'fx/object_forcefield.fx'
+^1...loading 'fx/object_healthbasin.fx'
+^1...loading 'fx/object_healthspore.fx'
+^1...loading 'fx/object_itemcabinet.fx'
+^1...loading 'fx/object_mancube.fx'
+^1...loading 'fx/object_mountedgun.fx'
+^1...loading 'fx/object_pod.fx'
+^1...loading 'fx/object_portal.fx'
+^1...loading 'fx/object_shared.fx'
+^1...loading 'fx/object_spacemine.fx'
+^1...loading 'fx/object_spinportal.fx'
+^1...loading 'fx/object_tank.fx'
+^1...loading 'fx/object_vomiter.fx'
+^1...loading 'fx/obsolete.fx'
+^1...loading 'fx/player.fx'
+^1...loading 'fx/skybox.fx'
+^1...loading 'fx/vehicle_dockedgun.fx'
+^1...loading 'fx/vehicle_shuttle.fx'
+^1...loading 'fx/weapon_autocannon.fx'
+^1...loading 'fx/weapon_crawler.fx'
+^1...loading 'fx/weapon_hider.fx'
+^1...loading 'fx/weapon_impacts.fx'
+^1...loading 'fx/weapon_rifle.fx'
+^1...loading 'fx/weapon_rocketlauncher.fx'
+^1...loading 'fx/weapon_soulstripper.fx'
+^1...loading 'fx/weapon_spiritbow.fx'
+^1...loading 'fx/weapon_wrench.fx'
+22ms to load 68k of fx
+^1...loading 'particles/convertedips.prt'
+^1...loading 'particles/convertedsmokes.prt'
+^1...loading 'particles/examples.prt'
+^1...loading 'particles/gibs.prt'
+^1...loading 'particles/maps.prt'
+^1...loading 'particles/monsters.prt'
+^1...loading 'particles/objects.prt'
+^1...loading 'particles/skybox.prt'
+^1...loading 'particles/vehicles.prt'
+^1...loading 'particles/weapons.prt'
+27ms to load 871k of particle
+^1...loading 'beams/general.beam'
+^1...loading 'beams/mapobjects.beam'
+^1...loading 'beams/monsters.beam'
+^1...loading 'beams/weapons.beam'
+2ms to load 50k of beam
+------------------------------
+------- Initializing renderSystem --------
+^1GPU frame timing reset: generation=1 reason=renderer init
+renderSystem initialized.
+--------------------------------------
+^1strings/english001.lang: converted legacy 8-bit string table to UTF-8
+2661 strings read from strings/english001.lang
+3791 strings read from strings/english_openpr06.lang
+^1strings/english_x360menu.lang: converted legacy 8-bit string table to UTF-8
+4429 strings read from strings/english_x360menu.lang
+execing default.cfg
+execing openpr06_bindings.cfg
+com_machineSpec is unset; detecting system quality tier.
+Detected performance profile 'performance': GPU=unknown, system memory=32691 MiB, dedicated video memory=0 MiB (0=unknown/shared).
+Quality profile: com_machineSpec=1 com_videoRam=0 com_performancePreset='balanced' r_forceAmbient=0.000
+Migrating legacy display config: enabling borderless windowed presentation
+----- Initializing Sound System ------
+sound system initialized.
+--------------------------------------
+^1Multi-view demos disabled (OPENPR06-GATED(D9))
+^1Opening IPv4 UDP socket: localhost:28004
+^1Opening IPv6 UDP socket: localhost:28004
+TTF font: loaded fonts/bigchars.ttf (2925 glyphs, 2048 upem)
+TTF font: console sheet rebuilt at 256x256 (16 px cells, 216 glyphs), 'textures/bigchars' now samples _ttfconsolefont
+TTF font: loaded fonts/talon-ui-condensed.ttf (2923 glyphs, 2048 upem)
+^1Game DLL 'game_x64.dll' not found in mod directory 'x360menu'; falling back to 'basepr'.
+Selected game module: logical='game' binary='game_x64' path='F:\fuck around\openpr06-x360\builddir/basepr/game_x64.dll'
+^1Loading game DLL: 'F:\fuck around\openpr06-x360\builddir/basepr/game_x64.dll'
+game using SSE2 for SIMD processing
+--------- Initializing Game ----------
+gamename: basePrey-1
+gamedate: Dec 16 2026
+^1...loading 'def/aas.def'
+^1...loading 'def/ammo.def'
+^1...loading 'def/animates.def'
+^1...loading 'def/beams.def'
+^1...loading 'def/brass.def'
+^1...loading 'def/cache.def'
+^1...loading 'def/characters.def'
+^1...loading 'def/characters_girlfriend.def'
+^1...loading 'def/characters_grandfather.def'
+^1...loading 'def/characters_hider.def'
+^1...loading 'def/characters_princess.def'
+^1...loading 'def/characters_underwear.def'
+^1...loading 'def/characters_yuppie.def'
+^1...loading 'def/consoles.def'
+^1...loading 'def/damage.def'
+^1...loading 'def/debris.def'
+^1...loading 'def/doors.def'
+^1...loading 'def/env.def'
+^1...loading 'def/flynn.def'
+^1...loading 'def/func.def'
+^1...loading 'def/gibbables.def'
+^1...loading 'def/guns.def'
+^1...loading 'def/hands.def'
+^1...loading 'def/heads.def'
+^1...loading 'def/heads_grandfather.def'
+^1...loading 'def/heads_hider.def'
+^1...loading 'def/heads_jenny.def'
+^1...loading 'def/heads_paul.def'
+^1...loading 'def/heads_princess.def'
+^1...loading 'def/heads_ted.def'
+^1...loading 'def/heads_underwear.def'
+^1...loading 'def/info.def'
+^1...loading 'def/items.def'
+^1...loading 'def/lightmodels.def'
+^1...loading 'def/liquids.def'
+^1...loading 'def/map_biolabs.def'
+^1...loading 'def/map_feedingtowera.def'
+^1...loading 'def/map_precache.def'
+^1...loading 'def/map_superportal.def'
+^1...loading 'def/maps.def'
+^1...loading 'def/maps_ao.def'
+^1...loading 'def/misc.def'
+^1...loading 'def/monster_weapons.def'
+^1...loading 'def/monsters_centurion.def'
+^1...loading 'def/monsters_crawler.def'
+^1...loading 'def/monsters_creaturex.def'
+^1...loading 'def/monsters_default.def'
+^1...loading 'def/monsters_defs.def'
+^1...loading 'def/monsters_droid.def'
+^1...loading 'def/monsters_fodder.def'
+^1...loading 'def/monsters_gasbag.def'
+^1...loading 'def/monsters_harvester.def'
+^1...loading 'def/monsters_hound.def'
+^1...loading 'def/monsters_hunter.def'
+^1...loading 'def/monsters_jetpack_harvester.def'
+^1...loading 'def/monsters_keeper.def'
+^1...loading 'def/monsters_models.def'
+^1...loading 'def/monsters_mutate.def'
+^1...loading 'def/monsters_mutilatedhuman.def'
+^1...loading 'def/monsters_possessedgirl.def'
+^1...loading 'def/monsters_possessedgirl_nogore.def'
+^1...loading 'def/monsters_possessedhuman.def'
+^1...loading 'def/monsters_sphereboss.def'
+^1...loading 'def/monsters_vacuum.def'
+^1...loading 'def/monsters_wraith.def'
+^1...loading 'def/movables.def'
+^1...loading 'def/mpmodels.def'
+^1...loading 'def/mpmodels_ao.def'
+^1...loading 'def/nodes.def'
+^1...loading 'def/object_mountedgun.def'
+^1...loading 'def/object_vomiter.def'
+^1...loading 'def/objects.def'
+^1...loading 'def/obsolete.def'
+^1...loading 'def/path.def'
+^1...loading 'def/player.def'
+^1...loading 'def/portals.def'
+^1...loading 'def/projectile_arrow.def'
+^1...loading 'def/projectile_crawlergrenade.def'
+^1...loading 'def/projectile_hider.def'
+^1...loading 'def/projectiles.def'
+^1...loading 'def/proxdoors.def'
+^1...loading 'def/rails.def'
+^1...loading 'def/reactions.def'
+^1...loading 'def/sfx.def'
+^1...loading 'def/sphereparts.def'
+^1...loading 'def/spiritpowers.def'
+^1...loading 'def/target.def'
+^1...loading 'def/tools.def'
+^1...loading 'def/triggers.def'
+^1...loading 'def/vehicle_dockedgun.def'
+^1...loading 'def/vehicle_railshuttle.def'
+^1...loading 'def/vehicle_shuttle.def'
+^1...loading 'def/vehicle_shuttle_mp.def'
+^1...loading 'def/vehicles.def'
+^1...loading 'def/volumes.def'
+^1...loading 'def/weapon.def'
+^1...loading 'def/weapon_autocannon.def'
+^1...loading 'def/weapon_crawlergrenade.def'
+^1...loading 'def/weapon_hiderweapon.def'
+^1...loading 'def/weapon_rifle.def'
+^1...loading 'def/weapon_rocketlauncher.def'
+^1...loading 'def/weapon_soulstripper.def'
+^1...loading 'def/weapon_spiritbow.def'
+^1...loading 'def/weapon_wrench.def'
+^1...loading 'def/wipes.def'
+57ms to load 530k of entityDef
+0ms to load 68k of fx
+0ms to load 871k of particle
+^1...loading 'af/character_girlfriend.af'
+^1...loading 'af/character_human.af'
+^1...loading 'af/env_breakablecable.af'
+^1...loading 'af/env_cable.af'
+^1...loading 'af/env_earring.af'
+^1...loading 'af/env_hanglight_bar.af'
+^1...loading 'af/env_hanglight_fetus.af'
+^1...loading 'af/env_human_bodybag.af'
+^1...loading 'af/env_payphone.af'
+^1...loading 'af/env_slab.af'
+^1...loading 'af/env_slab_feeda.af'
+^1...loading 'af/env_swingdoor.af'
+^1...loading 'af/env_swingsign.af'
+^1...loading 'af/env_tentacle.af'
+^1...loading 'af/lightpod.af'
+^1...loading 'af/monster_centurion.af'
+^1...loading 'af/monster_fodder.af'
+^1...loading 'af/monster_gasbag.af'
+^1...loading 'af/monster_girlfriend_x.af'
+^1...loading 'af/monster_harvester.af'
+^1...loading 'af/monster_harvester_jetpack.af'
+^1...loading 'af/monster_harvester_topless.af'
+^1...loading 'af/monster_harvester_torso.af'
+^1...loading 'af/monster_hound.af'
+^1...loading 'af/monster_hunter.af'
+^1...loading 'af/monster_keeper.af'
+^1...loading 'af/monster_mutate.af'
+^1...loading 'af/monster_mutilatedhuman.af'
+^1...loading 'af/player_tommy.af'
+12ms to load 76k of articulatedFigure
+0ms to load 0k of pda
+Initializing event system
+...1034 event definitions
+Initializing class hierarchy
+...367 classes, 2150720 bytes for event callbacks
+bot characters: 6 styles, 19 characters
+Initializing scripts
+Compiled 'F:\fuck around\openpr06-x360\builddir\x360menu\script\prey_main.script': 101.5 ms
+---------- Compile stats ----------
+Files loaded:
+   script\prey_main.script
+   script/doom_events.script
+   script/doom_util.script
+   script/prey_events.script
+   script/prey_util.script
+   script/prey_fades.script
+   script/prey_util2.script
+   script/ai_base.script
+   script/weapon.script
+   script/ai_monster_base_simple.script
+   script/ai_monster_droid.script
+   script/ai_monster_mutate.script
+   script/ai_monster_vacuum.script
+   script/ai_monster_mutilatedhuman.script
+   script/ai_monster_centurion.script
+   script/ai_monster_hunter.script
+   script/ai_monster_creaturex.script
+   script/ai_monster_hound.script
+   script/ai_monster_fodder_simple.script
+   script/ai_monster_harvester.script
+   script/ai_monster_harvestertorso.script
+   script/ai_monster_jetpack_harvester.script
+   script/ai_monster_gasbag.script
+   script/ai_monster_crawler.script
+   script/ai_monster_keeper_simple.script
+   script/ai_monster_possessed_girl.script
+   script/ai_monster_possessed_tommy.script
+   script/ai_character.script
+   script/ai_monster_sphereboss.script
+   script/ai_player.script
+   script/ai_talon.script
+   script/weapon_wrench.script
+   script/weapon_rifle.script
+   script/weapon_autocannon.script
+   script/weapon_crawlergrenade.script
+   script/weapon_soulstripper.script
+   script/weapon_spiritbow.script
+   script/weapon_rocketlauncher.script
+   script/weapon_hiderweapon.script
+   script/map_deathwalk.script
+   script/map_lota.script
+   script/map_biolabs.script
+   script/map_salvageboss.script
+   script/map_harvestera.script
+   script/map_harvesterb.script
+   script/map_keeperfortress.script
+   script/map_roadhouse.script
+   script/map_spindlea.script
+   script/map_spindleb.script
+   script/map_feedingtowera_slabs.script
+   script/map_feedingtowera.script
+   script/map_feedingtowerb.script
+   script/map_superportal.script
+   script/map_girlfriendx.script
+   script/map_epilogue.script
+   script/map_spherebrain.script
+
+Memory usage:
+     Strings: 56, 7064 bytes
+  Statements: 93067, 3722680 bytes
+   Functions: 2991, 448824 bytes
+   Variables: 449232 bytes
+    Mem used: 7123576 bytes
+ Static data: 5997064 bytes
+   Allocated: 8980952 bytes
+ Thread size: 14080 bytes
+
+...11 aas types
+game initialized.
+--------------------------------------
+-------- Initializing Session --------
+Dedicated server: skipping client GUI preload.
+session initialized
+--------------------------------------
+Command line (parsed):
+  0: set fs_basepath C:\Users\zekken\AppData\Local\Programs\openPR06
+  1: set fs_savepath F:\fuck around\openpr06-x360menu\testsave_srv
+  2: set logFile 2
+  3: set developer 1
+  4: set net_LANServer 1
+  5: set si_name x360test
+  6: set si_map game/dmsalvagewalk
+  7: spawnServer
+CVar snapshot: g_autoScreenshot= com_autoScreenshot=0
+--- Common Initialization Complete ---
+
+Type 'help' for dedicated server info.
+
+^1GPU frame timing reset: generation=2 reason=session unload
+Server spawned on port 28004.
+^1Server decl checksum: 0xbe534835
+^1Cleared pure server lock
+^1GPU frame timing reset: generation=3 reason=session unload
+Asset log: assetlogs/maps/game/dmsalvagewalk
+^1GPU frame timing reset: generation=4 reason=begin level load
+GUI_LEVEL_PURGE_DONE
+--------- Map Initialization ---------
+Map: game/dmsalvagewalk
+^1idRenderWorldLocal::InitFromMap: loading Doom 3 proc 'maps/game/dmsalvagewalk.proc' without a CRC stamp
+glprogs/heathaze.vfp: pending GL initialization
+glprogs/heathaze.vfp: pending GL initialization
+^1LightGrid setup for maps/game/dmsalvagewalk found no baked assets in 0.000s
+^1LightGrid load policy for maps/game/dmsalvagewalk: preload 0, token 0, no-assets, 0/0 areas resident
+----------- Game Map Init ------------
+^2loaded .map file (entity-only fast) ^0maps/game/dmsalvagewalk.map
+collision data:
+   162 models
+ 17705 vertices (414 KB)
+ 34205 edges (1202 KB)
+ 14558 polygons (1577 KB)
+  3090 brushes (433 KB)
+  9418 nodes (441 KB)
+ 29516 polygon refs (461 KB)
+ 10620 brush refs (165 KB)
+ 16322 internal edges
+   341 sharp edges
+     0 contained polygons removed
+     0 polygons merged
+  4697 KB total memory used
+38 msec to load collision data.
+glprogs/distort.vfp: pending GL initialization
+glprogs/distort.vfp: pending GL initialization
+glprogs/heatHazeWithMaskAndVertex.vfp: pending GL initialization
+glprogs/heatHazeWithMaskAndVertex.vfp: pending GL initialization
+glprogs/skin.vfp: pending GL initialization
+glprogs/skin.vfp: pending GL initialization
+glprogs/depthsprite.vfp: pending GL initialization
+glprogs/depthsprite.vfp: pending GL initialization
+glprogs/membrane.vfp: pending GL initialization
+glprogs/membrane.vfp: pending GL initialization
+10 game portals
+  GamePortal: area 20 -> 3 (object_glowportal_5)
+  GamePortal: area 21 -> 32 (object_glowportal_14)
+  GamePortal: area 32 -> 21 (object_glowportal_13)
+  GamePortal: area 4 -> 27 (object_glowportal_11)
+  GamePortal: area 23 -> 34 (object_glowportal_6)
+  GamePortal: area 24 -> 31 (object_glowportal_2)
+  GamePortal: area 3 -> 20 (object_glowportal_4)
+  GamePortal: area 31 -> 24 (object_glowportal_1)
+  GamePortal: area 34 -> 23 (object_glowportal_7)
+  GamePortal: area 27 -> 4 (object_glowportal_12)
+map bounds are (2928.0, 3832.0, 1344.0)
+max clip sector is (0.0, 0.0, 0.0)
+    3 KB passage memory used to build PVS
+    3 msec to calculate PVS
+   35 areas
+   94 portals
+   34 areas visible on average
+  280 bytes PVS data
+^2Removed all primitive data from ^0maps/game/dmsalvagewalk
+Entering main()
+Exiting main()
+Spawning entities
+loaded collision model models/items/default_itemsclipmodel.ase
+loaded collision model models/mapobjects/biolab/doodad1/doodad1lo.lwo
+loaded collision model models/mapobjects/buglight2/buglight2lo.lwo
+loaded collision model models/mapobjects/ft_lightpod/ft_light_top_lo.lwo
+...483 entities spawned, 0 inhibited
+
+14 spawns (0 initials)
+==== Processing events ====
+TTF font: loaded fonts/alien.ttf (230 glyphs, 2048 upem)
+glprogs/hair.vfp: pending GL initialization
+glprogs/hair.vfp: pending GL initialization
+glprogs/heatHazeWithMask.vfp: pending GL initialization
+glprogs/heatHazeWithMask.vfp: pending GL initialization
+glprogs/radialblur.vfp: pending GL initialization
+glprogs/radialblur.vfp: pending GL initialization
+glprogs/cloth.vfp: pending GL initialization
+glprogs/cloth.vfp: pending GL initialization
+glprogs/interactionMasked.vfp: pending GL initialization
+glprogs/interactionMasked.vfp: pending GL initialization
+glprogs/screeneffect.vfp: pending GL initialization
+glprogs/screeneffect.vfp: pending GL initialization
+glprogs/interactionexp.vfp: pending GL initialization
+glprogs/interactionexp.vfp: pending GL initialization
+glprogs/screenprocess.vfp: pending GL initialization
+glprogs/screenprocess.vfp: pending GL initialization
+TTF font: loaded fonts/menu.ttf (2926 glyphs, 2048 upem)
+--------------------------------------
+----- idRenderModelManagerLocal::EndLevelLoad -----
+    2 models purged from previous level,   421 models kept.
+---------------------------------------------------
+----- idImageManager::EndLevelLoad -----
+Image load profile: files=1029 measured=0.0 msec storage=0.0 MiB
+  phases: probe=0.0/0 generated=0.0/0 decode=0.0/0 upload=0.0/0 msec/calls
+ 1029 images loaded in   0.0 seconds
+----------------------------------------
+^1GPU frame timing reset: generation=5 reason=end level load
+sound: missing efxs/dmsalvagewalk.efx and efxs/default.efx
+Loose search directories: 8222 opens skipped, 42 directory checks
+-----------------------------------
+   600 msec to load game/dmsalvagewalk
+Map load phases: renderWorld=69 gameInit=498 playerSpawn=0 cacheJoin=0 mediaFinish=30 settle=0 total=600 msec
+Map media phases: render=25 sound=2 decl=1 bse=0 loadSize=0 ui=0 total=30 msec
+Map heap release: 0 msec
+Map first-frame warm-up: 0 msec
+Dedicated map ready: game/dmsalvagewalk
+^1pak 'C:\Users\zekken\AppData\Local\Programs\openPR06\base\game03.pk4' candidate for pure: 'gamex86.dll'
+^1pak 'C:\Users\zekken\AppData\Local\Programs\openPR06\base\game02.pk4' candidate for pure: 'game.so.bundle/contents/resources/game.plist'
+^1pak 'C:\Users\zekken\AppData\Local\Programs\openPR06\base\game01.pk4' candidate for pure: 'gamex86.so'
+^1pak 'C:\Users\zekken\AppData\Local\Programs\openPR06\base\game00.pk4' candidate for pure: 'gamex86.dll'
+net_LANServer is enabled. Not sending heartbeats
+INACTIVE -> WARMUP
+^1Sending info response to 26.179.1.70:53722
+^1Sending info response to [fe80::aebb:271e:ca9d:8443%19]:53722
+^1Sending info response to [fd7a:115c:a1e0::8432:c86c]:53722
+^1Sending info response to [fe80::6882:fa4e:9410:49c2%14]:53722
+^1Sending info response to [fe80::3055:242b:e78c:591e%18]:53722
+^1Sending info response to [fe80::e2d1:aeea:8a65:fc60%23]:53722
+^1Sending info response to [fe80::ad50:5ad4:4228:103d%56]:53722
+^1Sending info response to 26.179.1.70:53722
+^1sending connection challenge to 26.179.1.70:53722
+^1client 26.179.1.70:53722: sending pure pak list
+^1client 26.179.1.70:53722: passed pure checks
+challenge from 26.179.1.70:53722 connecting with 1248 ping
+sending connect response to 26.179.1.70:53722
+^1connect response to 26.179.1.70:53722 defers the server info to the game-init message
+^1connect roster: 0 players and 0 connecting in 3 bytes
+client 0 connected.
+SpawnPlayer: 0
+Server^0: Tommy^0 joined the game.
+
