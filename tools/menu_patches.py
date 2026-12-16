@@ -14,6 +14,33 @@ STRINGS = {EXIT_GAME_TEXT: 'EXIT GAME', EXIT_CONFIRM_TEXT: 'Exit Prey and return
 # Bar 5 is at 211,362 in MenuBars (110,5); the labels' MainMenu is at 113,32.
 BAR6_POS = (257, 367)
 OPTION6RECT = '276,379,500,24'
+# The main menu sizes each bar to its label (BARRECT_MAINMENU*).
+BAR6_MIDDLE = '40,0,140,40'
+BAR6_RIGHT = '180,0,40,40'
+# A hook like OPTIONS's, as far left of its bar as theirs.
+HOOK_RECT = '234,357,43,86'
+BAR6_FADED = ('MenuBar6L', 'MenuBar6M', 'MenuBar6R', 'ExitGameHook')
+
+FADE_RE = re.compile(r'(transition|set)\s+"Extras::forecolor"\s+("[^"]*"|\w+)(?:\s+("[^"]*"|\w+)\s+("[^"]*"|\w+))?')
+
+
+def bar_fade(line, defines):
+    """The bar's and hook's matcolor lines for a line that sets or fades EXTRAS's colour."""
+    m = FADE_RE.search(line)
+    if not m:
+        return []
+
+    def alpha(value):
+        value = defines.get(value, value).strip('"').replace(',', ' ').split()
+        return '"1 1 1 %s"' % value[3]
+    indent = line[:len(line) - len(line.lstrip())]
+    out = []
+    for part in BAR6_FADED:
+        if m.group(1) == 'set':
+            out.append('%sset "%s::matcolor" %s;' % (indent, part, alpha(m.group(2))))
+        else:
+            out.append('%stransition "%s::matcolor" %s %s %s;' % (indent, part, alpha(m.group(2)), alpha(m.group(3)), m.group(4)))
+    return out
 
 
 def block(text, name, start=0):
@@ -46,22 +73,20 @@ def exit_game(text):
     text = replace_once(text, '#define OPTION5RECT\t227,347,500,24',
                         '#define OPTION5RECT\t227,347,500,24\n#define OPTION6RECT\t' + OPTION6RECT)
 
-    # Every animation of EXTRAS, outside its own window, plays on EXIT GAME too.
+    # Every animation of EXTRAS, outside its own window, plays on EXIT GAME
+    # too, and fades its bar and hook with it.
+    defines = dict(re.findall(r'#define\s+(\w+)\s+("[^"]*")', text))
     a, b = block(text, 'Extras')
-    lines = text[:a].split('\n')
-    out = []
-    for line in lines:
-        out.append(line)
-        if '"Extras::' in line:
-            out.append(line.replace('"Extras::', '"ExitGame::'))
-    head = '\n'.join(out)
-    tail_lines = []
-    for line in text[b:].split('\n'):
-        tail_lines.append(line)
-        if '"Extras::' in line:
-            tail_lines.append(line.replace('"Extras::', '"ExitGame::'))
-    extras = text[a:b]
-    text = head + extras + '\n'.join(tail_lines)
+
+    def follow(chunk):
+        out = []
+        for line in chunk.split('\n'):
+            out.append(line)
+            if '"Extras::' in line:
+                out.append(line.replace('"Extras::', '"ExitGame::'))
+                out.extend(bar_fade(line, defines))
+        return '\n'.join(out)
+    text = follow(text[:a]) + text[a:b] + follow(text[b:])
 
     # EXTRAS leads down to it.
     a, b = block(text, 'Extras')
@@ -83,21 +108,23 @@ def exit_game(text):
                       '\t\t\t\t\t}', exit_win, count=1)
     text = text[:a] + extras2 + '\n' + exit_win + text[b:]
 
-    # Its bar: bar 5's, a row lower, showing while the labels do. It stands
-    # in the labels' window, before EXIT GAME's, so it draws under it and can
-    # read EXTRAS's alpha (a window defined later would be a forward reference,
-    # whose vector component the parser drops).
+    # Its bar: bar 5's, a row lower and as long as its label, with a hook of
+    # the talon at its left end. They stand in the labels' window, before EXIT
+    # GAME's label, so they draw under it.
     a, b = block(text, 'MenuBar5')
     bar = text[a:b].replace('MenuBar5', 'MenuBar6')
     bar = replace_once(bar, 'rect\t211,362,550,40', 'rect\t%d,%d,550,40' % BAR6_POS)
-    alpha = '("Extras::forecolor"[3])'
-    bar = bar.replace('visible\t1', 'visible\t("Extras::forecolor"[3] > 0.02)', 1)
-    for part in ('MenuBar6L', 'MenuBar6M', 'MenuBar6R'):
+    for part, rect in (('MenuBar6M', BAR6_MIDDLE), ('MenuBar6R', BAR6_RIGHT),
+                       ('MenuBar6MH', BAR6_MIDDLE), ('MenuBar6RH', BAR6_RIGHT)):
         pa, pb = block(bar, part)
-        piece = re.sub(r'matcolor\t1,1,1,1', 'matcolor\t1,1,1,' + alpha, bar[pa:pb], count=1)
-        bar = bar[:pa] + piece + bar[pb:]
+        bar = bar[:pa] + re.sub(r'rect\t[^\n]*', 'rect\t' + rect, bar[pa:pb], count=1) + bar[pb:]
+    for part in BAR6_FADED[:3]:
+        pa, pb = block(bar, part)
+        bar = bar[:pa] + replace_once(bar[pa:pb], 'matcolor\t1,1,1,1', 'matcolor\t1,1,1,0') + bar[pb:]
+    hook = ('\t\t\t\twindowDef ExitGameHook\n\t\t\t\t{\n\t\t\t\t\trect\t%s\n\t\t\t\t\tvisible\t1\n'
+            '\t\t\t\t\tbackground\t"guis/assets/hawk4/talonkit03"\n\t\t\t\t\tmatcolor\t1,1,1,0\n\t\t\t\t}\n' % HOOK_RECT)
     a, b = block(text, 'ExitGame')
-    text = text[:a] + bar + '\n' + text[a:]
+    text = text[:a] + hook + bar + '\n' + text[a:]
 
     # The quit box asks its question; Yes quits out of a level, No returns to
     # whichever item opened it.
