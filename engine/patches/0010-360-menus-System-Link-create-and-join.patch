@@ -1,0 +1,337 @@
+From 9bc1f206144ce9ec707c6f586ef796b49f05facd Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 21:15:48 -0500
+Subject: [PATCH 10/11] 360 menus: System Link create and join
+
+The 360 join list fills from the LAN scan (link quality, name, players,
+map) and joins the selected server. Create Match steps through the PC
+multiplayer maps for the chosen game type, shows the 360 level shot (its
+corners rounded to the frame) and spawns the server. Player Settings
+steps through the player models. Arrows on a 360 choice no longer run
+its onAction; Enter does. An unfocused 360 edit field keeps its
+alignment.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_menu.cpp     |   6 +-
+ src/framework/Session_venom.cpp    | 144 +++++++++++++++++++++++++++++
+ src/framework/async/ServerScan.cpp |  16 ++++
+ src/framework/async/ServerScan.h   |   3 +
+ src/ui/ChoiceWindow.cpp            |   5 +-
+ src/ui/EditWindow.cpp              |   5 +-
+ src/ui/Window.cpp                  |   5 +
+ 7 files changed, 179 insertions(+), 5 deletions(-)
+
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 70e13a77f..1e3c9987f 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -882,7 +882,7 @@ static void Session_RefreshMainMenuAudioState( idUserInterface *gui ) {
+ Session_ScanPlayerModels
+ =================
+ */
+-static void Session_ScanPlayerModels( idUserInterface *gui, const int time ) {
++void Session_ScanPlayerModels( idUserInterface *gui, const int time ) {
+ 	if ( gui == NULL ) {
+ 		return;
+ 	}
+@@ -917,7 +917,7 @@ static void Session_ScanPlayerModels( idUserInterface *gui, const int time ) {
+ Session_SelectPlayerModel
+ =================
+ */
+-static void Session_SelectPlayerModel( idUserInterface *gui, const int time, const int modelNum ) {
++void Session_SelectPlayerModel( idUserInterface *gui, const int time, const int modelNum ) {
+ 	if ( gui == NULL ) {
+ 		return;
+ 	}
+@@ -1711,7 +1711,7 @@ static bool MapDeclSupports( const idDict *dict, const char *gameType ) {
+ MapSupportsStartServerGameType
+ =================
+ */
+-static bool MapSupportsStartServerGameType( const idDict *dict, const char *gameType ) {
++bool MapSupportsStartServerGameType( const idDict *dict, const char *gameType ) {
+ 	if ( !dict || !gameType || !gameType[0] ) {
+ 		return false;
+ 	}
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 7bceed189..60b72f797 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -66,6 +66,31 @@ static idStr venomPendingEvent;
+ static int venomConceptIndex = 0;
+ 
+ void Session_SelectModForCampaign( const char *directory );
++bool MapSupportsStartServerGameType( const idDict *dict, const char *gameType );
++void Session_ScanPlayerModels( idUserInterface *gui, const int time );
++void Session_SelectPlayerModel( idUserInterface *gui, const int time, const int modelNum );
++
++// The 360's create-match options the PC game has no cvar for.
++static idCVar si_mapNumber( "si_mapNumber", "0", CVAR_GUI | CVAR_INTEGER, "Xbox 360 menu: the chosen map's place in the game type's map list" );
++static idCVar si_mapName( "si_mapName", "", CVAR_GUI, "Xbox 360 menu: the chosen map's name" );
++static idCVar si_privateSlots( "si_privateSlots", "0", CVAR_GUI | CVAR_INTEGER, "Xbox 360 menu: Xbox Live private slots (unused)" );
++
++// The multiplayer maps of the chosen game type, as Create Server lists them
++// (copies: GetMapDecl fills one dictionary for every map).
++static void VenomMultiplayerMaps( idList<idDict> &maps ) {
++	const char *gameType = cvarSystem->GetCVarString( "si_gameType" );
++	if ( gameType[0] == '\0' || !idStr::Icmp( gameType, "singleplayer" ) ) {
++		cvarSystem->SetCVarString( "si_gameType", "Deathmatch" );
++		gameType = cvarSystem->GetCVarString( "si_gameType" );
++	}
++	maps.Clear();
++	for ( int i = 0; i < fileSystem->GetNumMaps(); i++ ) {
++		const idDict *dict = fileSystem->GetMapDecl( i );
++		if ( MapSupportsStartServerGameType( dict, gameType ) ) {
++			maps.Append( *dict );
++		}
++	}
++}
+ 
+ // The MODS box: Prey itself, then every installed mod, as the PC's MODS
+ // dialog lists them.
+@@ -183,6 +208,9 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 	const int start = icmd;
+ 	idStrList parms;
+ 	VenomCommandArgs( args, icmd, parms );
++	if ( cvarSystem->GetCVarInteger( "gui_debugScript" ) > 1 ) {
++		common->Printf( "VENOM: %s (%d parms)\n", cmd, parms.Num() );
++	}
+ 
+ 	// --- profile and storage: the console's sign-in and memory units ---
+ 	if ( !idStr::Icmp( cmd, "showProfiles" ) || !idStr::Icmp( cmd, "venom_waitForProfile" ) ) {
+@@ -279,6 +307,122 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 
++	// --- System Link: the PC's LAN browser and Create Server ---
++	// The 360's map scan; venom_mapList builds the list itself.
++	if ( !idStr::Icmp( cmd, "MAPScan" ) ) {
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_refreshLANServers" ) ) {
++		idServerScan &servers = idAsyncNetwork::client.serverList;
++		servers.GUIConfig( gui, "serverlist" );
++		servers.SetVenomRows( true );
++		servers.SetPlayerSearch( "" );
++		servers.GUIInit();
++		gui->SetStateBool( "lanSet", true );
++		cmdSystem->BufferCommandText( CMD_EXEC_NOW, "LANScan" );
++		// Replies fill the list as they come; it takes focus at once.
++		gui->HandleNamedEvent( "venom_AsyncEnd" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_LobbyCount" ) ) {
++		idAsyncNetwork::client.serverList.GUIUpdateSelected();
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_LiveLobbyJoin" ) || !idStr::Icmp( cmd, "venom_liveLobbyJoin" ) ) {
++		idStr endpoint;
++		if ( !idAsyncNetwork::client.serverList.GetSelectedAddress( endpoint ) ) {
++			return true;
++		}
++		idCmdArgs connectArgs;
++		connectArgs.AppendArg( "connect" );
++		connectArgs.AppendArg( endpoint.c_str() );
++		cmdSystem->BufferCommandArgs( CMD_EXEC_INSERT, connectArgs );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_mapList" ) || !idStr::Icmp( cmd, "venom_mapListFromName" ) ) {
++		idList<idDict> maps;
++		VenomMultiplayerMaps( maps );
++		if ( maps.Num() == 0 ) {
++			return true;
++		}
++		int index = si_mapNumber.GetInteger();
++		if ( !idStr::Icmp( cmd, "venom_mapListFromName" ) ) {
++			index = 0;
++			for ( int i = 0; i < maps.Num(); i++ ) {
++				if ( !idStr::Icmp( maps[ i ].GetString( "path" ), cvarSystem->GetCVarString( "si_map" ) ) ) {
++					index = i;
++				}
++			}
++		}
++		// The choice steps past either end; the list wraps.
++		index = index < 0 ? maps.Num() - 1 : ( index >= maps.Num() ? 0 : index );
++		const idDict *map = &maps[ index ];
++		if ( cvarSystem->GetCVarInteger( "gui_debugScript" ) > 1 ) {
++			common->Printf( "VENOM: map %d of %d: %s (%s)\n", index, maps.Num(), map->GetString( "path" ), cvarSystem->GetCVarString( "si_gameType" ) );
++		}
++		const char *name = map->GetString( "name" );
++		si_mapNumber.SetInteger( index );
++		cvarSystem->SetCVarString( "si_map", map->GetString( "path" ) );
++		si_mapName.SetString( common->GetLanguageDict()->GetString( name[0] != '\0' ? name : map->GetString( "path" ) ) );
++		// The 360's own shot, its corners rounded to the frame, else the PC's.
++		char screenshot[ MAX_STRING_CHARS ];
++		idStr base = map->GetString( "path" );
++		base.StripPath();
++		base.StripFileExtension();
++		const idStr venomShot = va( "guis/assets/hawk4/levelshots/%sload", base.c_str() );
++		if ( fileSystem->ReadFile( ( venomShot + ".tga" ).c_str(), NULL, NULL ) > 0 ) {
++			idStr::Copynz( screenshot, venomShot.c_str(), MAX_STRING_CHARS );
++		} else {
++			fileSystem->FindMapScreenshot( map->GetString( "path" ), screenshot, MAX_STRING_CHARS );
++		}
++		gui->SetStateString( "current_levelshot", screenshot );
++		declManager->FindMaterial( screenshot )->SetSort( SS_GUI );
++		gui->StateChanged( common->GetPresentationTime() );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_CheckTeamDamageSetting" ) ) {
++		const bool team = !idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" );
++		gui->SetStateBool( "teamSet", team );
++		gui->HandleNamedEvent( team ? "TeamDamagePermitted" : "TeamDamageDenied" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_LANCreate" ) ) {
++		// The 360 gathered players in a lobby first; a PC server takes them
++		// as they join, so the match starts at once.
++		idList<idDict> maps;
++		VenomMultiplayerMaps( maps );
++		if ( maps.Num() == 0 ) {
++			return true;
++		}
++		const int index = idMath::ClampInt( 0, maps.Num() - 1, si_mapNumber.GetInteger() );
++		cvarSystem->SetCVarString( "si_map", maps[ index ].GetString( "path" ) );
++		cvarSystem->SetCVarBool( "si_usePass", false );
++		cmdSystem->BufferCommandText( CMD_EXEC_INSERT, "spawnServer\n" );
++		return true;
++	}
++
++	// --- Player settings: the 360 steps through the models ---
++	if ( !idStr::Icmp( cmd, "ModelScan" ) ) {
++		Session_ScanPlayerModels( gui, common->GetPresentationTime() );
++		gui->SetStateString( "mp_currentprofilename", cvarSystem->GetCVarString( "ui_name" ) );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "click_modelList" ) ) {
++		idList<int> models;
++		for ( int i = 0; i < 64; i++ ) {
++			if ( gui->GetStateString( va( "mp_modelportrait%d", i ) )[0] != '\0' ) {
++				models.Append( i );
++			}
++		}
++		if ( models.Num() > 0 ) {
++			const int step = parms.Num() > 0 ? atoi( parms[ 0 ] ) : 1;
++			int at = models.FindIndex( cvarSystem->GetCVarInteger( "ui_modelNum" ) );
++			at = at < 0 ? 0 : ( ( at + step ) % models.Num() + models.Num() ) % models.Num();
++			Session_SelectPlayerModel( gui, common->GetPresentationTime(), models[ at ] );
++		}
++		return true;
++	}
++
+ 	// --- MODS: the PC's mods, in a 360 box ---
+ 	if ( !idStr::Icmp( cmd, "venom_modsInit" ) ) {
+ 		venomMods.Clear();
+diff --git a/src/framework/async/ServerScan.cpp b/src/framework/async/ServerScan.cpp
+index 3e98ac4af..bed3cdb95 100644
+--- a/src/framework/async/ServerScan.cpp
++++ b/src/framework/async/ServerScan.cpp
+@@ -337,6 +337,7 @@ idServerScan::idServerScan
+ */
+ idServerScan::idServerScan( ) {
+ 	m_pGUI = NULL;
++	venomRows = false;
+ 	listGUI = NULL;
+ 	favoritesLoaded = false;
+ 	m_sort = SORT_PING;
+@@ -779,6 +780,7 @@ void idServerScan::GUIConfig( idUserInterface *pGUI, const char *name ) {
+ 	}
+ 	listGUI->Config( pGUI, name );
+ 	listName = name != NULL ? name : "";
++	venomRows = false;
+ 	tooltipServer = -2;
+ 	if ( m_pGUI ) {
+ 		m_pGUI->SetStateString( "loadNotice", loadNotice.c_str() );
+@@ -1248,6 +1250,20 @@ void idServerScan::GUIAdd( int id, const networkServer_t &server ) {
+ 	const idStr name = ServerBrowserText( server.serverInfo.GetString( "si_name" ) );
+ 	const idStr map = ServerBrowserText( server.serverInfo.GetString( "si_mapName" ), 64 );
+ 	const idStr type = ServerBrowserText( ServerBrowserMatchType( server.serverInfo ).c_str(), 64 );
++	if ( venomRows ) {
++		// The 360's System Link rows: link quality, a warning icon (a
++		// password), the server, its players and its map.
++		const int ping = Max( 0, server.ping );
++		const idStr venomRow = va( "%s\t%s\t%s\t%d/%d\t%s",
++			ping < 100 ? "mtr_goodQOS" : ( ping < 200 ? "mtr_poorQOS" : "mtr_badQOS" ),
++			server.serverInfo.GetBool( "si_usePass" ) ? "mtr_warning" : "mtr_blank",
++			name.Length() ? name.c_str() : Sys_NetAdrToString( server.adr ),
++			idMath::ClampInt( 0, MAX_ASYNC_CLIENTS, server.clients ),
++			idMath::ClampInt( 0, MAX_ASYNC_CLIENTS, server.serverInfo.GetInt( "si_maxPlayers" ) ),
++			map.c_str() );
++		static_cast<idListGUILocal *>( listGUI )->Add( id, venomRow );
++		return;
++	}
+ 	const idStr row = va( "%s\t%s\t%s\t%s\t%s\t%d\t%s\t%d/%d\t%s\t%s",
+ 		IsFavorite( server.adr ) ? "mtr_favorite" : "",
+ 		server.serverInfo.GetBool( "si_usePass" ) ? "mtr_locked" : "",
+diff --git a/src/framework/async/ServerScan.h b/src/framework/async/ServerScan.h
+index 7bd0de51c..119e6e89e 100644
+--- a/src/framework/async/ServerScan.h
++++ b/src/framework/async/ServerScan.h
+@@ -115,6 +115,8 @@ public:
+ 	void				SetupLANScan( );
+ 
+ 	void				GUIConfig( idUserInterface *pGUI, const char *name );
++	// The Xbox 360 menu's System Link list: its own row layout (GUIAdd).
++	void				SetVenomRows( bool venom ) { venomRows = venom; }
+ 						// update the GUI fields with information about the currently selected server
+ 	void				GUIUpdateSelected( void );
+ 	void				GUIInit();
+@@ -257,6 +259,7 @@ private:
+ 	idStr				lastResponder;		// the server that answered this scan last, as the notice names it
+ 	int					scanned;			// servers the last completed scan covered; -1 until one completes
+ 
++	bool				venomRows;
+ 	idStr				listName;			// the stock list's name (GUIConfig), whose _hover the list draws
+ 	int					hoverOverride;		// see SetHoverOverride
+ 	int					tooltipServer;		// the server the tooltip shows (-1 none, -2 to publish again)
+diff --git a/src/ui/ChoiceWindow.cpp b/src/ui/ChoiceWindow.cpp
+index e8e11fc6a..eb0fa09c3 100644
+--- a/src/ui/ChoiceWindow.cpp
++++ b/src/ui/ChoiceWindow.cpp
+@@ -292,7 +292,10 @@ const char *idChoiceWindow::HandleEvent(const sysEvent_t *event, bool *updateVis
+ 		return "";
+ 	}
+ 
+-	if ( runAction ) {
++	// An Xbox 360 choice changes on its pad scripts (onPadLeft/onPadRight);
++	// its onAction is the page's A button (start the match, accept).
++	if ( runAction && !( gui != NULL && gui->VenomPad() && event->evType == SE_KEY &&
++						 ( key == K_RIGHTARROW || key == K_KP_RIGHTARROW || key == K_LEFTARROW || key == K_KP_LEFTARROW ) ) ) {
+ 		RunScript( ON_ACTION );
+ 	}
+ 
+diff --git a/src/ui/EditWindow.cpp b/src/ui/EditWindow.cpp
+index 218047bc6..d073ca02c 100644
+--- a/src/ui/EditWindow.cpp
++++ b/src/ui/EditWindow.cpp
+@@ -238,7 +238,10 @@ void idEditWindow::Draw( int time, float x, float y ) {
+ 		color = hoverColor;
+ 	}
+ 
+-	dc->DrawText( buffer, scale, 0, color, rect, wrap, ( flags & WIN_FOCUS ) ? cursorPos : -1, false, NULL, 0, Q4_EDIT_WINDOW_TEXT_SPACING, static_cast<int>( textstyle ), ( flags & WIN_CHATWINDOW ) != 0 );
++	// An Xbox 360 field shows a value (the chosen map's name) where the menu
++	// sets it, centred or right as its textalign asks, unless it is typed in.
++	const int align = ( gui != NULL && gui->VenomPad() && !wrap && !( flags & WIN_FOCUS ) ) ? textAlign : 0;
++	dc->DrawText( buffer, scale, align, color, rect, wrap, ( flags & WIN_FOCUS ) ? cursorPos : -1, false, NULL, 0, Q4_EDIT_WINDOW_TEXT_SPACING, static_cast<int>( textstyle ), ( flags & WIN_CHATWINDOW ) != 0 );
+ }
+ 
+ /*
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 93836dcca..4321865f3 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8235,6 +8235,11 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 		sysEvent_t press = *event;
+ 		press.evValue = K_ENTER;
+ 		VenomTakeChildResult( gui, focused->HandleEvent( &press, updateVisuals ) );
++		// A choice takes no Enter of its own; the 360's A runs its onAction.
++		if ( dynamic_cast<idChoiceWindow *>( focused ) != NULL ) {
++			focused->RunScript( ON_ACTION );
++			VenomQueueWindowCommands( gui, focused );
++		}
+ 		return true;
+ 	}
+ 
+-- 
+2.56.1.windows.1
+

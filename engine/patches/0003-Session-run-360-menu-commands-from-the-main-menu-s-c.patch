@@ -1,0 +1,59 @@
+From 738c3da1997cf2f6296423f6190abb39bd28e7ec Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 19:08:17 -0500
+Subject: [PATCH 03/11] Session: run 360 menu commands from the main menu's
+ command loop
+
+The hook sat in the restart menu's loop, so the 360 main menu's
+showProfiles never reached it and Press Start stalled.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_menu.cpp | 8 ++++----
+ src/ui/Window.cpp              | 4 ++++
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 7a908f750..0085ed40e 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -4783,10 +4783,6 @@ void idSessionLocal::HandleRestartMenuCommands( const char *menuCommand ) {
+ 	for( icmd = 0; icmd < args.Argc(); ) {
+ 		const char *cmd = args.Argv( icmd++ );
+ 
+-		if ( HandleVenomMenuCommand( guiActive ? guiActive : guiMainMenu, cmd, args, icmd ) ) {
+-			continue;
+-		}
+-
+ 		if ( HandleSaveGameMenuCommand( args, icmd ) ) {
+ 			continue;
+ 		}
+@@ -5524,6 +5520,10 @@ void idSessionLocal::HandleMainMenuCommands( const char *menuCommand ) {
+ 	for( icmd = 0; icmd < args.Argc(); ) {
+ 		const char *cmd = args.Argv( icmd++ );
+ 
++		if ( HandleVenomMenuCommand( guiActive ? guiActive : guiMainMenu, cmd, args, icmd ) ) {
++			continue;
++		}
++
+ 		if ( HandleSaveGameMenuCommand( args, icmd ) ) {
+ 			continue;
+ 		}
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index bc21b7e4b..741a8e34a 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8185,6 +8185,10 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 	if ( script < 0 ) {
+ 		return false;
+ 	}
++	if ( gui_debugScript.GetInteger() > 1 ) {
++		common->Printf( "GUI: venom key %d down=%d script=%s focus=%s gui=%s\n", event->evValue, event->evValue2,
++			ScriptNames[ script ], focused != NULL ? focused->GetName() : "<none>", gui->GetSourceFile() );
++	}
+ 
+ 	// A text field keeps the letters and its caret keys.
+ 	idEditWindow *edit = dynamic_cast<idEditWindow *>( focused );
+-- 
+2.56.1.windows.1
+

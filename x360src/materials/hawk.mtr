@@ -1,0 +1,243 @@
+guis/assets/Hawk4/prey_glowM
+{
+	{
+		blend add
+		map guis/assets/Hawk4/prey_glow
+		colored
+	}
+}
+
+guis/assets/Hawk4/plasmakitA
+{
+	{
+		blend add
+		map guis/assets/Hawk4/plasmakit01
+		colored
+		scroll 0, (time * -0.5)
+	}
+}
+
+guis/assets/Hawk4/plasmakitB
+{
+	{
+		blend add
+		map guis/assets/Hawk4/plasmakit02
+		colored
+		scroll 0, (time * -0.3)
+	}
+}
+
+guis/assets/Hawk4/plasmakitC
+{
+	{
+		blend add
+		map guis/assets/Hawk4/plasmakit03
+		colored
+		scroll 0, (time * -0.1)
+	}
+}
+
+guis/assets/Hawk4/plasmakitD
+{
+	{
+		blend add
+		map guis/assets/Hawk4/plasmakit04
+		colored
+	}
+}
+
+guis/assets/hawk4/soundwave_scroller
+{
+	{
+		blend blend
+		map guis/assets/Hawk4/soundwave_scroller
+		colored
+		scroll (time * -0.5), 0
+	}
+}
+
+guis/assets/hawk4/soundwave_scroller2
+{
+	{
+		blend blend
+		map guis/assets/Hawk4/soundwave_scroller
+		colored
+		scroll (time * -0.52), 0
+	}
+}
+
+guis/assets/hawk4/soundwave_scroller3
+{
+	{
+		blend blend
+		map guis/assets/Hawk4/soundwave_scroller
+		colored
+		scroll (time * -0.48), 0
+	}
+}
+
+guis/assets/hawk4/starfield
+{
+	translucent
+	{
+		blend diffusemap
+		map guis/assets/hawk4/starfield
+		scroll 0, (time * -1)
+	}
+}
+
+guis/assets/hawk4/starfield2
+{
+	translucent
+	{
+		blend diffusemap
+		map guis/assets/hawk4/starfield2
+		scroll 0, (time * -0.5)
+	}
+}
+
+guis/assets/Hawk/portal
+{
+	qer_editorimage 	guis/assets/Hawk/portal
+	{
+		blend add
+		map			guis/assets/Hawk/portal
+		colored
+	}
+}
+
+guis/assets/Hawk/title
+{
+	qer_editorimage 	guis/assets/Hawk/title
+	{
+		blend add
+		map			guis/assets/Hawk/title
+		colored
+	}
+}
+
+guis/assets/Hawk/highlight
+{
+	qer_editorimage 	guis/assets/Hawk/highlight
+	{
+		blend add
+		map			guis/assets/Hawk/highlight
+		colored
+	}
+}
+
+guis/assets/Hawk/hawk_quad4
+{
+	diffusemap	guis/assets/Hawk/bg
+	bumpmap     guis/assets/Hawk/bg_bump
+//	colored
+}
+
+guis/assets/Hawk/testbox
+{
+    diffusemap  guis/assets/Hawk/testbox.tga
+    bumpmap     guis/assets/Hawk/testbox_normal.tga
+    specularmap guis/assets/Hawk/testbox_spec.tga
+}
+
+guis/assets/Hawk/hawkbox
+{
+    diffusemap  guis/assets/Hawk/bg.tga
+    bumpmap     guis/assets/Hawk/bg_normal.tga
+    specularmap guis/assets/Hawk/bg_spec.tga
+}
+
+guis/assets/Hawk/talon
+{
+    diffusemap  guis/assets/Hawk/talon.tga
+    bumpmap     guis/assets/Hawk/talon_normal.tga
+    specularmap guis/assets/Hawk/talon_spec.tga
+}
+
+guis/assets/Hawk2/hawk2
+{
+    diffusemap  guis/assets/Hawk2/hawk2.tga
+    bumpmap     guis/assets/Hawk2/hawk2_normal.tga
+//	specularmap guis/assets/Hawk2/hawk2_spec.tga
+}
+
+guis/assets/Hawk2/iris
+{
+    diffusemap  guis/assets/Hawk2/iris.tga
+//    bumpmap     guis/assets/Hawk2/hawk2_normal.tga
+    specularmap guis/assets/Hawk2/iris_spec.tga
+}
+
+guis/assets/Hawk2/pupil
+{
+	translucent
+    diffusemap  guis/assets/Hawk2/pupil.tga
+//    bumpmap     guis/assets/Hawk2/hawk2_normal.tga
+  //  specularmap guis/assets/Hawk2/hawk2_spec.tga
+}
+
+guis/assets/Hawk2/eyeball_outer
+{
+	translucent
+    diffusemap  guis/assets/Hawk2/eyeball_outer.tga
+//    bumpmap     guis/assets/Hawk2/hawk2_normal.tga
+  //  specularmap guis/assets/Hawk2/hawk2_spec.tga
+}
+
+//guis/assets/Hawk4/Prey_Logo
+//{
+//	{
+//		blend add
+//		map  guis/assets/Hawk4/Prey_Logo
+//		rgb 1
+//	}
+//}
+//
+//guis/assets/Hawk4/hilight2
+//{
+//	{
+//		blend add
+//		map guis/assets/Hawk4/hilight2
+//		rgb 1
+//	}
+//}
+
+//guis/assets/Hawk4/data_spin01
+//{
+//	{
+//		blend add
+//		map guis/assets/Hawk4/data_spin01
+//		rgb 1
+//	}
+//}
+//
+///guis/assets/Hawk4/data_spin02
+/{
+//	{
+//		blend add
+//		map guis/assets/Hawk4/data_spin02
+//		rgb 1
+//	}
+//}
+//
+///guis/assets/Hawk4/data_spin03
+/{
+//	{
+//		blend add
+//		map guis/assets/Hawk4/data_spin03
+//		rgb 1
+//	}
+//}
+
+//guis/assets/Hawk4/screen_shine
+//{
+//	{
+//		blend add
+//		map guis/assets/Hawk4/screen_shine
+//		rgb 1
+//	}
+//}
+
+
+
+

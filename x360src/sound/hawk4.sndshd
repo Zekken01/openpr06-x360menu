@@ -1,0 +1,133 @@
+Venom_Error {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Error.wav
+}
+
+Venom_Back {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Back.wav
+}
+
+Venom_Sel {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Sel.wav
+}
+
+Venom_MenUp {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/menup.wav
+}
+
+Venom_ZmIn {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Zmin.wav
+}
+
+Venom_ZmOut {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Zmout.wav
+}
+
+Venom_TalonAtk {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Talonatk.wav
+}
+
+Venom_Arc {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Arc1.wav
+}
+
+Venom_Arc2 {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/Arc2.wav
+}
+
+Venom_FeFlash {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/arc.wav
+}
+
+Venom_LRSelect {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	permanent
+	sound/guis/Hawk4/LR_Select.wav
+}
+
+Venom_menu_music {
+	mindistance		1
+	maxdistance		15
+	volume			0
+	soundclass		SC_MUSIC
+	looping
+
+	sound/music/theme.wav
+}
+
+Venom_VoxTest {
+	mindistance		1
+	maxdistance		15
+	volume			0
+	soundclass		SC_VOICE
+	permanent
+	sound/guis/Hawk4/volume_test.wav
+}
+
+//Venom_ThemeIntro {
+//	mindistance 	1
+//	maxdistance 	20
+//	volume	-1
+//	soundclass		SC_MUSIC
+//	sound/guis/Hawk4/ThemeIntro.wav
+//
+//}
+
+Venom_ThemeLoop {
+	mindistance 	1
+	maxdistance 	20
+	volume	-1
+	soundclass		SC_MUSIC
+	looping
+	sound/guis/Hawk4/ThemeLoop.wav
+}
+
+Venom_LoadLoop {
+	mindistance 	1
+	maxdistance 	20
+	volume		-6
+	soundclass		SC_MUSIC
+	looping
+	sound/guis/Hawk4/LoadLoop.wav
+}

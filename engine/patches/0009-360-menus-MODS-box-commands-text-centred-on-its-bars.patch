@@ -1,0 +1,133 @@
+From 10cee0a61ff75cd98fc87799133779d76ee3e480 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 20:24:53 -0500
+Subject: [PATCH 09/11] 360 menus: MODS box commands; text centred on its bars
+
+venom_modsInit, venom_modsStep and venom_modsLoad list Prey and the
+installed mods for the 360 menu's MODS box and load one as the PC's MODS
+dialog does (Session_SelectModForCampaign, then reloadEngine menu). The
+text baseline shift (ui_venomTextShiftY -26.5) centres labels on their bars
+as the console did.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_menu.cpp  |  2 +-
+ src/framework/Session_venom.cpp | 68 +++++++++++++++++++++++++++++++++
+ src/ui/UserInterface.cpp        |  2 +-
+ 3 files changed, 70 insertions(+), 2 deletions(-)
+
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 5ae22fd9b..70e13a77f 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -5527,7 +5527,7 @@ mod.json can still tie it to one campaign (idFileSystemLocal::Startup), and an
+ fs_game_base set to another directory stays as it was.
+ ==============
+ */
+-static void Session_SelectModForCampaign( const char *directory ) {
++void Session_SelectModForCampaign( const char *directory ) {
+ 	cvarSystem->SetCVarString( "fs_game", directory );
+ 	const char *base = cvarSystem->GetCVarString( "fs_game_base" );
+ 	if ( base[0] == '\0' || !idStr::Icmp( base, "q4xbase" ) ) {
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 6119a4d19..7bceed189 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -65,6 +65,34 @@ static const int VENOM_AUTOSAVE_SLOT = 7;
+ static idStr venomPendingEvent;
+ static int venomConceptIndex = 0;
+ 
++void Session_SelectModForCampaign( const char *directory );
++
++// The MODS box: Prey itself, then every installed mod, as the PC's MODS
++// dialog lists them.
++static idList<idModInfo> venomMods;
++static int venomModIndex = 0;
++
++static void VenomPublishMod( idUserInterface *gui ) {
++	if ( venomMods.Num() == 0 ) {
++		return;
++	}
++	const idModInfo &mod = venomMods[ venomModIndex ];
++	const char *name = mod.displayName.Length() > 0 ? mod.displayName.c_str() : mod.directory.c_str();
++	idStr detail;
++	if ( mod.version.Length() > 0 ) {
++		detail += va( "Version %s", mod.version.c_str() );
++	}
++	if ( mod.author.Length() > 0 ) {
++		detail += va( "%s%s", detail.Length() > 0 ? ", by " : "By ", mod.author.c_str() );
++	}
++	const bool current = !mod.directory.Icmp( cvarSystem->GetCVarString( "fs_game" ) );
++	gui->SetStateString( "venom_modName", name );
++	gui->SetStateString( "venom_modDetail", detail.c_str() );
++	gui->SetStateString( "venom_modPos", va( "UP/DOWN  -  %d of %d%s", venomModIndex + 1, venomMods.Num(), current ? " (running)" : "" ) );
++	gui->SetStateInt( "venom_modCurrent", current ? 1 : 0 );
++	gui->StateChanged( common->GetPresentationTime() );
++}
++
+ static bool VenomLevelOpen( idSessionLocal &session, int level, int reached ) {
+ 	if ( level <= 0 ) {
+ 		return level == 0;
+@@ -251,6 +279,46 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 
++	// --- MODS: the PC's mods, in a 360 box ---
++	if ( !idStr::Icmp( cmd, "venom_modsInit" ) ) {
++		venomMods.Clear();
++		idModInfo prey;
++		prey.displayName = "Prey";
++		venomMods.Append( prey );
++		idModList *list = fileSystem->ListMods();
++		for ( int i = 0; i < list->GetNumMods(); i++ ) {
++			venomMods.Append( list->GetInfo( i ) );
++		}
++		fileSystem->FreeModList( list );
++		venomModIndex = 0;
++		const char *current = cvarSystem->GetCVarString( "fs_game" );
++		for ( int i = 0; i < venomMods.Num(); i++ ) {
++			if ( !venomMods[ i ].directory.Icmp( current ) ) {
++				venomModIndex = i;
++			}
++		}
++		VenomPublishMod( gui );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_modsStep" ) ) {
++		const int step = parms.Num() > 0 ? atoi( parms[ 0 ] ) : 1;
++		if ( venomMods.Num() > 0 ) {
++			venomModIndex = ( venomModIndex + step % venomMods.Num() + venomMods.Num() ) % venomMods.Num();
++			VenomPublishMod( gui );
++		}
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_modsLoad" ) ) {
++		// The running game needs no restart; the box just closes.
++		if ( venomMods.Num() == 0 || !venomMods[ venomModIndex ].directory.Icmp( cvarSystem->GetCVarString( "fs_game" ) ) ) {
++			gui->HandleNamedEvent( "venom_ModsClose" );
++			return true;
++		}
++		Session_SelectModForCampaign( venomMods[ venomModIndex ].directory.c_str() );
++		cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "reloadEngine menu\n" );
++		return true;
++	}
++
+ 	// --- saves: eight slots, the last the newest autosave ---
+ 	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_start" ) ) {
+ 		gui->HandleNamedEvent( "ClearCardRemovedWarning" );
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index b46c81ea5..161ba9c34 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -64,7 +64,7 @@ extern idCVar r_skipGuiShaders;		// 1 = don't render any gui elements on surface
+ extern idCVar gui_debugScript;
+ idCVar ui_venomTextScale( "ui_venomTextScale", "1", CVAR_GUI | CVAR_FLOAT,
+ 	"text scale of the Xbox 360 menus, whose glyph pixels were set at 1280x720 against 853x480 canvas units" );
+-idCVar ui_venomTextShiftY( "ui_venomTextShiftY", "-23", CVAR_GUI | CVAR_FLOAT,
++idCVar ui_venomTextShiftY( "ui_venomTextShiftY", "-26.5", CVAR_GUI | CVAR_FLOAT,
+ 	"canvas units per unit of drawn text scale that the Xbox 360 menus' text baselines move down (negative: up), where the console placed its text" );
+ idCVar ui_venomLineSpacing( "ui_venomLineSpacing", "0.8", CVAR_GUI | CVAR_FLOAT,
+ 	"scales the advance between wrapped lines of the Xbox 360 menus' text" );
+-- 
+2.56.1.windows.1
+

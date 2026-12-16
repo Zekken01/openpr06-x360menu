@@ -1,0 +1,31 @@
+From 92b34833f62fe56f434dc2d451d317e22fe8a45f Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 19:32:13 -0500
+Subject: [PATCH 06/11] Session: forget the subtitle and save GUIs when the
+ session clears
+
+An engine reload frees every GUI, and Clear() forgot the others but kept
+guiSubtitles and guiSave. When the reload then failed before Init found
+them again (a mod whose main menu does not parse), the sound system's
+next HideSubtitle wrote to the freed subtitle GUI and crashed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index d5b560ebc..dee291411 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -4682,6 +4682,7 @@ void idSessionLocal::Clear() {
+ 	// uiManager owns and frees these, and an engine reload frees them with it.
+ 	// Init finds them again; a dedicated server's session leaves them NULL.
+ 	guiMainMenu = guiRestartMenu = guiGameOver = guiMsg = guiTakeNotes = guiIntro = NULL;
++	guiSubtitles = guiSave = NULL;
+ 	guiMsgStock = guiMsgRetained = NULL;
+ 	guiInGame = guiLoading = guiTest = NULL;
+ 	guiSystem = guiSystemParent = NULL;
+-- 
+2.56.1.windows.1
+

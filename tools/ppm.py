@@ -38,7 +38,13 @@ def to_ase(material, indices, verts):
            '\t\t*MAP_DIFFUSE {', '\t\t\t*BITMAP "//base/%s.tga"' % material,
            '\t\t\t*UVW_U_OFFSET 0.0', '\t\t\t*UVW_V_OFFSET 0.0',
            '\t\t\t*UVW_U_TILING 1.0', '\t\t\t*UVW_V_TILING 1.0', '\t\t}', '\t}', '}',
-           '*GEOMOBJECT {', '\t*NODE_NAME "mesh"', '\t*MESH {',
+           '*GEOMOBJECT {', '\t*NODE_NAME "mesh"',
+           # id's loader turns every vertex normal by the node's rows: with no
+           # *NODE_TM they are all zero, and no light reaches the mesh
+           '\t*NODE_TM {', '\t\t*NODE_NAME "mesh"',
+           '\t\t*TM_ROW0 1.0\t0.0\t0.0', '\t\t*TM_ROW1 0.0\t1.0\t0.0',
+           '\t\t*TM_ROW2 0.0\t0.0\t1.0', '\t\t*TM_ROW3 0.0\t0.0\t0.0', '\t}',
+           '\t*MESH {',
            '\t\t*MESH_NUMVERTEX %d' % nv, '\t\t*MESH_NUMFACES %d' % nf, '\t\t*MESH_VERTEX_LIST {']
     for i, v in enumerate(verts):
         out.append('\t\t\t*MESH_VERTEX %d\t%f\t%f\t%f' % ((i,) + v[0]))

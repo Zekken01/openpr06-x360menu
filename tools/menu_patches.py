@@ -235,6 +235,42 @@ def exit_game(text):
     return text[:a] + quit_item + text[b:]
 
 
+def pc_levelshots(install, out):
+    """A 360-style shot (256x256, its corners rounded by the 360 shots' own
+    alpha) for every PC multiplayer map thumbnail the 360 has no shot of, so
+    every map shows in the create screen's rounded frame."""
+    import glob
+    import io
+    import os
+    import zipfile
+    from PIL import Image, ImageChops
+    shots = os.path.join(out, 'guis', 'assets', 'hawk4', 'levelshots')
+    mask = Image.open(os.path.join(shots, 'dmsalvagewalkload.tga')).convert('RGBA').getchannel('A')
+    made = 0
+    for pk in sorted(glob.glob(os.path.join(install, '*', '*.pk4'))):
+        try:
+            z = zipfile.ZipFile(pk)
+        except zipfile.BadZipFile:
+            continue
+        for name in z.namelist():
+            low = name.lower()
+            if not low.startswith('guis/assets/loading/thumbs/') or not low.endswith('.tga'):
+                continue
+            base = os.path.splitext(os.path.basename(low))[0]
+            dest = os.path.join(shots, base + 'load.tga')
+            if os.path.exists(dest):
+                continue
+            img = Image.open(io.BytesIO(z.read(name))).convert('RGBA').resize(mask.size, Image.LANCZOS)
+            img.putalpha(ImageChops.multiply(img.getchannel('A'), mask))
+            img.save(dest, compression=None)
+            made += 1
+    return made
+
+
+def patch_material(name, text):
+    return text
+
+
 def patch_gui(name, text):
     if name == 'mainmenu.gui':
         nl = '\r\n' in text

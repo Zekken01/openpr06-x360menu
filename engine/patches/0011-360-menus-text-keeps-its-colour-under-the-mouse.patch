@@ -1,0 +1,32 @@
+From c786baafb73da910bf044966b408a4a616c26eaa Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 21:26:24 -0500
+Subject: [PATCH 11/11] 360 menus: text keeps its colour under the mouse
+
+The 360 menus have no pointer. Hover colour painted any label under the
+cursor white, faded-out ones included, such as LOOKING FOR SYSTEM LINK
+SERVERS on the System Link menu.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/Window.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 4321865f3..1ea18d03d 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -1540,7 +1540,9 @@ void idWindow::Draw( int time, float x, float y ) {
+ 		return;
+ 	}
+ 	idVec4 drawTextColor = foreColor;
+-	if ( parent != NULL && parent->overChild == this && !noEvents ) {
++	// The 360 menus have no pointer: their text keeps its colour under the
++	// mouse, or a label faded to nothing showed white wherever it hovered.
++	if ( parent != NULL && parent->overChild == this && !noEvents && ( gui == NULL || !gui->VenomPad() ) ) {
+ 		drawTextColor = hoverColor;
+ 	}
+ 	if ( DrawRetailTextEffect( drawTextColor ) ) {
+-- 
+2.56.1.windows.1
+

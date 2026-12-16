@@ -1,0 +1,196 @@
+From 6d603b232912b546a9866fd4cda0ae57c9cf07b9 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 19:46:17 -0500
+Subject: [PATCH 07/11] UI: 360 menus draw their whole tree on the desktop's
+ 853x480 canvas
+
+Every window sets the canvas to its own forceaspectwidth/height, 640x480
+unless it names one, so only widemenu.gui's desktop drew at 853 and the
+menus sat right of centre with their text off the bars. A 360 GUI's
+windows now take the desktop's canvas. Its text sits where the console
+placed it (ui_venomTextShiftY), and black bars cover the screen past its
+16:9 canvas (ui_venomPillarbox).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/DeviceContext.cpp    | 11 ++++++++++-
+ src/ui/DeviceContext.h      |  1 +
+ src/ui/UserInterface.cpp    | 32 ++++++++++++++++++++++++++++++++
+ src/ui/UserInterfaceLocal.h |  1 +
+ src/ui/Window.cpp           | 20 ++++++++++++++++++++
+ src/ui/Window.h             |  1 +
+ 6 files changed, 65 insertions(+), 1 deletion(-)
+
+diff --git a/src/ui/DeviceContext.cpp b/src/ui/DeviceContext.cpp
+index 855e59e2b..68a5c4283 100644
+--- a/src/ui/DeviceContext.cpp
++++ b/src/ui/DeviceContext.cpp
+@@ -563,6 +563,9 @@ static void openQ4_DrawKeyboardArrowGlyph( idDeviceContext *dc, int keyNum, floa
+ 
+ // Scales every text scale while a GUI that asks for it draws (SetTextScaleMultiplier).
+ static float dcTextScaleMultiplier = 1.0f;
++// Moves every text line's baseline by this many canvas units per unit of its
++// textscale (SetTextShiftY).
++static float dcTextShiftY = 0.0f;
+ 
+ static float openQ4_FontRenderScale( const fontInfo_t *font, float scale ) {
+ 	if ( font == NULL || font->pointSize == 0.0f ) {
+@@ -3527,7 +3530,7 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
+ 	bool wordBreak = false;
+ 	const char *p = text;
+ 	const char *newLinePtr = NULL;
+-	float y = openQ4_InitialTextBaseline( rectDraw, textAlign, lineSkip );
++	float y = openQ4_InitialTextBaseline( rectDraw, textAlign, lineSkip ) + dcTextShiftY * textScale;
+ 	int count = 0;
+ 
+ 	while ( p != NULL ) {
+@@ -4359,6 +4362,12 @@ const char *idDeviceContext::PadGlyph( int index ) {
+ 	return ( index >= 0 && index < MAX_PAD_GLYPHS ) ? padGlyphMaterials[ index ].c_str() : "";
+ }
+ 
++float idDeviceContext::SetTextShiftY( float shift ) {
++	const float previous = dcTextShiftY;
++	dcTextShiftY = shift;
++	return previous;
++}
++
+ float idDeviceContext::SetTextScaleMultiplier( float multiplier ) {
+ 	const float previous = dcTextScaleMultiplier;
+ 	dcTextScaleMultiplier = multiplier > 0.0f ? multiplier : 1.0f;
+diff --git a/src/ui/DeviceContext.h b/src/ui/DeviceContext.h
+index 1129836ea..c2365a0e8 100644
+--- a/src/ui/DeviceContext.h
++++ b/src/ui/DeviceContext.h
+@@ -93,6 +93,7 @@ public:
+ 	// The Xbox 360 menus set their glyphs' pixels at 1280x720 against a canvas
+ 	// of 853x480 units (ui_venomTextScale).
+ 	static float		SetTextScaleMultiplier( float multiplier );
++	static float		SetTextShiftY( float shift );
+ 
+ 	idRegion			*GetTextRegion(const char *text, float textScale, idRectangle rectDraw, float xStart, float yStart);
+ 
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index e6d5c92c9..d085e206c 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -64,6 +64,10 @@ extern idCVar r_skipGuiShaders;		// 1 = don't render any gui elements on surface
+ extern idCVar gui_debugScript;
+ idCVar ui_venomTextScale( "ui_venomTextScale", "0.6667", CVAR_GUI | CVAR_FLOAT,
+ 	"text scale of the Xbox 360 menus, whose glyph pixels were set at 1280x720 against 853x480 canvas units" );
++idCVar ui_venomTextShiftY( "ui_venomTextShiftY", "-11.5", CVAR_GUI | CVAR_FLOAT,
++	"canvas units per unit of textscale that the Xbox 360 menus' text baselines move down (negative: up), where the console placed its text" );
++idCVar ui_venomPillarbox( "ui_venomPillarbox", "1", CVAR_GUI | CVAR_ARCHIVE | CVAR_BOOL,
++	"black bars around the Xbox 360 menus' 16:9 canvas on wider or taller screens; 0 shows their backdrop there" );
+ idCVar ui_aspectCorrection( "ui_aspectCorrection", "1", CVAR_GUI | CVAR_ARCHIVE | CVAR_BOOL,
+ 	"preserve classic 4:3 layout for 2D UI (menu, HUD, console, loading/init); 0 = stretch to full 2D viewport" );
+ static idCVar ui_retainedHudStateCache( "ui_retainedHudStateCache", "1", CVAR_GUI | CVAR_BOOL | CVAR_NOCHEAT,
+@@ -1500,6 +1504,9 @@ bool idUserInterfaceLocal::InitFromFile( const char *qpath, bool rebuild, bool c
+ 				if ( desktop->Parse( &src, rebuild ) ) {
+ 					desktop->SetFlag( WIN_DESKTOP );
+ 					desktop->FixupParms();
++					if ( venomPad ) {
++						desktop->VenomInheritAspect( desktop->forceAspectWidth, desktop->forceAspectHeight );
++					}
+ 				} else {
+ 					parseOk = false;
+ 				}
+@@ -1908,9 +1915,14 @@ void idUserInterfaceLocal::Redraw( int _time, bool useAspectCorrection ) {
+ 			uiManagerLocal.dc.PushClipRect( uiManagerLocal.screenRect );
+ 			const float previousTextScale = idDeviceContext::SetTextScaleMultiplier(
+ 				venomPad ? ui_venomTextScale.GetFloat() : 1.0f );
++			const float previousTextShift = idDeviceContext::SetTextShiftY( venomPad ? ui_venomTextShiftY.GetFloat() : 0.0f );
+ 			desktop->Redraw( 0, 0 );
++			idDeviceContext::SetTextShiftY( previousTextShift );
+ 			idDeviceContext::SetTextScaleMultiplier( previousTextScale );
+ 			uiManagerLocal.dc.PopClipRect();
++			if ( venomPad && ui_venomPillarbox.GetBool() ) {
++				DrawVenomPillarbox();
++			}
+ 			uiManagerLocal.dc.SetDrawOpacity( 1.0f );
+ 			uiManagerLocal.dc.SetGroupScale( 0.0f, 0.0f, 1.0f );
+ 		}
+@@ -1918,6 +1930,26 @@ void idUserInterfaceLocal::Redraw( int _time, bool useAspectCorrection ) {
+ 	}
+ }
+ 
++// The Xbox 360 menus were made for a 16:9 screen: past their canvas, a wider
++// or taller screen shows black, as a console's output on it would.
++void idUserInterfaceLocal::DrawVenomPillarbox() {
++	const float width = desktop->forceAspectWidth;
++	const float height = desktop->forceAspectHeight;
++	uiManagerLocal.dc.SetSize( width, height );
++	float xExpand = 0.0f;
++	float yExpand = 0.0f;
++	uiManagerLocal.dc.GetVirtualScreenExpansion( width, height, xExpand, yExpand );
++	const idVec4 black( 0.0f, 0.0f, 0.0f, 1.0f );
++	if ( xExpand > 0.0f ) {
++		uiManagerLocal.dc.DrawFilledRect( -xExpand, -yExpand, xExpand, height + 2.0f * yExpand, black );
++		uiManagerLocal.dc.DrawFilledRect( width, -yExpand, xExpand, height + 2.0f * yExpand, black );
++	}
++	if ( yExpand > 0.0f ) {
++		uiManagerLocal.dc.DrawFilledRect( 0.0f, -yExpand, width, yExpand, black );
++		uiManagerLocal.dc.DrawFilledRect( 0.0f, height, width, yExpand, black );
++	}
++}
++
+ void idUserInterfaceLocal::DrawCursor() {
+ 	if ( controllerNavigation ) {
+ 		return;
+diff --git a/src/ui/UserInterfaceLocal.h b/src/ui/UserInterfaceLocal.h
+index 6eda2a22c..6e38a1975 100644
+--- a/src/ui/UserInterfaceLocal.h
++++ b/src/ui/UserInterfaceLocal.h
+@@ -112,6 +112,7 @@ public:
+ 	// An Xbox 360 (Venom) menu: the GUI has onPad* handlers, so its focus is
+ 	// script-driven and each pad button runs its own handler (idWindow::VenomSetFocus).
+ 	bool						VenomPad() const { return venomPad; }
++	void						DrawVenomPillarbox();
+ 	void						SetVenomPad() { venomPad = true; state.SetBool( "venomMenu", true ); }
+ 	idList<idWindow *> &		VenomFocusStack() { return venomFocusStack; }
+ 	void						SetControllerNavigation( bool enabled ) { controllerNavigation = enabled; }
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 741a8e34a..93836dcca 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -7964,6 +7964,26 @@ static bool VenomShownInTree( idWindow *window ) {
+ 	return true;
+ }
+ 
++// A 360 menu's desktop sets the canvas for its whole tree (widemenu.gui's
++// 853x480). Each window draws at its own forceaspectwidth/height, 640x480
++// unless it names one, so its windows take the desktop's.
++void idWindow::VenomInheritAspect( float width, float height ) {
++	for ( int i = 0; i < drawWindows.Num(); i++ ) {
++		idWindow *win = drawWindows[i].win;
++		idSimpleWindow *simp = drawWindows[i].simp;
++		if ( win != NULL ) {
++			if ( win->forceAspectWidth == 640.0f && win->forceAspectHeight == 480.0f ) {
++				win->forceAspectWidth = width;
++				win->forceAspectHeight = height;
++			}
++			win->VenomInheritAspect( width, height );
++		} else if ( simp != NULL && simp->forceAspectWidth == 640.0f && simp->forceAspectHeight == 480.0f ) {
++			simp->forceAspectWidth = width;
++			simp->forceAspectHeight = height;
++		}
++	}
++}
++
+ bool idWindow::VenomFocusable() const {
+ 	if ( noEvents ) {
+ 		return false;
+diff --git a/src/ui/Window.h b/src/ui/Window.h
+index a5230b5ee..ae97d9638 100644
+--- a/src/ui/Window.h
++++ b/src/ui/Window.h
+@@ -292,6 +292,7 @@ public:
+ 	// the event was taken.
+ 	bool VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals );
+ 	bool VenomFocusable() const;
++	void VenomInheritAspect( float width, float height );
+ 
+ 	idWindow *SetCapture(idWindow *w);
+ 	void ResetCapture();
+-- 
+2.56.1.windows.1
+

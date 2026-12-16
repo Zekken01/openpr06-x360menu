@@ -1,0 +1,162 @@
+From ade7b0ab22426a49d5d0e37009d3f94623b39d72 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 20:17:50 -0500
+Subject: [PATCH 08/11] 360 menus: native text size, per-skill game finish for
+ the galleries
+
+The 360 menus' text drew at 2/3 size, a scale picked while their windows
+drew on a 640 canvas; on the desktop's 853 canvas it now draws at its own
+size, its baseline shift following the drawn size and wrapped lines closer
+(ui_venomLineSpacing) so message boxes hold their text.
+
+Finishing the game records the skill (g_beatNormal, g_beatCherokee). As on
+the 360, concept gallery 1 opens with a Normal finish and gallery 2 with a
+Cherokee one; a finish from before (g_nightmare alone) counts as Normal.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_venom.cpp |  8 ++++++--
+ src/game/Target.cpp             |  1 +
+ src/game/gamesys/SysCvar.cpp    |  2 ++
+ src/ui/DeviceContext.cpp        | 14 +++++++++++---
+ src/ui/DeviceContext.h          |  1 +
+ src/ui/UserInterface.cpp        | 10 +++++++---
+ 6 files changed, 28 insertions(+), 8 deletions(-)
+
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index fd04b321d..6119a4d19 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -231,9 +231,13 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_CheckConceptArtLock" ) ) {
+-		// The first gallery is open; the second opens with the game finished.
++		// As on the 360: the first gallery opens with the game finished on
++		// Normal, the second on Cherokee. A finish from before openPR06 kept
++		// the skill (g_nightmare alone) counts as Normal.
+ 		const int gallery = parms.Num() > 0 ? atoi( parms[ 0 ] ) : 1;
+-		const bool open = gallery <= 1 || cvarSystem->GetCVarBool( "g_nightmare" );
++		const bool cherokee = cvarSystem->GetCVarBool( "g_beatCherokee" );
++		const bool normal = cherokee || cvarSystem->GetCVarBool( "g_beatNormal" ) || cvarSystem->GetCVarBool( "g_nightmare" );
++		const bool open = gallery <= 1 ? normal : cherokee;
+ 		gui->HandleNamedEvent( va( open ? "venom_PermitConcept%d" : "venom_DenyConcept%d", gallery ) );
+ 		gui->SetStateInt( "venom_unlockGallery", gallery );
+ 		return true;
+diff --git a/src/game/Target.cpp b/src/game/Target.cpp
+index 386ba973d..669e09260 100644
+--- a/src/game/Target.cpp
++++ b/src/game/Target.cpp
+@@ -143,6 +143,7 @@ void idTarget_EndLevel::Event_Activate( idEntity *activator ) {
+ #else
+ 	if ( spawnArgs.GetBool( "endOfGame" ) ) {
+ 		cvarSystem->SetCVarBool( "g_nightmare", true );
++		cvarSystem->SetCVarBool( cvarSystem->GetCVarBool( "g_wicked" ) ? "g_beatCherokee" : "g_beatNormal", true );
+ 		gameLocal.sessionCommand = "disconnect";	// HUMANHEAD pdm: changed from disconnect
+ 		return;
+ 	}
+diff --git a/src/game/gamesys/SysCvar.cpp b/src/game/gamesys/SysCvar.cpp
+index 83f961151..c0dce97e6 100644
+--- a/src/game/gamesys/SysCvar.cpp
++++ b/src/game/gamesys/SysCvar.cpp
+@@ -158,6 +158,8 @@ idCVar g_monsters(					"g_monsters",				"1",			CVAR_GAME | CVAR_BOOL, "" );
+ idCVar g_decals(					"g_decals",					"1",			CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL, "show decals such as bullet holes" );
+ idCVar g_knockback(					"g_knockback",				"1000",			CVAR_GAME | CVAR_INTEGER, "" );
+ //idCVar g_skill(						"g_skill",					"1",			CVAR_GAME | CVAR_INTEGER, "" );	// HUMANHEAD pdm: skill not used
++idCVar g_beatNormal(				"g_beatNormal",				"0",			CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL, "the game has been finished on Normal" );
++idCVar g_beatCherokee(				"g_beatCherokee",			"0",			CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL, "the game has been finished on Cherokee" );
+ idCVar g_nightmare(					"g_nightmare",				"0",			CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL, "if nightmare mode is allowed" );
+ idCVar g_gravity(					"g_gravity",		DEFAULT_GRAVITY_STRING, CVAR_GAME | CVAR_FLOAT, "" );
+ idCVar g_skipFX(					"g_skipFX",					"0",			CVAR_GAME | CVAR_BOOL, "" );
+diff --git a/src/ui/DeviceContext.cpp b/src/ui/DeviceContext.cpp
+index 68a5c4283..5f9e536a9 100644
+--- a/src/ui/DeviceContext.cpp
++++ b/src/ui/DeviceContext.cpp
+@@ -564,8 +564,10 @@ static void openQ4_DrawKeyboardArrowGlyph( idDeviceContext *dc, int keyNum, floa
+ // Scales every text scale while a GUI that asks for it draws (SetTextScaleMultiplier).
+ static float dcTextScaleMultiplier = 1.0f;
+ // Moves every text line's baseline by this many canvas units per unit of its
+-// textscale (SetTextShiftY).
++// drawn text scale (SetTextShiftY).
+ static float dcTextShiftY = 0.0f;
++// Scales the advance between wrapped text lines (SetTextLineSpacing).
++static float dcTextLineSpacing = 1.0f;
+ 
+ static float openQ4_FontRenderScale( const fontInfo_t *font, float scale ) {
+ 	if ( font == NULL || font->pointSize == 0.0f ) {
+@@ -3530,7 +3532,7 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
+ 	bool wordBreak = false;
+ 	const char *p = text;
+ 	const char *newLinePtr = NULL;
+-	float y = openQ4_InitialTextBaseline( rectDraw, textAlign, lineSkip ) + dcTextShiftY * textScale;
++	float y = openQ4_InitialTextBaseline( rectDraw, textAlign, lineSkip ) + dcTextShiftY * textScale * dcTextScaleMultiplier;
+ 	int count = 0;
+ 
+ 	while ( p != NULL ) {
+@@ -3654,7 +3656,7 @@ int idDeviceContext::DrawText( const char *text, float textScale, int textAlign,
+ 				return visibleCellCount;
+ 			}
+ 
+-			y += lineSkip * Q4_TEXT_LINE_SPACING_SCALE;
++			y += lineSkip * Q4_TEXT_LINE_SPACING_SCALE * dcTextLineSpacing;
+ 			if ( !calcOnly && y > rectDraw.Bottom() ) {
+ 				return visibleCellCount;
+ 			}
+@@ -4362,6 +4364,12 @@ const char *idDeviceContext::PadGlyph( int index ) {
+ 	return ( index >= 0 && index < MAX_PAD_GLYPHS ) ? padGlyphMaterials[ index ].c_str() : "";
+ }
+ 
++float idDeviceContext::SetTextLineSpacing( float spacing ) {
++	const float previous = dcTextLineSpacing;
++	dcTextLineSpacing = spacing > 0.0f ? spacing : 1.0f;
++	return previous;
++}
++
+ float idDeviceContext::SetTextShiftY( float shift ) {
+ 	const float previous = dcTextShiftY;
+ 	dcTextShiftY = shift;
+diff --git a/src/ui/DeviceContext.h b/src/ui/DeviceContext.h
+index c2365a0e8..385d003ff 100644
+--- a/src/ui/DeviceContext.h
++++ b/src/ui/DeviceContext.h
+@@ -94,6 +94,7 @@ public:
+ 	// of 853x480 units (ui_venomTextScale).
+ 	static float		SetTextScaleMultiplier( float multiplier );
+ 	static float		SetTextShiftY( float shift );
++	static float		SetTextLineSpacing( float spacing );
+ 
+ 	idRegion			*GetTextRegion(const char *text, float textScale, idRectangle rectDraw, float xStart, float yStart);
+ 
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index d085e206c..b46c81ea5 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -62,10 +62,12 @@ If you have questions concerning this license or the applicable additional terms
+ 
+ extern idCVar r_skipGuiShaders;		// 1 = don't render any gui elements on surfaces
+ extern idCVar gui_debugScript;
+-idCVar ui_venomTextScale( "ui_venomTextScale", "0.6667", CVAR_GUI | CVAR_FLOAT,
++idCVar ui_venomTextScale( "ui_venomTextScale", "1", CVAR_GUI | CVAR_FLOAT,
+ 	"text scale of the Xbox 360 menus, whose glyph pixels were set at 1280x720 against 853x480 canvas units" );
+-idCVar ui_venomTextShiftY( "ui_venomTextShiftY", "-11.5", CVAR_GUI | CVAR_FLOAT,
+-	"canvas units per unit of textscale that the Xbox 360 menus' text baselines move down (negative: up), where the console placed its text" );
++idCVar ui_venomTextShiftY( "ui_venomTextShiftY", "-23", CVAR_GUI | CVAR_FLOAT,
++	"canvas units per unit of drawn text scale that the Xbox 360 menus' text baselines move down (negative: up), where the console placed its text" );
++idCVar ui_venomLineSpacing( "ui_venomLineSpacing", "0.8", CVAR_GUI | CVAR_FLOAT,
++	"scales the advance between wrapped lines of the Xbox 360 menus' text" );
+ idCVar ui_venomPillarbox( "ui_venomPillarbox", "1", CVAR_GUI | CVAR_ARCHIVE | CVAR_BOOL,
+ 	"black bars around the Xbox 360 menus' 16:9 canvas on wider or taller screens; 0 shows their backdrop there" );
+ idCVar ui_aspectCorrection( "ui_aspectCorrection", "1", CVAR_GUI | CVAR_ARCHIVE | CVAR_BOOL,
+@@ -1916,7 +1918,9 @@ void idUserInterfaceLocal::Redraw( int _time, bool useAspectCorrection ) {
+ 			const float previousTextScale = idDeviceContext::SetTextScaleMultiplier(
+ 				venomPad ? ui_venomTextScale.GetFloat() : 1.0f );
+ 			const float previousTextShift = idDeviceContext::SetTextShiftY( venomPad ? ui_venomTextShiftY.GetFloat() : 0.0f );
++			const float previousLineSpacing = idDeviceContext::SetTextLineSpacing( venomPad ? ui_venomLineSpacing.GetFloat() : 1.0f );
+ 			desktop->Redraw( 0, 0 );
++			idDeviceContext::SetTextLineSpacing( previousLineSpacing );
+ 			idDeviceContext::SetTextShiftY( previousTextShift );
+ 			idDeviceContext::SetTextScaleMultiplier( previousTextScale );
+ 			uiManagerLocal.dc.PopClipRect();
+-- 
+2.56.1.windows.1
+

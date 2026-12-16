@@ -1,0 +1,226 @@
+From 7decfd57cc76d81c962138491c76d8965c07382c Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 19:22:51 -0500
+Subject: [PATCH 05/11] Session: 360 save slots use safe file names and show
+ their previews
+
+Save slots are X360_Slot_N (a name with spaces is refused as unsafe);
+saves listed from another game directory load from it; a slot shows the
+preview its save wrote. openq4_guiKey ESCAPE opens the pause menu in a
+level, for scripted menu tests.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp       |  6 +++
+ src/framework/Session_local.h   |  2 +-
+ src/framework/Session_menu.cpp  | 14 +++++-
+ src/framework/Session_venom.cpp | 78 ++++++++++++++++++++++-----------
+ 4 files changed, 72 insertions(+), 28 deletions(-)
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index b50079dd1..d5b560ebc 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -6059,6 +6059,12 @@ static void Session_OpenQ4GuiKey_f( const idCmdArgs &args ) {
+ 		common->Printf( "openq4_guiKey: unknown key '%s'\n", args.Argv( 1 ) );
+ 		return;
+ 	}
++	// In a level with no menu up, Escape opens the pause menu, as the key does.
++	if ( key == K_ESCAPE && sessLocal.GetActiveGUI() == NULL && sessLocal.mapSpawned ) {
++		sessLocal.StartMenu();
++		common->Printf( "GUI_KEY %s opened the menu\n", args.Argv( 1 ) );
++		return;
++	}
+ 	const int count = args.Argc() > 2 ? Max( 1, atoi( args.Argv( 2 ) ) ) : 1;
+ 	for ( int i = 0; i < count; i++ ) {
+ 		sysEvent_t ev;
+diff --git a/src/framework/Session_local.h b/src/framework/Session_local.h
+index b6ab15a8a..c9ef56f28 100644
+--- a/src/framework/Session_local.h
++++ b/src/framework/Session_local.h
+@@ -340,7 +340,7 @@ public:
+ 	int CampaignChaptersReachedMask();
+ 	int CampaignChapterIndex( const char *mapPath ) const;
+ 	idStr MapDisplayName( const char *mapPath ) const;
+-	bool ReadSaveMenuInfo( const char *slotName, idStr &mapName, idStr &screenshot );
++	bool ReadSaveMenuInfo( const char *slotName, idStr &mapName, idStr &screenshot, const char *gameDir = NULL );
+ 	void HandleRetainedSinglePlayerRequest( idUserInterface *gui, const char *request );
+ 	bool HandleStockCampaignCommand( idUserInterface *gui, const char *menuCommand );
+ 	// The change between Campaign and a fourth-level child: its difficulty
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index c34168fb9..5ae22fd9b 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -4461,18 +4461,28 @@ idSessionLocal::ReadSaveMenuInfo
+ A save's level name and preview image, from its description sidecar.
+ ===============
+ */
+-bool idSessionLocal::ReadSaveMenuInfo( const char *slotName, idStr &mapName, idStr &screenshot ) {
++bool idSessionLocal::ReadSaveMenuInfo( const char *slotName, idStr &mapName, idStr &screenshot, const char *gameDir ) {
+ 	mapName.Clear();
+ 	screenshot.Clear();
+ 	sessionMenuSaveDescription_t description;
+-	if ( slotName == NULL || !Session_MenuReadSaveDescription( slotName, description ) ) {
++	if ( slotName == NULL || !Session_MenuReadSaveDescription( slotName, description, gameDir ) ) {
+ 		return false;
+ 	}
+ 	// The menu label is "<slot>\t<level>", each part with a colour code.
+ 	const int tab = description.description.Find( '\t' );
+ 	mapName = tab >= 0 ? description.description.Right( description.description.Length() - tab - 1 ) : description.description;
+ 	mapName.RemoveColors();
++	// The preview the save wrote beside it; none, empty.
+ 	screenshot = description.screenshot;
++	if ( screenshot.Length() == 0 ) {
++		const char *const extensions[] = { "jpg", "tga" };
++		for ( int i = 0; i < 2 && screenshot.Length() == 0; i++ ) {
++			const idStr preview = va( "savegames/%s.%s", slotName, extensions[i] );
++			if ( fileSystem->ReadFile( preview.c_str(), NULL, NULL ) > 0 ) {
++				screenshot = preview;
++			}
++		}
++	}
+ 	return true;
+ }
+ 
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 1cc7cd9c9..fd04b321d 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -76,30 +76,50 @@ static bool VenomLevelOpen( idSessionLocal &session, int level, int reached ) {
+ 	return chapter >= 0 && ( reached & ( 1 << chapter ) ) != 0;
+ }
+ 
+-// The newest save whose name starts with prefix (any save for ""), or "".
+-static idStr VenomNewestSave( idSessionLocal &session, const char *prefix ) {
+-	idStrList files;
++// A save, and the game directory that holds it ("" for the current one).
++typedef struct venomSave_s {
++	idStr	name;
++	idStr	gameDir;
++} venomSave_t;
++
++// The newest save whose name starts with prefix (any save for ""); none, an
++// empty name.
++static venomSave_t VenomNewestSave( idSessionLocal &session, const char *prefix ) {
++	venomSave_t save;
++	idStrList files, dirs;
+ 	idList<fileTIME_T> times;
+-	session.GetSaveGameList( files, times );
++	session.GetSaveGameList( files, times, &dirs );
+ 	for ( int i = 0; i < times.Num(); i++ ) {
+-		const idStr &name = files[ times[i].index ];
+-		if ( !idStr::Icmpn( name.c_str(), prefix, idStr::Length( prefix ) ) ) {
+-			return name;
++		const int index = times[i].index;
++		if ( !idStr::Icmpn( files[ index ].c_str(), prefix, idStr::Length( prefix ) ) ) {
++			save.name = files[ index ];
++			if ( index < dirs.Num() ) {
++				save.gameDir = dirs[ index ];
++			}
++			break;
+ 		}
+ 	}
+-	return "";
++	return save;
+ }
+ 
+-static idStr VenomSlotSave( idSessionLocal &session, int slot ) {
++static const char *VenomSlotFileName( int slot ) {
++	return va( "X360_Slot_%d", slot + 1 );
++}
++
++static venomSave_t VenomSlotSave( idSessionLocal &session, int slot ) {
+ 	if ( slot == VENOM_AUTOSAVE_SLOT ) {
+ 		return VenomNewestSave( session, "Autosave" );
+ 	}
+-	if ( slot < 0 || slot >= VENOM_SAVE_SLOTS ) {
+-		return "";
+-	}
+-	const idStr name = va( "X360 Slot %d", slot + 1 );
++	venomSave_t save;
+ 	idStr mapName, shot;
+-	return session.ReadSaveMenuInfo( name.c_str(), mapName, shot ) ? name : idStr();
++	if ( slot >= 0 && slot < VENOM_SAVE_SLOTS && session.ReadSaveMenuInfo( VenomSlotFileName( slot ), mapName, shot ) ) {
++		save.name = VenomSlotFileName( slot );
++	}
++	return save;
++}
++
++static const char *VenomGameDir( const venomSave_t &save ) {
++	return save.gameDir.Length() ? save.gameDir.c_str() : NULL;
+ }
+ 
+ static int VenomSaveSlot( idUserInterface *gui ) {
+@@ -241,9 +261,9 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		const bool saving = parms.Num() > 0 && atoi( parms[ 0 ] ) == 1;
+ 		const idLangDict *language = common->GetLanguageDict();
+ 		for ( int i = 0; i < VENOM_SAVE_SLOTS; i++ ) {
+-			const idStr save = VenomSlotSave( *this, i );
++			const venomSave_t save = VenomSlotSave( *this, i );
+ 			idStr mapName, shot;
+-			const bool used = save.Length() && ReadSaveMenuInfo( save.c_str(), mapName, shot );
++			const bool used = save.name.Length() && ReadSaveMenuInfo( save.name.c_str(), mapName, shot, VenomGameDir( save ) );
+ 			idStr label;
+ 			if ( i == VENOM_AUTOSAVE_SLOT ) {
+ 				label = used ? va( "%s%s", language->GetString( "#str_16383" ), mapName.c_str() ) : "";
+@@ -257,9 +277,17 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_updateSaveInfo" ) ) {
+-		const idStr save = VenomSlotSave( *this, VenomSaveSlot( gui ) );
++		const venomSave_t save = VenomSlotSave( *this, VenomSaveSlot( gui ) );
+ 		idStr mapName, shot;
+-		if ( save.Length() && ReadSaveMenuInfo( save.c_str(), mapName, shot ) ) {
++		if ( save.name.Length() && ReadSaveMenuInfo( save.name.c_str(), mapName, shot, VenomGameDir( save ) ) ) {
++			if ( shot.Length() ) {
++				// A save rewritten since the menu last drew it shows its new preview.
++				const idMaterial *material = declManager->FindMaterial( shot );
++				if ( material != NULL ) {
++					material->ReloadImages( false );
++					material->SetSort( SS_GUI );
++				}
++			}
+ 			gui->SetStateString( "loadgame_shot", shot.Length() ? shot.c_str() : "guis/assets/hawk4/levelshots/empty" );
+ 			gui->SetStateString( "saveMapName", mapName.c_str() );
+ 			gui->SetStateBool( "venomExistingSave", true );
+@@ -277,17 +305,17 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		const int slot = VenomSaveSlot( gui );
+ 		if ( slot < 0 || slot >= VENOM_AUTOSAVE_SLOT || !mapSpawned ) {
+ 			venomPendingEvent = "ActionFailed";
+-		} else if ( !confirmed && VenomSlotSave( *this, slot ).Length() ) {
++		} else if ( !confirmed && VenomSlotSave( *this, slot ).name.Length() ) {
+ 			venomPendingEvent = "ConfirmationNeeded";
+ 		} else {
+-			venomPendingEvent = SaveGame( va( "X360 Slot %d", slot + 1 ) ) ? "SaveComplete" : "ActionFailed";
++			venomPendingEvent = SaveGame( VenomSlotFileName( slot ) ) ? "SaveComplete" : "ActionFailed";
+ 		}
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "loadGame" ) ) {
+-		const idStr save = VenomSlotSave( *this, VenomSaveSlot( gui ) );
++		const venomSave_t save = VenomSlotSave( *this, VenomSaveSlot( gui ) );
+ 		venomPendingEvent.Clear();
+-		if ( !save.Length() || !LoadGame( save.c_str() ) ) {
++		if ( !save.name.Length() || !LoadGame( save.name.c_str(), VenomGameDir( save ) ) ) {
+ 			venomPendingEvent = "ActionFailed";
+ 		}
+ 		return true;
+@@ -305,12 +333,12 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_resumeGame_update" ) ) {
+-		gui->HandleNamedEvent( VenomNewestSave( *this, "" ).Length() ? "ResumeScanComplete" : "ResumeScanAborted" );
++		gui->HandleNamedEvent( VenomNewestSave( *this, "" ).name.Length() ? "ResumeScanComplete" : "ResumeScanAborted" );
+ 		return true;
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_resumeGame_update2" ) ) {
+-		const idStr save = VenomNewestSave( *this, "" );
+-		if ( !save.Length() || !LoadGame( save.c_str() ) ) {
++		const venomSave_t save = VenomNewestSave( *this, "" );
++		if ( !save.name.Length() || !LoadGame( save.name.c_str(), VenomGameDir( save ) ) ) {
+ 			gui->HandleNamedEvent( "ActionFailed" );
+ 		}
+ 		return true;
+-- 
+2.56.1.windows.1
+

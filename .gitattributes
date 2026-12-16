@@ -1,0 +1,4 @@
+engine/patches/*.patch -text
+x360src/** binary
+*.tga binary
+*.wav binary

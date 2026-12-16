@@ -1,0 +1,1711 @@
+#define LANG_ENGLISH 0
+#define LANG_FRENCH 1
+#define LANG_GERMAN 2
+#define LANG_ITALIAN 3
+#define LANG_SPANISH 4
+
+windowDef Desktop {
+	rect		0 ,0 ,853 ,480 // winmerge
+	backcolor	0, 0, 0, 0
+	menugui		1
+	nocursor	1
+	forceaspectwidth 853 // winmerge
+
+	onTime 1 {
+		setFocus "nullWindow";
+		transition "BlackMask::backcolor" "0 0 0 1" "0 0 0 0" "1000";
+	}
+	
+	onTime 1000 {
+		setFocus "RestartLevel";
+	}
+	
+	windowDef Background
+	{
+		rect 0,0,853,480 // winmerge
+		background "guis/assets/hawk4/deathscreen"
+	}
+
+	windowDef Bubble
+	{
+		rect	106,0,640,480 // winmerge
+		visible	1
+	
+		windowDef OptionsFrame
+		{
+			rect	40,88,772,400
+			visible	1
+			windowDef OptionsFrameTL
+			{
+				rect	0,24,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit01"
+				matcolor	1,1,1,.5
+			}
+			windowDef OptionsFrameTM
+			{
+				rect	128,24,304,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit03"
+				matcolor	1,1,1,.5
+			}
+			windowDef OptionsFrameTR
+			{
+				rect	432,24,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit01"
+				matcolor	1,1,1,.5
+				matscalex	-1
+			}
+			windowDef OptionsFrameCL
+			{
+				rect	0,88,128,152
+				visible	1
+				background	"guis/assets/hawk4/comp_kit04"
+				matcolor	1,1,1,.5
+			}
+			windowDef OptionsFrameCM
+			{
+				rect	128,88,304,152
+				visible	1
+				backcolor	0,0,0,.18
+			}
+			windowDef OptionsFrameCR
+			{
+				rect	432,88,128,152
+				visible	1
+				background	"guis/assets/hawk4/comp_kit04"
+				matcolor	1,1,1,.5
+				matscalex	-1
+			}
+			windowDef OptionsFrameBL
+			{
+				rect	0,240,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit02"
+				matcolor	1,1,1,.5
+			}
+			windowDef OptionsFrameBM
+			{
+				rect	128,240,304,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit05"
+				matcolor	1,1,1,.5
+			}
+			windowDef OptionsFrameBR
+			{
+				rect	432,240,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit02"
+				matcolor	1,1,1,.5
+				matscalex	-1
+			}
+		}
+		windowDef OptionsFrame1
+		{
+			rect	40,88,772,400
+			visible	1
+			windowDef OptionsFrameTL1
+			{
+				rect	0,72,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionsFrameTM1
+			{
+				rect	128,72,304,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit03"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionsFrameTR1
+			{
+				rect	432,72,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef OptionsFrameCL1
+			{
+				rect	0,136,128,56
+				visible	1
+				background	"guis/assets/hawk4/comp_kit04"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionsFrameCM1
+			{
+				rect	128,136,304,56
+				visible	1
+				backcolor	0,0,0,.36
+			}
+			windowDef OptionsFrameCR1
+			{
+				rect	432,136,128,56
+				visible	1
+				background	"guis/assets/hawk4/comp_kit04"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef OptionsFrameBL1
+			{
+				rect	0,192,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionsFrameBM1
+			{
+				rect	128,192,304,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit05"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionsFrameBR1
+			{
+				rect	432,192,128,64
+				visible	1
+				background	"guis/assets/hawk4/comp_kit02"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+		}	
+		windowDef OptionTitleBar
+		{
+			rect	136,128,856,48
+			visible	1
+			windowDef OptionTitleBarL
+			{
+				rect	0,0,48,48
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01_title"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionTitleBarM
+			{
+				rect	48,0,272,48
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02_title"
+				matcolor	1,1,1,1
+			}
+			windowDef OptionTitleBarR
+			{
+				rect	320,0,48,48
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01_title"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+		}
+		windowDef GameOverTitle
+		{
+			rect	96,140,448,56
+			visible	1
+			forecolor	0,0,0,1
+			text	"#str_20367"
+			textscale	0.75
+			textalign	1
+			font	"fonts/menu"
+		}
+		windowDef RestartOptionBar1
+		{
+			rect	96,184,456,40
+			visible	1
+			windowDef RestartOptionBar1L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef RestartOptionBar1M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef RestartOptionBar1R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef RestartOptionBar1H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "RestartOptionBar1LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "RestartOptionBar1MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "RestartOptionBar1RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "RestartOptionBar1H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "RestartOptionBar1LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "RestartOptionBar1MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "RestartOptionBar1RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "RestartOptionBar1H::noTime" "1";
+				}
+
+				windowDef RestartOptionBar1LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef RestartOptionBar1MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef RestartOptionBar1RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef RestartOptionBar2
+		{
+			rect	96,232,456,40
+			visible	1
+			windowDef RestartOptionBar2L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef RestartOptionBar2M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef RestartOptionBar2R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef RestartOptionBar2H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "RestartOptionBar2LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "RestartOptionBar2MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "RestartOptionBar2RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "RestartOptionBar2H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "RestartOptionBar2LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "RestartOptionBar2MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "RestartOptionBar2RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "RestartOptionBar2H::noTime" "1";
+				}
+
+				windowDef RestartOptionBar2LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef RestartOptionBar2MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef RestartOptionBar2RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef RestartOptionBar3
+		{
+			rect	96,280,456,40
+			visible	1
+			windowDef RestartOptionBar3L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef RestartOptionBar3M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef RestartOptionBar3R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef RestartOptionBar3H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "RestartOptionBar3LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "RestartOptionBar3MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "RestartOptionBar3RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "RestartOptionBar3H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "RestartOptionBar3LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "RestartOptionBar3MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "RestartOptionBar3RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "RestartOptionBar3H::noTime" "1";
+				}
+
+				windowDef RestartOptionBar3LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef RestartOptionBar3MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef RestartOptionBar3RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef RestartLevel
+		{
+			rect		120,198,400,24
+			visible		1
+			forecolor	1,1,1,1
+			text		"#str_16453"
+			textscale	.46
+			font		"fonts/menu"
+			textalign	1
+			
+			onPadEnter	{
+				resetTime "RestartOptionBar1H" "0";
+				transition "RestartLevel::forecolor" "1 1 1 1" "0 0 0 1" "250";
+			}
+
+			onPadExit	{
+				resetTime "RestartOptionBar1H" "1000";
+				transition "RestartLevel::forecolor" "0 0 0 1" "1 1 1 1" "250";
+			}
+			
+			onPadDown {
+				set "cmd" "play Venom_MenUp";
+#venom_demo 0
+				setFocus "LoadGame";
+#else
+				setFocus "QuitGame";
+#endif
+			}
+			
+			onAction {
+				set "cmd" "restart" ;
+				set "cmd" "play Venom_Sel";
+			}
+		}
+		windowDef LoadGame
+		{
+			rect		120,247,400,24
+			visible		1
+#venom_demo 0
+			forecolor	1,1,1,1
+#else
+			forecolor	.5,.5,.5,1
+#endif
+			text		"#str_16454"
+#localise LANG_FRENCH
+			textscale	.43
+#else
+			textscale	.46
+#endif
+			font		"fonts/menu"
+			textalign	1
+
+			onPadEnter	{
+				resetTime "RestartOptionBar2H" "0";
+				transition "LoadGame::forecolor" "1 1 1 1" "0 0 0 1" "250";
+			}
+
+			onPadExit	{
+				resetTime "RestartOptionBar2H" "1000";
+				transition "LoadGame::forecolor" "0 0 0 1" "1 1 1 1" "250";
+			}
+			
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "RestartLevel";
+			}
+			
+			onPadDown {
+				set "cmd" "play Venom_MenUp";
+				setFocus "QuitGame";
+			}
+			
+			onAction {
+				set "cmd" "play Venom_Sel";
+				set	"cmd" "venom_resumeGame_start" ;
+				resetTime "ResumeGameLoop" "0";
+				setFocus "ResumeGameLoop";
+			}
+			
+			windowDef ResumeGameLoop
+			{
+				rect	0,0,10,10
+				visible	1
+				noTime	1
+				
+				onTime 100
+				{
+					set "cmd" "venom_resumeGame_update";
+					set "cmd" "venom_checkForDeviceRemoval"
+					resetTime "ResumeGameLoop" "0";
+				}
+				
+				onPadEnter {
+					set "StorageCheckMessageBox::visible" "1";
+				}
+				
+				onAction {
+					setFocus "ResumeGameLoop";
+				}
+				
+				onNamedEvent ResumeScanComplete {
+					set "ResumeGameLoop::noTime" "1";
+					resetTime "ResumeGameLoop2" "0";
+					setFocus "ResumeGameLoop2";
+				}
+				
+				onNamedEvent ResumeScanAborted {
+				// no save game found
+					set "cmd" "play Venom_Back";
+					set "StorageCheckMessageBox::visible" "0";
+					set "ResumeGameLoop::noTime" "1";
+					set "ResumeGameLoop2::noTime" "1";
+					set "NoSaveBox::visible" "1";
+					setFocus "LoadGame";
+					pushFocus "NoSaveMessage";
+				}
+				
+				onNamedEvent ActionFailed {
+				// save game is damaged
+					set "cmd" "play Venom_Back";
+					set "StorageCheckMessageBox::visible" "0";
+					set "ResumeGameLoop::noTime" "1";
+					set "ResumeGameLoop2::noTime" "1";
+					set "SaveDamagedBox::visible" "1";
+					setFocus "LoadGame";
+					pushFocus "saveDamagedMessage";
+				}
+
+				onNamedEvent ShowCardRemovedError {
+				// card was removed
+					set "StorageCheckMessageBox::visible" "0";
+					set "ResumeGameLoop::noTime" "1";
+					set "ResumeGameLoop2::noTime" "1";
+					set "SaveDamagedBox::visible" "0";
+					set "NoSaveBox::visible" "0";
+					set "CardRemovedMessageBox::visible" "1";
+					setFocus "LoadGame";
+					pushFocus "CardRemovedMessage";
+				}
+
+				onNamedEvent StorageRemoved {
+				// card was removed
+					set "StorageCheckMessageBox::visible" "0";
+					set "ResumeGameLoop::noTime" "1";
+					set "ResumeGameLoop2::noTime" "1";
+					set "SaveDamagedBox::visible" "0";
+					set "NoSaveBox::visible" "0";
+					set "CardRemovedMessageBox::visible" "1";
+					setFocus "LoadGame";
+					pushFocus "CardRemovedMessage";
+				}
+			}
+
+			windowDef ResumeGameLoop2
+			{
+				rect	0,0,10,10
+				visible	1
+				noTime	1
+				
+				onTime 100
+				{
+					set "cmd" "venom_resumeGame_update2";
+					resetTime "ResumeGameLoop2" "0";
+				}
+				
+				onAction {
+					setFocus "ResumeGameLoop2";
+				}
+			}
+		}
+		windowDef QuitGame
+		{
+			rect		120,294,400,24
+			visible		1
+			forecolor	1,1,1,1
+			text		"#str_16064"
+			textscale	.46
+			font		"fonts/menu"
+			textalign	1
+			noTime		1
+
+			onPadEnter	{
+				resetTime "RestartOptionBar3H" "0";
+				transition "QuitGame::forecolor" "1 1 1 1" "0 0 0 1" "250";
+			}
+
+			onPadExit	{
+				resetTime "RestartOptionBar3H" "1000";
+				transition "QuitGame::forecolor" "0 0 0 1" "1 1 1 1" "250";
+			}
+			
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+#venom_demo 0
+				setFocus "LoadGame";
+#else
+				setFocus "RestartLevel";
+#endif
+			}
+			
+			onAction {
+				set "cmd" "play Venom_Sel";
+				set "QuitConfirmBox::visible" "1";
+				setFocus "QuitConfirmNo";
+			}
+
+			onTime 1 {
+				transition "FadeOut::backcolor" "0 0 0 0" "0 0 0 1" "250";
+			}
+			
+			onTime 350 {
+#venom_demo 0
+				set "cmd" "exec disconnect";
+#else
+				set "cmd" "venom_rebootdemo";
+				set "cmd" "exec disconnect";
+#endif
+			}
+		}
+	}
+	windowDef StorageCheckMessageBox
+	{
+		rect 0,0,853,480 // winmerge
+		backcolor 0,0,0,.4
+		visible 0
+		noEvents 1
+		
+		windowDef StorageCheckBG
+		{
+			rect 186,160,480,160
+
+			windowDef StorageCheckBGTL 
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef StorageCheckBGTM 
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef StorageCheckBGTR
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef StorageCheckBGCL
+			{
+				rect		0,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef StorageCheckBGCM
+			{
+				rect		16,16,448,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef StorageCheckBGCR
+			{
+				rect		464,16,480,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef StorageCheckBGBL 
+			{
+				rect		0,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef StorageCheckBGBM 
+			{
+				rect		16,104,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef StorageCheckBGBR
+			{
+				rect		464,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef StorageCheckBGTL2
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef StorageCheckBGTM2
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef StorageCheckBGTR2
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef StorageCheckBGCL2
+			{
+				rect		0,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef StorageCheckBGCM2
+			{
+				rect		16,16,448,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef StorageCheckBGCR2
+			{
+				rect		464,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef StorageCheckBGBL2
+			{
+				rect		0,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef StorageCheckBGBM2
+			{
+				rect		16,104,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef StorageCheckBGBR2
+			{
+				rect		464,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef StorageCheckMessage
+			{
+				rect		40,20,400,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16280"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+			}
+		}
+	}
+	windowDef CardRemovedMessageBox
+	{
+		rect 0,0,853,480 // winmerge
+		backcolor 0,0,0,.4
+		visible 0
+		noEvents 1
+		
+		windowDef CardRemovedBG
+		{
+			rect 186,160,480,192
+
+			windowDef CardRemovedBGTL 
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef CardRemovedBGTM 
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef CardRemovedBGTR
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef CardRemovedBGCL
+			{
+				rect		0,16,16,120
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef CardRemovedBGCM
+			{
+				rect		16,16,448,120
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef CardRemovedBGCR
+			{
+				rect		464,16,480,120
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef CardRemovedBGBL 
+			{
+				rect		0,136,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef CardRemovedBGBM 
+			{
+				rect		16,136,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef CardRemovedBGBR
+			{
+				rect		464,136,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef CardRemovedBGTL2
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef CardRemovedBGTM2
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef CardRemovedBGTR2
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef CardRemovedBGCL2
+			{
+				rect		0,16,16,120
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef CardRemovedBGCM2
+			{
+				rect		16,16,448,120
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef CardRemovedBGCR2
+			{
+				rect		464,16,16,120
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef CardRemovedBGBL2
+			{
+				rect		0,136,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef CardRemovedBGBM2
+			{
+				rect		16,136,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef CardRemovedBGBR2
+			{
+				rect		464,136,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef CardRemovedMessage
+			{
+				rect		40,20,400,120
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16392"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+				
+				onAction {
+					set "cmd" "play Venom_Sel";
+					set "CardRemovedMessageBox::visible" "0";
+					popFocus;
+				}
+			}
+		}
+	}
+	windowDef SaveDamagedBox
+	{
+		rect 0,0,853,480 // winmerge
+		backcolor 0,0,0,.4
+		visible 0
+
+		windowDef SaveDamagedBG
+		{
+			rect 186,160,480,260
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				set "SaveDamagedBox::visible" "0";
+				setFocus "Xbox360Live";
+			}
+			windowDef SaveDamagedBGTL 
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef SaveDamagedBGTM 
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef SaveDamagedBGTR
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef SaveDamagedBGCL
+			{
+				rect		0,16,16,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef SaveDamagedBGCM
+			{
+				rect		16,16,448,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef SaveDamagedBGCR
+			{
+				rect		464,16,480,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef SaveDamagedBGBL 
+			{
+				rect		0,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef SaveDamagedBGBM 
+			{
+				rect		16,164,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef SaveDamagedBGBR
+			{
+				rect		464,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef SaveDamagedBGTL2
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef SaveDamagedBGTM2
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef SaveDamagedBGTR2
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef SaveDamagedBGCL2
+			{
+				rect		0,16,16,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef SaveDamagedBGCM2
+			{
+				rect		16,16,448,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef SaveDamagedBGCR2
+			{
+				rect		464,16,16,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef SaveDamagedBGBL2
+			{
+				rect		0,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef SaveDamagedBGBM2
+			{
+				rect		16,164,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef SaveDamagedBGBR2
+			{
+				rect		464,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef SaveDamagedMessage
+			{
+				rect		20,20,440,240
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16380"
+				font		"fonts/menu"
+				textscale	.5
+				textalign	1
+				
+				onAction {
+					set "SaveDamagedBox::visible" "0";
+					popFocus;
+				}				
+			}										
+		}
+	}
+	windowDef NoSaveBox
+	{
+		rect 0,0,853,480 // winmerge
+		backcolor 0,0,0,.4
+		visible 0
+
+		windowDef NoSaveBG
+		{
+			rect 186,160,480,260
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				set "NoSaveBox::visible" "0";
+				setFocus "Xbox360Live";
+			}
+			windowDef NoSaveBGTL 
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef NoSaveBGTM 
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef NoSaveBGTR
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef NoSaveBGCL
+			{
+				rect		0,16,16,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef NoSaveBGCM
+			{
+				rect		16,16,448,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef NoSaveBGCR
+			{
+				rect		464,16,480,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef NoSaveBGBL 
+			{
+				rect		0,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef NoSaveBGBM 
+			{
+				rect		16,164,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef NoSaveBGBR
+			{
+				rect		464,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef NoSaveBGTL2
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef NoSaveBGTM2
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef NoSaveBGTR2
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef NoSaveBGCL2
+			{
+				rect		0,16,16,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef NoSaveBGCM2
+			{
+				rect		16,16,448,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef NoSaveBGCR2
+			{
+				rect		464,16,16,148
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef NoSaveBGBL2
+			{
+				rect		0,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef NoSaveBGBM2
+			{
+				rect		16,164,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef NoSaveBGBR2
+			{
+				rect		464,164,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef NoSaveMessage
+			{
+				rect		20,20,440,240
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16456"
+				font		"fonts/menu"
+				textscale	.5
+				textalign	1
+				
+				onAction {
+					set "NoSaveBox::visible" "0";
+					popFocus;
+				}				
+			}										
+		}
+	}
+	windowDef QuitConfirmBox
+	{
+		rect 0,0,853,480 // winmerge
+		backcolor 0,0,0,.4
+		visible 0
+		
+		windowDef QuitConfirmBG
+		{
+			rect 186,160,480,160
+
+			windowDef QuitConfirmBGTL 
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGTM 
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef QuitConfirmBGTR
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGCL
+			{
+				rect		0,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef QuitConfirmBGCM
+			{
+				rect		16,16,448,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef QuitConfirmBGCR
+			{
+				rect		464,16,480,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef QuitConfirmBGBL 
+			{
+				rect		0,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef QuitConfirmBGBM 
+			{
+				rect		16,104,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGBR
+			{
+				rect		464,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef QuitConfirmBGTL2
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGTM2
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef QuitConfirmBGTR2
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGCL2
+			{
+				rect		0,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef QuitConfirmBGCM2
+			{
+				rect		16,16,448,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef QuitConfirmBGCR2
+			{
+				rect		464,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef QuitConfirmBGBL2
+			{
+				rect		0,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef QuitConfirmBGBM2
+			{
+				rect		16,104,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGBR2
+			{
+				rect		464,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef QuitConfirmMessage
+			{
+				rect		40,20,400,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16066"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+			}
+			windowDef QuitConfirmBar1
+			{
+				rect		40,68,160,80
+				visible	1
+				windowDef QuitConfirmBar1L
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar1M
+				{
+					rect	40,0,80,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar1R
+				{
+					rect	120,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+					matscalex	-1
+				}
+				windowDef QuitConfirmBar1H
+				{
+					rect		0,0,160,80
+					visible	1
+					noTime	1
+
+					onTime 1 {
+						transition "QuitConfirmBar1LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar1MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar1RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					}
+
+					onTime 251 {
+						set "QuitConfirmBar1H::noTime" "1";
+					}
+
+					onTime 1001 {
+						transition "QuitConfirmBar1LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar1MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar1RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					}
+
+					onTime 1251 {
+						set "QuitConfirmBar1H::noTime" "1";
+					}
+
+					windowDef QuitConfirmBar1LH
+					{
+						rect	0,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar1MH
+					{
+						rect	40,0,80,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit02_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar1RH
+					{
+						rect	120,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+						matscalex	-1
+					}
+				}
+			}
+			windowDef QuitConfirmBar2
+			{
+				rect		280,68,160,80
+				visible	1
+				windowDef QuitConfirmBar2L
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar2M
+				{
+					rect	40,0,80,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar2R
+				{
+					rect	120,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+					matscalex	-1
+				}
+				windowDef QuitConfirmBar2H
+				{
+					rect		0,0,160,80
+					visible	1
+					noTime	1
+
+					onTime 1 {
+						transition "QuitConfirmBar2LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar2MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar2RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					}
+
+					onTime 251 {
+						set "QuitConfirmBar2H::noTime" "1";
+					}
+
+					onTime 1001 {
+						transition "QuitConfirmBar2LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar2MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar2RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					}
+
+					onTime 1251 {
+						set "QuitConfirmBar2H::noTime" "1";
+					}
+
+					windowDef QuitConfirmBar2LH
+					{
+						rect	0,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar2MH
+					{
+						rect	40,0,80,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit02_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar2RH
+					{
+						rect	120,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+						matscalex	-1
+					}
+				}
+			}
+			windowDef QuitConfirmYes
+			{
+				rect		40,80,160,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16052"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+				
+				onPadEnter {
+					transition "QuitConfirmYes::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					resetTime "QuitConfirmBar1H" "0";
+				}
+				
+				onPadExit {
+					transition "QuitConfirmYes::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					resetTime "QuitConfirmBar1H" "1000";
+				}
+				
+				onPadRight {
+					setFocus "QuitConfirmNo";
+				}
+				
+				onAction {
+					set "QuitConfirmBox::visible" "0";
+					resetTime "QuitGame" "0";
+				}
+			}
+			windowDef QuitConfirmNo
+			{
+				rect		280,80,160,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16053"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+				
+				onPadEnter {
+					transition "QuitConfirmNo::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					resetTime "QuitConfirmBar2H" "0";
+				}
+				
+				onPadExit {
+					transition "QuitConfirmNo::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					resetTime "QuitConfirmBar2H" "1000";
+				}
+				
+				onPadLeft {
+					setFocus "QuitConfirmYes";
+				}
+				
+				onAction {
+					set "QuitConfirmBox::visible" "0";
+					SetFocus "QuitGame";
+				}
+			}
+		}
+	}
+	windowDef BlackMask
+	{
+		rect		0,0,853,480 // winmerge
+		backcolor	0,0,0,1
+		
+		windowDef nullWindow
+		{
+			rect 10,10,10,10
+			
+			onAction {
+				setFocus "nullWindow";
+			}				
+		}
+	}
+}

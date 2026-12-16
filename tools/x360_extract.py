@@ -1,9 +1,11 @@
 """Build the x360menu mod content from an Xbox 360 Prey dump.
 
-usage: python -I x360_extract.py <preyxbox dir> <mod out dir> <openPR06 install dir>
+usage: python -I x360_extract.py <source> <mod out dir> <openPR06 install dir> [--save-sources <dir>]
 
-<preyxbox dir> holds default.xex and Base/Paks/*.BPak*. Nothing from the
-dump is committed; this script regenerates the mod's content each time.
+<source> is either an Xbox 360 Prey dump (its Base/Paks/*.BPak*) or the
+repository's x360src folder: the dump's files that the menu uses, as they are
+in the paks. --save-sources copies every dump file this run reads into <dir>,
+which is how x360src is made. The mod's content is generated, never edited.
 The install's string tables decide which 360 strings the mod adds: only ids
 the PC game lacks, so key names and HUD text keep their PC wording.
 """
@@ -26,6 +28,9 @@ GUIS = ['mainmenu.gui', 'mpmain.gui', 'msg.gui', 'netmenu.gui', 'scoreboard.gui'
 GUI_FRAGMENT_DIRS = ['guis/mainmenu/']
 TEXTURE_PREFIXES = ['guis/assets/hawk', 'guis/assets/loading', 'guis/assets/menu',
                     'guis/assets/help', 'fonts/english/menu', 'fonts/english/quinta']
+# Textures the engine names at run time, so no GUI spells them out.
+DYNAMIC_TEXTURES = ['guis/assets/hawk4/concept/', 'guis/assets/hawk4/levelshots/',
+                    'guis/assets/hawk4/loading/', 'guis/assets/menu/players/', 'fonts/']
 MATERIAL_FILES = ['materials/hawk.mtr']
 SOUND_SHADERS = ['sound/hawk4.sndshd']
 SOUND_PREFIXES = ['sound/guis/hawk4/']
@@ -48,7 +53,16 @@ class Dump:
     def __init__(self, root):
         self.files = {}
         self.paks = {}
+        self.used = set()
         paks = os.path.join(root, 'Base', 'Paks')
+        if not os.path.isdir(paks):
+            # an extracted source folder: its files keep their pak paths
+            for r, _, fs in os.walk(root):
+                for f in sorted(fs):
+                    p = os.path.join(r, f)
+                    rel = os.path.relpath(p, root).replace('\\', '/')
+                    self.files[rel.lower()] = (rel, p, None, None)
+            return
         for r, _, fs in os.walk(paks):
             for f in sorted(fs):
                 if '.bpak' not in f.lower():
@@ -69,7 +83,16 @@ class Dump:
 
     def read(self, key):
         rel, p, off, size = self.files[key.lower()]
+        self.used.add(key.lower())
+        if off is None:
+            with open(p, 'rb') as f:
+                return f.read()
         return self.paks[p][off:off + size]
+
+    def save_used(self, dest):
+        for key in sorted(self.used):
+            write(dest, self.realname(key), self.read(key))
+        return len(self.used)
 
     def realname(self, key):
         return self.files[key.lower()][0]
@@ -103,13 +126,18 @@ def write(out, rel, data):
         f.write(data)
 
 
-def convert_textures(dump, out):
+def convert_textures(dump, out, used_text):
+    """Every texture the menu's GUIs, materials and sound shaders name (by
+    file name, so a material's own path counts), and those under
+    DYNAMIC_TEXTURES."""
     n = 0
     for key in sorted(dump.files):
         if not key.startswith('gbg/') or not key.endswith('.gbg'):
             continue
         rel = key[4:-4]
         if not any(rel.startswith(p) for p in TEXTURE_PREFIXES):
+            continue
+        if not any(rel.startswith(p) for p in DYNAMIC_TEXTURES) and rel.rsplit('/', 1)[-1] not in used_text:
             continue
         img, _info = gbg.load_bytes(dump.read(key))
         path = os.path.join(out, font_dir(rel) + '.tga')
@@ -172,16 +200,22 @@ def x360_strings(text, skip):
 
 
 def main():
+    save = None
+    if len(sys.argv) == 6 and sys.argv[4] == '--save-sources':
+        save = sys.argv[5]
+        del sys.argv[4:]
     if len(sys.argv) != 4:
         sys.exit(__doc__)
     dump = Dump(sys.argv[1])
     out = sys.argv[2]
     ffmpeg = os.environ.get('FFMPEG', 'ffmpeg')
 
-    print('textures', convert_textures(dump, out))
+    used_text = []
     print('sounds', convert_sounds(dump, out, ffmpeg))
     for key in MATERIAL_FILES:
-        write(out, key, dump.read(key))
+        text = menu_patches.patch_material(key, dump.read(key).decode('latin1'))
+        used_text.append(text)
+        write(out, key, text.encode('latin1'))
     for key in dump.names('fonts/english/menu/') + dump.names('fonts/english/quinta/'):
         if key.endswith('.dat'):
             write(out, font_dir(key), dump.read(key))
@@ -197,11 +231,15 @@ def main():
         src = WIDE_LAYOUTS.get(g, g)
         text = dump.read('guis/' + src).decode('latin1')
         models.update(m.group(1).lower() for m in MODEL_RE.finditer(text))
-        write(out, key, menu_patches.patch_gui(g, gui_text(text)).encode('latin1'))
+        text = menu_patches.patch_gui(g, gui_text(text))
+        used_text.append(text)
+        write(out, key, text.encode('latin1'))
     for d in GUI_FRAGMENT_DIRS:
         for key in dump.names(d):
-            text = dump.read(key).decode('latin1')
-            write(out, dump.realname(key).lower(), gui_text(text).encode('latin1'))
+            text = gui_text(dump.read(key).decode('latin1'))
+            used_text.append(text)
+            write(out, dump.realname(key).lower(), text.encode('latin1'))
+    print('textures', convert_textures(dump, out, '\n'.join(used_text).lower()))
     for m in sorted(models):
         key = 'ppm/' + m[:-4] + '_ase.ppm'
         if key not in dump.files:
@@ -209,12 +247,15 @@ def main():
             continue
         write(out, m, ppm.to_ase(*ppm.parse(dump.read(key))).encode('latin1'))
     print('models', len(models))
+    print('pc levelshots', menu_patches.pc_levelshots(sys.argv[3], out))
     write(out, 'mod.json', MOD_JSON.encode())
     tests = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tests')
     for f in sorted(os.listdir(tests)) if os.path.isdir(tests) else []:
         if f.endswith('.cfg'):
             with open(os.path.join(tests, f), 'rb') as src:
                 write(out, 'x360test_' + f, src.read())
+    if save:
+        print('sources', dump.save_used(save))
     print('done')
 
 

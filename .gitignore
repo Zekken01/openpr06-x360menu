@@ -1,4 +1,6 @@
-mod/
 __pycache__/
 *.pyc
 testsave/
+tests/out/
+build/
+mod/

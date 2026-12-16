@@ -1,0 +1,365 @@
+windowDef Desktop
+{
+	rect		0, 0, 853, 480
+	backcolor	0.20, 0.20, 0.40, 1
+	forecolor	1, 1, 0, 1
+	background	"guis/assets/hawk4/loading_bg.tga"
+	nocursor	1
+	menugui		1
+	visible		1
+	forceaspectwidth 853
+
+	windowDef OptionsFrame
+	{
+		rect	84,55,772,400
+		visible	1
+		windowDef OptionsFrameTL
+		{
+			rect	0,0,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit01"
+			matcolor	1,1,1,.5
+		}
+		windowDef OptionsFrameTM
+		{
+			rect	128,0,432,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit03"
+			matcolor	1,1,1,.5
+		}
+		windowDef OptionsFrameTR
+		{
+			rect	560,0,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit01"
+			matcolor	1,1,1,.5
+			matscalex	-1
+		}
+		windowDef OptionsFrameCL
+		{
+			rect	0,64,128,242
+			visible	1
+			background	"guis/assets/hawk4/comp_kit04"
+			matcolor	1,1,1,.5
+		}
+		windowDef OptionsFrameCM
+		{
+			rect	128,64,432,242
+			visible	1
+			backcolor	0,0,0,.18
+		}
+		windowDef OptionsFrameCR
+		{
+			rect	560,64,128,242
+			visible	1
+			background	"guis/assets/hawk4/comp_kit04"
+			matcolor	1,1,1,.5
+			matscalex	-1
+		}
+		windowDef OptionsFrameBL
+		{
+			rect	0,306,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit02"
+			matcolor	1,1,1,.5
+		}
+		windowDef OptionsFrameBM
+		{
+			rect	128,306,432,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit05"
+			matcolor	1,1,1,.5
+		}
+		windowDef OptionsFrameBR
+		{
+			rect	560,306,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit02"
+			matcolor	1,1,1,.5
+			matscalex	-1
+		}
+	}
+	windowDef OptionsFrame2
+	{
+		rect	84,55,772,400
+		visible	1
+		windowDef OptionsFrameTL2
+		{
+			rect	0,40,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit01"
+			matcolor	1,1,1,1
+		}
+		windowDef OptionsFrameTM2
+		{
+			rect	128,40,432,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit03"
+			matcolor	1,1,1,1
+		}
+		windowDef OptionsFrameTR2
+		{
+			rect	560,40,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit01"
+			matcolor	1,1,1,1
+			matscalex	-1
+		}
+		windowDef OptionsFrameCL2
+		{
+			rect	0,104,128,162
+			visible	1
+			background	"guis/assets/hawk4/comp_kit04"
+			matcolor	1,1,1,1
+		}
+		windowDef OptionsFrameCM2
+		{
+			rect	128,104,432,162
+			visible	1
+			backcolor	0,0,0,.36
+		}
+		windowDef OptionsFrameCR2
+		{
+			rect	560,104,128,162
+			visible	1
+			background	"guis/assets/hawk4/comp_kit04"
+			matcolor	1,1,1,1
+			matscalex	-1
+		}
+		windowDef OptionsFrameBL2
+		{
+			rect	0,266,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit02"
+			matcolor	1,1,1,1
+		}
+		windowDef OptionsFrameBM2
+		{
+			rect	128,266,432,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit05"
+			matcolor	1,1,1,1
+		}
+		windowDef OptionsFrameBR2
+		{
+			rect	560,266,128,64
+			visible	1
+			background	"guis/assets/hawk4/comp_kit02"
+			matcolor	1,1,1,1
+			matscalex	-1
+		}
+	}
+	windowDef otherStuff
+	{
+		rect		0,15,853,480
+		visible		1
+		windowDef imageoutline1
+		{
+			rect		100,100,128,256
+			background	"guis/assets/hawk4/load_surroundkit01.tga"
+			matcolor	1, 1, 1, 1
+			visible		1
+		}
+		windowDef imageoutline2
+		{
+			rect		228,100,400,256
+			background	"guis/assets/hawk4/load_surroundkit02.tga"
+			matcolor	1, 1, 1, 1
+			visible		1
+		}
+		windowDef imageoutline3
+		{
+			rect		628,100,128,256
+			background	"guis/assets/hawk4/load_surroundkit01.tga"
+			matcolor	1, 1, 1, 1
+			matscalex	-1
+			visible		1
+		}
+		windowDef textBackground0
+		{
+			rect		140,130,576,198
+			background	"gui::venomLoadingBG"
+			matcolor	1, 1, 1, 1
+			visible		1
+		}
+		windowDef textBackground2
+		{
+			rect		138,100,580,256
+			background	"guis/assets/hawk4/info_overlay.tga"
+			matcolor	1, 1, 1, 1
+			visible		1
+		}
+		windowDef LoadingText
+		{
+			rect		100,66,656,24
+			visible		1
+			forecolor	1,1,1,1
+			text		"gui::friendlyname"
+			textscale	.8
+			textalign	1
+			font		"fonts/menu"
+		}
+		windowDef TitleBar
+		{
+			rect	180,121,400,40
+			visible	1
+			windowDef TitleBarL
+			{
+				rect	15,10,30,30
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01_hilight"
+				matcolor	1,1,1,1
+			}
+			windowDef TitleBarM
+			{
+				rect	45,10,202,30
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02_hilight"
+				matcolor	1,1,1,1
+			}
+			windowDef TitleBarR
+			{
+				rect	247,10,30,30
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01_hilight"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef InfoBar
+			{
+				rect	4,8,40,34
+				visible	1
+				background	"guis/assets/hawk4/infoicon.tga"
+				matcolor	1,1,1,1
+			}
+		}
+		windowDef TargetTitle
+		{
+			rect		225,142,340,56
+			visible		1
+			forecolor	0,0,0,1
+			text		"gui::venomLoadingTitle"
+			textscale	.4
+			textalign	0
+			font		"fonts/menu"
+		}
+		windowDef TargetText
+		{
+			rect		164,176,340,132
+			visible		1
+			forecolor	1,1,1,1
+			text		"gui::venomLoadingText"
+			textscale	.25
+			font		"fonts/quinta"
+			shadow		1
+		}
+		windowDef LoadingText2
+		{
+			rect		206,370,440,24
+			visible		1
+			forecolor	1,1,1,1
+			text		"#str_02087"
+			textscale	.4
+			textalign	1
+			font		"fonts/menu"
+		}
+//		windowDef TargetText2
+//		{
+//			rect		164,232,340,56
+//			visible		1
+//			forecolor	1,1,1,1
+//			text		"gui::venomLoadingText2"
+//			textscale	0.34
+//			font		"fonts/menu"
+//			shadow		1
+//		}
+//		windowDef FriendlyName
+//		{
+//			rect		0, 10, 853, 30
+//			forecolor	0.65, 0.75, 1, 0.8
+//			text		"gui::friendlyname"
+//			textscale	0.6
+//			textalign	1
+//			textaligny	-5
+//			shadow		1
+//			font		"fonts/menu"
+//			visible		1
+//		}
+//		windowDef baroutline1
+//		{
+//			rect		172, 355, 16, 16
+//			background	"guis/assets/hawk4/loadbarkit01.tga"
+//			matcolor	1, 1, 1, .25
+//			visible		1
+//		}
+//		windowDef baroutline2
+//		{
+//			rect		188, 355, 480, 16
+//			background	"guis/assets/hawk4/loadbarkit02.tga"
+//			matcolor	1, 1, 1, .25
+//			visible		1
+//		}
+//		windowDef baroutline3
+//		{
+//			rect		668, 355, 16, 16
+//			background	"guis/assets/hawk4/loadbarkit01.tga"
+//			matcolor	1, 1, 1, .25
+//			visible		1
+//			matscalex	-1
+//		}
+//		windowDef loadingtext
+//		{
+//			rect		106, 366, 640, 40
+//			text		"gui::demo"
+//			textscale	0.4
+//			textalign	1
+//			shadow		1
+//			backcolor	0, 0, 0, 0
+//			forecolor	0.65, 0.75, 1, 0.4 + jitter6[time * 0.2] * 0.4
+//			visible		1
+//		}
+		windowDef ProgressBarClip
+		{
+			rect		172, 655, ("gui::map_loading" * 512), 16
+			visible		1
+			windowDef ProgressBarFill
+			{
+				rect		0, 0, 16, 16
+				background	"guis/assets/hawk4/loadbarkit01.tga"
+				matcolor	1,1,1,1
+			}
+			windowDef baroutline2
+			{
+				rect		16, 0, 480, 16
+				background	"guis/assets/hawk4/loadbarkit02.tga"
+				matcolor	1, 1, 1, 1
+				visible		1
+			}
+			windowDef baroutline3
+			{
+				rect		496, 0, 16, 16
+				background	"guis/assets/hawk4/loadbarkit01.tga"
+				matcolor	1, 1, 1, 1
+				visible		1
+				matscalex	-1
+			}
+		}
+		windowDef TargetImage
+		{
+			rect		500,113,230,230
+			visible		1
+			background	"gui::venomLoadingImage"
+			matcolor	1,1,1,1
+		}
+//		windowDef textBackground1
+//		{
+//			rect		140,130,576,198
+//			background	"gui::venomLoadingBG"
+//			matcolor	1, 1, 1, 1
+//			visible		1
+//			onTime 5000 {
+//				transition "matcolor" "1 1 1 1" "1 1 1 0" "1000";
+//			}
+//		}
+	}
+}

@@ -1,0 +1,45 @@
+From 616cb8afb9171f1308bbf48a7ed6a102fbeb4a12 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 19:00:32 -0500
+Subject: [PATCH 02/11] Session: the 360 menu opens on its Press Start title
+ out of game
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_local.h  | 1 +
+ src/framework/Session_menu.cpp | 7 ++++++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/src/framework/Session_local.h b/src/framework/Session_local.h
+index ef51dfcec..db9e37724 100644
+--- a/src/framework/Session_local.h
++++ b/src/framework/Session_local.h
+@@ -1324,6 +1324,7 @@ public:
+ 	// Xbox 360 (Venom) main menu (Session_venom.cpp).
+ 	bool				IsVenomMenu( idUserInterface *gui ) const;
+ 	bool				HandleVenomMenuCommand( idUserInterface *gui, const char *cmd, idCmdArgs &args, int &icmd );
++	bool				venomTitleShown = false;	// the 360 menu has shown its Press Start title
+ 	void				HandleInGameCommands( const char *menuCommand );
+ 	void				HandleMainMenuCommands( const char *menuCommand );
+ 	void				HandleChatMenuCommands( const char *menuCommand );
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 5a1deeed9..7a908f750 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -2577,7 +2577,12 @@ void idSessionLocal::StartMenu( bool playIntro ) {
+ 	// not a logo video, so com_skipLogoVideos leaves it alone. The opening
+ 	// brings the screen up from black itself; the session's blackout covers
+ 	// only noIntro.
+-	const bool shouldPlayIntro = playIntro;
++	// The Xbox 360 menu opens on its Press Start title the first time it shows
++	// out of game, as the console booted to it.
++	const bool shouldPlayIntro = playIntro || ( IsVenomMenu( guiMainMenu ) && !venomTitleShown && !mapSpawned );
++	if ( IsVenomMenu( guiMainMenu ) && !mapSpawned ) {
++		venomTitleShown = true;
++	}
+ 	if ( menuStartWipeHeld ) {
+ 		// The server Create Server faded out for never started: the menu
+ 		// comes back in view rather than under that black.
+-- 
+2.56.1.windows.1
+

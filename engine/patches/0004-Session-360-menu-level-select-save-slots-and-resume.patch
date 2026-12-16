@@ -1,0 +1,381 @@
+From ebd1a432913ef9195c127aa489853e0e73501992 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 19:14:53 -0500
+Subject: [PATCH 04/11] Session: 360 menu level select, save slots and resume
+
+The 360 menu's single-player commands, on openPR06's chapters and saves:
+the level select's five act openers follow the reached chapters and start
+fresh; seven save slots (X360 Slot N) and the newest autosave answer the
+menu's storage scans, save, load and overwrite prompts; Resume loads the
+newest save; Wicked sets g_wicked; the concept art galleries page.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp       |  59 ++++++++-
+ src/framework/Session_local.h   |   6 +-
+ src/framework/Session_menu.cpp  |  22 ++++
+ src/framework/Session_venom.cpp | 204 ++++++++++++++++++++++++++++++++
+ 4 files changed, 288 insertions(+), 3 deletions(-)
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index fa2f16831..b50079dd1 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -8848,6 +8848,60 @@ void idSessionLocal::PublishCampaignChapters( idUserInterface *gui, int select )
+ #endif
+ }
+ 
++/*
++===============
++idSessionLocal::CampaignChaptersReachedMask
++
++Bit n set: the campaign's (n+1)th chapter is reached.
++===============
++*/
++int idSessionLocal::CampaignChaptersReachedMask() {
++#ifdef ID_DEDICATED
++	return 1;
++#else
++	idStrList saves;
++	return Session_CampaignChaptersReached( *this, saves );
++#endif
++}
++
++/*
++===============
++idSessionLocal::CampaignChapterIndex
++
++The chapter that starts on mapPath ("game/salvage"), or -1.
++===============
++*/
++int idSessionLocal::CampaignChapterIndex( const char *mapPath ) const {
++#ifdef ID_DEDICATED
++	(void)mapPath;
++	return -1;
++#else
++	int count = 0;
++	const sessionChapter_t *chapters = Session_CampaignChapters( count );
++	for ( int i = 0; i < count; i++ ) {
++		if ( !idStr::Icmp( chapters[i].map, mapPath ) ) {
++			return i;
++		}
++	}
++	return -1;
++#endif
++}
++
++/*
++===============
++idSessionLocal::MapDisplayName
++
++A level's name from its mapDef, in the current language; the path without one.
++===============
++*/
++idStr idSessionLocal::MapDisplayName( const char *mapPath ) const {
++	idDict mapDecl;
++	if ( mapPath != NULL && Session_GetMapDeclDict( mapPath, "", mapDecl ) ) {
++		return common->GetLanguageDict()->GetString( mapDecl.GetString( "name", mapPath ) );
++	}
++	return mapPath != NULL ? mapPath : "";
++}
++
+ /*
+ ===============
+ idSessionLocal::CampaignSummaryShots
+@@ -8882,10 +8936,11 @@ loadout trigger for chapters after Roadhouse). False leaves the menu as it was:
+ the chapter is locked or unknown.
+ ===============
+ */
+-bool idSessionLocal::StartCampaignChapter( int chapter, int wickedOverride ) {
++bool idSessionLocal::StartCampaignChapter( int chapter, int wickedOverride, bool fresh ) {
+ #ifdef ID_DEDICATED
+ 	(void)chapter;
+ 	(void)wickedOverride;
++	(void)fresh;
+ 	return false;
+ #else
+ 	int count = 0;
+@@ -8897,7 +8952,7 @@ bool idSessionLocal::StartCampaignChapter( int chapter, int wickedOverride ) {
+ 		return false;
+ 	}
+ 	cvarSystem->SetCVarBool( "g_casino", false );
+-	if ( saves[chapter].Length() ) {
++	if ( saves[chapter].Length() && !fresh ) {
+ 		common->Printf( "CAMPAIGN_CHAPTER start %d from %s\n", chapter + 1, saves[chapter].c_str() );
+ 		// Preflight refusals preserve the menu; deeper failures rebuild it.
+ 		if ( LoadGame( saves[chapter].c_str() ) ) {
+diff --git a/src/framework/Session_local.h b/src/framework/Session_local.h
+index db9e37724..b6ab15a8a 100644
+--- a/src/framework/Session_local.h
++++ b/src/framework/Session_local.h
+@@ -336,7 +336,11 @@ public:
+ 	void PublishCampaignChapters( idUserInterface *gui, int select = -1 );
+ 	// Its first level's levelshot and the furthest reached one's.
+ 	void CampaignSummaryShots( idStr &first, idStr &furthest );
+-	bool StartCampaignChapter( int chapter, int wickedOverride = -1 );
++	bool StartCampaignChapter( int chapter, int wickedOverride = -1, bool fresh = false );
++	int CampaignChaptersReachedMask();
++	int CampaignChapterIndex( const char *mapPath ) const;
++	idStr MapDisplayName( const char *mapPath ) const;
++	bool ReadSaveMenuInfo( const char *slotName, idStr &mapName, idStr &screenshot );
+ 	void HandleRetainedSinglePlayerRequest( idUserInterface *gui, const char *request );
+ 	bool HandleStockCampaignCommand( idUserInterface *gui, const char *menuCommand );
+ 	// The change between Campaign and a fourth-level child: its difficulty
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 0085ed40e..c34168fb9 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -4454,6 +4454,28 @@ void idSessionLocal::SetSaveGameGuiVars( void ) {
+ 
+ }
+ 
++/*
++===============
++idSessionLocal::ReadSaveMenuInfo
++
++A save's level name and preview image, from its description sidecar.
++===============
++*/
++bool idSessionLocal::ReadSaveMenuInfo( const char *slotName, idStr &mapName, idStr &screenshot ) {
++	mapName.Clear();
++	screenshot.Clear();
++	sessionMenuSaveDescription_t description;
++	if ( slotName == NULL || !Session_MenuReadSaveDescription( slotName, description ) ) {
++		return false;
++	}
++	// The menu label is "<slot>\t<level>", each part with a colour code.
++	const int tab = description.description.Find( '\t' );
++	mapName = tab >= 0 ? description.description.Right( description.description.Length() - tab - 1 ) : description.description;
++	mapName.RemoveColors();
++	screenshot = description.screenshot;
++	return true;
++}
++
+ /*
+ ===============
+ idSessionLocal::SetModsMenuGuiVars
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 316d3edd2..1cc7cd9c9 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -41,6 +41,71 @@ static void VenomCommandArgs( idCmdArgs &args, int &icmd, idStrList &out ) {
+ 	}
+ }
+ 
++// The 360's level select offered the first level of each act.
++typedef struct venomLevel_s {
++	const char *	map;		// campaign path
++	const char *	shot;		// guis/assets/hawk4/levelshots/<shot>load
++} venomLevel_t;
++
++static const venomLevel_t VENOM_LEVELS[] = {
++	{ "game/roadhouse", "roadhouse" },
++	{ "game/salvage", "salvage" },
++	{ "game/biolabsa", "biolabsa" },
++	{ "game/harvestera", "harvestera" },
++	{ "game/lotad", "lotad" }
++};
++static const int VENOM_LEVEL_COUNT = sizeof( VENOM_LEVELS ) / sizeof( VENOM_LEVELS[0] );
++
++// Its save device held seven save slots and the profile's autosave, shown last.
++static const int VENOM_SAVE_SLOTS = 8;
++static const int VENOM_AUTOSAVE_SLOT = 7;
++
++// A save or load the menu polls for (updateSaveCycle, updateLoadCycle): the
++// named event to answer with.
++static idStr venomPendingEvent;
++static int venomConceptIndex = 0;
++
++static bool VenomLevelOpen( idSessionLocal &session, int level, int reached ) {
++	if ( level <= 0 ) {
++		return level == 0;
++	}
++	if ( level >= VENOM_LEVEL_COUNT ) {
++		return false;
++	}
++	const int chapter = session.CampaignChapterIndex( VENOM_LEVELS[ level ].map );
++	return chapter >= 0 && ( reached & ( 1 << chapter ) ) != 0;
++}
++
++// The newest save whose name starts with prefix (any save for ""), or "".
++static idStr VenomNewestSave( idSessionLocal &session, const char *prefix ) {
++	idStrList files;
++	idList<fileTIME_T> times;
++	session.GetSaveGameList( files, times );
++	for ( int i = 0; i < times.Num(); i++ ) {
++		const idStr &name = files[ times[i].index ];
++		if ( !idStr::Icmpn( name.c_str(), prefix, idStr::Length( prefix ) ) ) {
++			return name;
++		}
++	}
++	return "";
++}
++
++static idStr VenomSlotSave( idSessionLocal &session, int slot ) {
++	if ( slot == VENOM_AUTOSAVE_SLOT ) {
++		return VenomNewestSave( session, "Autosave" );
++	}
++	if ( slot < 0 || slot >= VENOM_SAVE_SLOTS ) {
++		return "";
++	}
++	const idStr name = va( "X360 Slot %d", slot + 1 );
++	idStr mapName, shot;
++	return session.ReadSaveMenuInfo( name.c_str(), mapName, shot ) ? name : idStr();
++}
++
++static int VenomSaveSlot( idUserInterface *gui ) {
++	return gui->State().GetInt( "saveSlot", "0" );
++}
++
+ static void VenomResetCVar( const char *name ) {
+ 	cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "reset %s\n", name ) );
+ }
+@@ -112,6 +177,145 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 		return true;
+ 	}
+ 
++	// --- single player: level select, difficulty, extras ---
++	if ( !idStr::Icmp( cmd, "venom_Wicked" ) ) {
++		cvarSystem->SetCVarBool( "g_wicked", parms.Num() > 0 && atoi( parms[ 0 ] ) == 1 );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_initLevelSelect" ) ) {
++		const int reached = CampaignChaptersReachedMask();
++		for ( int i = 0; i < VENOM_LEVEL_COUNT; i++ ) {
++			idStr name = VenomLevelOpen( *this, i, reached ) ? MapDisplayName( VENOM_LEVELS[ i ].map ) :
++				idStr( common->GetLanguageDict()->GetString( "#str_16366" ) );
++			name.ToUpper();
++			gui->SetStateString( va( "venom_SlotName%d", i ), name.c_str() );
++		}
++		gui->StateChanged( common->GetPresentationTime() );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_updateLevelSelect" ) ) {
++		const int level = VenomSaveSlot( gui );
++		const bool open = VenomLevelOpen( *this, level, CampaignChaptersReachedMask() );
++		gui->SetStateString( "loadgame_shot", open ? va( "guis/assets/hawk4/levelshots/%sload", VENOM_LEVELS[ level ].shot ) :
++			"guis/assets/hawk4/levelshots/empty" );
++		gui->SetStateString( "saveMapName", open ? MapDisplayName( VENOM_LEVELS[ level ].map ).c_str() : "" );
++		gui->StateChanged( common->GetPresentationTime() );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_SelectLevel" ) ) {
++		const int level = parms.Num() > 0 ? atoi( parms[ 0 ] ) : 0;
++		if ( VenomLevelOpen( *this, level, CampaignChaptersReachedMask() ) ) {
++			// The level starts fresh, at the difficulty the menu chose.
++			StartCampaignChapter( CampaignChapterIndex( VENOM_LEVELS[ level ].map ), cvarSystem->GetCVarBool( "g_wicked" ) ? 1 : 0, true );
++		}
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_CheckConceptArtLock" ) ) {
++		// The first gallery is open; the second opens with the game finished.
++		const int gallery = parms.Num() > 0 ? atoi( parms[ 0 ] ) : 1;
++		const bool open = gallery <= 1 || cvarSystem->GetCVarBool( "g_nightmare" );
++		gui->HandleNamedEvent( va( open ? "venom_PermitConcept%d" : "venom_DenyConcept%d", gallery ) );
++		gui->SetStateInt( "venom_unlockGallery", gallery );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_ChangeConceptArt" ) ) {
++		const int step = parms.Num() > 0 ? atoi( parms[ 0 ] ) : 0;
++		venomConceptIndex = step != 0 ? ( venomConceptIndex + step + 12 ) % 12 : 0;
++		gui->SetStateString( "venom_conceptArt", va( "guis/assets/hawk4/concept/concept%d%c",
++			gui->State().GetInt( "venom_unlockGallery", "1" ), 'a' + venomConceptIndex ) );
++		gui->StateChanged( common->GetPresentationTime() );
++		return true;
++	}
++
++	// --- saves: eight slots, the last the newest autosave ---
++	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_start" ) ) {
++		gui->HandleNamedEvent( "ClearCardRemovedWarning" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_check1" ) ) {
++		const bool saving = parms.Num() > 0 && atoi( parms[ 0 ] ) == 1;
++		gui->HandleNamedEvent( saving ? "SaveStorageScanComplete" : "LoadStorageScanComplete" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_enumSaveGames_check2" ) ) {
++		const bool saving = parms.Num() > 0 && atoi( parms[ 0 ] ) == 1;
++		const idLangDict *language = common->GetLanguageDict();
++		for ( int i = 0; i < VENOM_SAVE_SLOTS; i++ ) {
++			const idStr save = VenomSlotSave( *this, i );
++			idStr mapName, shot;
++			const bool used = save.Length() && ReadSaveMenuInfo( save.c_str(), mapName, shot );
++			idStr label;
++			if ( i == VENOM_AUTOSAVE_SLOT ) {
++				label = used ? va( "%s%s", language->GetString( "#str_16383" ), mapName.c_str() ) : "";
++			} else {
++				label = va( "%d: %s", i + 1, used ? mapName.c_str() : language->GetString( "#str_16300" ) );
++			}
++			gui->SetStateString( va( "venom_SlotName%d", i ), label.c_str() );
++		}
++		gui->StateChanged( common->GetPresentationTime() );
++		gui->HandleNamedEvent( saving ? "SaveStorageScanComplete2" : "LoadStorageScanComplete2" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_updateSaveInfo" ) ) {
++		const idStr save = VenomSlotSave( *this, VenomSaveSlot( gui ) );
++		idStr mapName, shot;
++		if ( save.Length() && ReadSaveMenuInfo( save.c_str(), mapName, shot ) ) {
++			gui->SetStateString( "loadgame_shot", shot.Length() ? shot.c_str() : "guis/assets/hawk4/levelshots/empty" );
++			gui->SetStateString( "saveMapName", mapName.c_str() );
++			gui->SetStateBool( "venomExistingSave", true );
++		} else {
++			gui->SetStateString( "loadgame_shot", "guis/assets/hawk4/levelshots/empty" );
++			gui->SetStateString( "saveMapName", "" );
++			gui->SetStateBool( "venomExistingSave", false );
++		}
++		gui->StateChanged( common->GetPresentationTime() );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "saveGame" ) ) {
++		// saveGame 0 asks before it overwrites; saveGame 1 is the yes.
++		const bool confirmed = parms.Num() > 0 && atoi( parms[ 0 ] ) == 1;
++		const int slot = VenomSaveSlot( gui );
++		if ( slot < 0 || slot >= VENOM_AUTOSAVE_SLOT || !mapSpawned ) {
++			venomPendingEvent = "ActionFailed";
++		} else if ( !confirmed && VenomSlotSave( *this, slot ).Length() ) {
++			venomPendingEvent = "ConfirmationNeeded";
++		} else {
++			venomPendingEvent = SaveGame( va( "X360 Slot %d", slot + 1 ) ) ? "SaveComplete" : "ActionFailed";
++		}
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "loadGame" ) ) {
++		const idStr save = VenomSlotSave( *this, VenomSaveSlot( gui ) );
++		venomPendingEvent.Clear();
++		if ( !save.Length() || !LoadGame( save.c_str() ) ) {
++			venomPendingEvent = "ActionFailed";
++		}
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "updateSaveCycle" ) || !idStr::Icmp( cmd, "updateLoadCycle" ) ) {
++		if ( venomPendingEvent.Length() ) {
++			const idStr event = venomPendingEvent;
++			venomPendingEvent.Clear();
++			gui->HandleNamedEvent( event.c_str() );
++		}
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_resumeGame_start" ) ) {
++		venomPendingEvent.Clear();
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_resumeGame_update" ) ) {
++		gui->HandleNamedEvent( VenomNewestSave( *this, "" ).Length() ? "ResumeScanComplete" : "ResumeScanAborted" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_resumeGame_update2" ) ) {
++		const idStr save = VenomNewestSave( *this, "" );
++		if ( !save.Length() || !LoadGame( save.c_str() ) ) {
++			gui->HandleNamedEvent( "ActionFailed" );
++		}
++		return true;
++	}
++
+ 	// --- sound ---
+ 	if ( !idStr::Icmp( cmd, "play2" ) ) {
+ 		// A second effects channel, so the navigation sound on channel 1 in
+-- 
+2.56.1.windows.1
+

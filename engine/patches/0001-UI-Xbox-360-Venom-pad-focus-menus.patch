@@ -1,0 +1,964 @@
+From 09b6736b118cebb542675536a0ef09215698491f Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 18:54:52 -0500
+Subject: [PATCH 01/11] UI: Xbox 360 (Venom) pad-focus menus
+
+Adds what the Xbox 360 Prey menu scripts need to run as a mod's
+mainmenu.gui:
+
+- onPadEnter/Exit/Up/Down/Left/Right/Cancel/Opt1/Opt2/ShoulderL/R
+  handlers (appended to the script table, so saves keep their layout)
+- script focus: setFocus, pushFocus and popFocus run onPadExit and
+  onPadEnter; keys, pad buttons and the pointer map onto the handlers
+- named events reach only shown windows in such a GUI
+- registerButton keeps the pad glyph materials; venom_noSaving parses
+- ui_venomTextScale: the 360 menus' text at 2/3 of the PC scale
+- session venom_* commands for sign-in, storage and options (stubs
+  answer as the console did on success), play2, and no PC menu music
+- openq4_guiKey for engine-scripted menu tests
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp       |  32 +++
+ src/framework/Session_local.h   |   3 +
+ src/framework/Session_menu.cpp  |   7 +-
+ src/framework/Session_venom.cpp | 146 ++++++++++++++
+ src/ui/DeviceContext.cpp        |  29 ++-
+ src/ui/DeviceContext.h          |   9 +
+ src/ui/GuiScript.cpp            |  82 +++++++-
+ src/ui/UserInterface.cpp        |   5 +
+ src/ui/UserInterfaceLocal.h     |   7 +
+ src/ui/Window.cpp               | 345 +++++++++++++++++++++++++++++++-
+ src/ui/Window.h                 |  26 +++
+ 11 files changed, 684 insertions(+), 7 deletions(-)
+ create mode 100644 src/framework/Session_venom.cpp
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index 04dff2bae..fa2f16831 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -6041,6 +6041,37 @@ static void Session_OpenQ4GuiCursor_f( const idCmdArgs &args ) {
+ 	gui->SetCursor( atof( args.Argv( 1 ) ), atof( args.Argv( 2 ) ) );
+ 	common->Printf( "GUI_CURSOR %.1f %.1f\n", gui->CursorX(), gui->CursorY() );
+ }
++/*
++================
++Session_OpenQ4GuiKey_f
++
++Presses and releases a key on the active menu as device input would, for
++engine-scripted validation of keyboard and pad menus.
++================
++*/
++static void Session_OpenQ4GuiKey_f( const idCmdArgs &args ) {
++	if ( args.Argc() < 2 ) {
++		common->Printf( "usage: openq4_guiKey <key> [count]\n" );
++		return;
++	}
++	const int key = idKeyInput::StringToKeyNum( args.Argv( 1 ) );
++	if ( key < 0 ) {
++		common->Printf( "openq4_guiKey: unknown key '%s'\n", args.Argv( 1 ) );
++		return;
++	}
++	const int count = args.Argc() > 2 ? Max( 1, atoi( args.Argv( 2 ) ) ) : 1;
++	for ( int i = 0; i < count; i++ ) {
++		sysEvent_t ev;
++		memset( &ev, 0, sizeof( ev ) );
++		ev.evType = SE_KEY;
++		ev.evValue = key;
++		ev.evValue2 = 1;
++		sessLocal.MenuEvent( &ev );
++		ev.evValue2 = 0;
++		sessLocal.MenuEvent( &ev );
++	}
++	common->Printf( "GUI_KEY %s x%d\n", args.Argv( 1 ), count );
++}
+ void Session_OnScreenKeyboard_f( const idCmdArgs &args );	// Session_menu.cpp
+ 
+ static void Session_RetainedGui_f( const idCmdArgs &args ) {
+@@ -12907,6 +12938,7 @@ void idSessionLocal::Init() {
+ 	cmdSystem->AddCommand( "openq4_guiGet", Session_OpenQ4GuiGet_f, CMD_FL_SYSTEM | CMD_FL_CHEAT, "reports an existing active GUI variable for engine-scripted layout validation" );
+ 	cmdSystem->AddCommand( "openq4_guiAction", Session_OpenQ4GuiAction_f, CMD_FL_SYSTEM | CMD_FL_CHEAT, "runs a classic GUI window's onAction, or onBackAction with back, or onActionRelease with release, as a click would, for engine-scripted validation" );
+ 	cmdSystem->AddCommand( "openq4_guiFocus", Session_OpenQ4GuiFocus_f, CMD_FL_SYSTEM | CMD_FL_CHEAT, "steps a classic GUI's focus as a menu's arrow key does (next, previous) and reports the focused window, for engine-scripted validation" );
++	cmdSystem->AddCommand( "openq4_guiKey", Session_OpenQ4GuiKey_f, CMD_FL_SYSTEM | CMD_FL_CHEAT, "presses and releases a key on the active menu, for engine-scripted validation" );
+ 	cmdSystem->AddCommand( "openq4_guiCursor", Session_OpenQ4GuiCursor_f, CMD_FL_SYSTEM | CMD_FL_CHEAT, "places a classic GUI's pointer at x y of its 640x480 canvas without device input, for engine-scripted validation" );
+ 	cmdSystem->AddCommand( "openq4_browser", Session_OpenQ4Browser_f, CMD_FL_SYSTEM | CMD_FL_CHEAT, "reports and exercises main-menu server-browser operations for engine-scripted validation" );
+ 	cmdSystem->AddCommand( "saveGame", SaveGame_f, CMD_FL_SYSTEM|CMD_FL_CHEAT, "saves a game" );
+diff --git a/src/framework/Session_local.h b/src/framework/Session_local.h
+index f511fcdd6..ef51dfcec 100644
+--- a/src/framework/Session_local.h
++++ b/src/framework/Session_local.h
+@@ -1321,6 +1321,9 @@ public:
+ 	void				PumpApplicationActions( idUserInterface *only = NULL );
+ 	void				MenuEvent( const sysEvent_t *event );
+ 	bool				HandleSaveGameMenuCommand( idCmdArgs &args, int &icmd );
++	// Xbox 360 (Venom) main menu (Session_venom.cpp).
++	bool				IsVenomMenu( idUserInterface *gui ) const;
++	bool				HandleVenomMenuCommand( idUserInterface *gui, const char *cmd, idCmdArgs &args, int &icmd );
+ 	void				HandleInGameCommands( const char *menuCommand );
+ 	void				HandleMainMenuCommands( const char *menuCommand );
+ 	void				HandleChatMenuCommands( const char *menuCommand );
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 528cc5e89..5a1deeed9 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -2612,7 +2612,8 @@ void idSessionLocal::StartMenu( bool playIntro ) {
+ 
+ 	// start playing the menu sounds
+ 	SetPlayingSoundWorld( menuSoundWorld );
+-	if ( menuSoundWorld != NULL ) {
++	// The 360 menu starts its own theme (music Venom_ThemeLoop).
++	if ( menuSoundWorld != NULL && !IsVenomMenu( guiMainMenu ) ) {
+ 		menuSoundWorld->PlayShaderDirectly( "guisounds_menu_music", 3 );
+ 	}
+ 
+@@ -4777,6 +4778,10 @@ void idSessionLocal::HandleRestartMenuCommands( const char *menuCommand ) {
+ 	for( icmd = 0; icmd < args.Argc(); ) {
+ 		const char *cmd = args.Argv( icmd++ );
+ 
++		if ( HandleVenomMenuCommand( guiActive ? guiActive : guiMainMenu, cmd, args, icmd ) ) {
++			continue;
++		}
++
+ 		if ( HandleSaveGameMenuCommand( args, icmd ) ) {
+ 			continue;
+ 		}
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+new file mode 100644
+index 000000000..316d3edd2
+--- /dev/null
++++ b/src/framework/Session_venom.cpp
+@@ -0,0 +1,146 @@
++/*
++===========================================================================
++
++openPR06 Xbox 360 (Venom) main menu commands.
++
++This program is free software: you can redistribute it and/or modify it under
++the terms of the GNU General Public License as published by the Free Software
++Foundation, either version 3 of the License, or (at your option) any later
++version.
++
++===========================================================================
++*/
++
++/*
++===============================================================================
++
++	Xbox 360 (Venom) main menu commands
++
++	The 360 menu (a mod's guis/mainmenu.gui with onPad* handlers, flagged by
++	the GUI state "venomMenu") sends `venom_*` commands and polls the engine
++	with timeline loops until a named event answers. Commands for the Xbox
++	alone (sign-in, storage devices, Marketplace) answer at once as the
++	console did when all went well.
++
++===============================================================================
++*/
++
++#include "Session_local.h"
++
++/*
++================
++VenomCommandArgs
++
++The words after a command up to the next ";".
++================
++*/
++static void VenomCommandArgs( idCmdArgs &args, int &icmd, idStrList &out ) {
++	out.Clear();
++	while ( icmd < args.Argc() && idStr::Cmp( args.Argv( icmd ), ";" ) != 0 ) {
++		out.Append( args.Argv( icmd++ ) );
++	}
++}
++
++static void VenomResetCVar( const char *name ) {
++	cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "reset %s\n", name ) );
++}
++
++/*
++================
++idSessionLocal::IsVenomMenu
++================
++*/
++bool idSessionLocal::IsVenomMenu( idUserInterface *gui ) const {
++	return gui != NULL && gui->GetStateBool( "venomMenu", "0" );
++}
++
++/*
++================
++idSessionLocal::HandleVenomMenuCommand
++
++cmd was read from args at icmd - 1. True when it was a 360 command, with
++icmd past its arguments.
++================
++*/
++bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *cmd, idCmdArgs &args, int &icmd ) {
++	if ( !IsVenomMenu( gui ) ) {
++		return false;
++	}
++
++	const int start = icmd;
++	idStrList parms;
++	VenomCommandArgs( args, icmd, parms );
++
++	// --- profile and storage: the console's sign-in and memory units ---
++	if ( !idStr::Icmp( cmd, "showProfiles" ) || !idStr::Icmp( cmd, "venom_waitForProfile" ) ) {
++		gui->HandleNamedEvent( "ProfileSelected" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_handleProfileChange" ) ) {
++		gui->SetStateInt( "storageLocked", 1 );
++		gui->HandleNamedEvent( "ProfileOK" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "UnlatchPad" ) || !idStr::Icmp( cmd, "venom_permitStorage" ) ||
++		 !idStr::Icmp( cmd, "venom_cardLock" ) || !idStr::Icmp( cmd, "venom_checkForDeviceRemoval" ) ||
++		 !idStr::Icmp( cmd, "venom_Warden" ) || !idStr::Icmp( cmd, "venom_rebootdemo" ) ||
++		 !idStr::Icmp( cmd, "venom_ScalePadAccel" ) || !idStr::Icmp( cmd, "venom_playAttractMode" ) ) {
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_CardRemoved" ) ) {
++		gui->HandleNamedEvent( "CardRemoved" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_fastWriteOptions" ) ) {
++		cmdSystem->BufferCommandText( CMD_EXEC_APPEND, "writeConfig\n" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_displayMarketplace" ) || !idStr::Icmp( cmd, "checkMarketPlaceClosed" ) ) {
++		gui->HandleNamedEvent( "MarketPlaceDone" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "updateEnumerateMarketplace" ) ) {
++		gui->HandleNamedEvent( "MarketPlaceDone2" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_changeAutosaveDevice" ) || !idStr::Icmp( cmd, "venom_updateAutosaveDevice" ) ) {
++		gui->HandleNamedEvent( "AutosaveChosen" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_updateAutosaveDevice2" ) ) {
++		gui->HandleNamedEvent( "AutosaveChosen2" );
++		return true;
++	}
++
++	// --- sound ---
++	if ( !idStr::Icmp( cmd, "play2" ) ) {
++		// A second effects channel, so the navigation sound on channel 1 in
++		// the same handler does not cut it off. The menu music holds 3.
++		if ( parms.Num() > 0 && menuSoundWorld != NULL ) {
++			menuSoundWorld->PlayShaderDirectly( parms[ 0 ], 4 );
++		}
++		return true;
++	}
++
++	// --- options ---
++	if ( !idStr::Icmp( cmd, "venom_resetVideoSettings" ) ) {
++		VenomResetCVar( "r_brightness" );
++		VenomResetCVar( "r_gamma" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_resetSoundVolumes" ) ) {
++		VenomResetCVar( "s_volume_dB" );
++		VenomResetCVar( "s_musicVolume_dB" );
++		VenomResetCVar( "s_speechVolume_dB" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_remapPad" ) || !idStr::Icmp( cmd, "venom_changePadConfig" ) ) {
++		// The 360's fixed controller presets have no PC counterpart; the
++		// option pages show the defaults.
++		return true;
++	}
++
++	// Not one of ours: let the stock handlers read it.
++	icmd = start;
++	return false;
++}
+diff --git a/src/ui/DeviceContext.cpp b/src/ui/DeviceContext.cpp
+index c1edce768..855e59e2b 100644
+--- a/src/ui/DeviceContext.cpp
++++ b/src/ui/DeviceContext.cpp
+@@ -561,11 +561,14 @@ static void openQ4_DrawKeyboardArrowGlyph( idDeviceContext *dc, int keyNum, floa
+ 	}
+ }
+ 
++// Scales every text scale while a GUI that asks for it draws (SetTextScaleMultiplier).
++static float dcTextScaleMultiplier = 1.0f;
++
+ static float openQ4_FontRenderScale( const fontInfo_t *font, float scale ) {
+ 	if ( font == NULL || font->pointSize == 0.0f ) {
+ 		return 0.0f;
+ 	}
+-	return scale / font->pointSize * Q4_GUI_FONT_BASE_POINT_SIZE;
++	return scale * dcTextScaleMultiplier / font->pointSize * Q4_GUI_FONT_BASE_POINT_SIZE;
+ }
+ 
+ /*
+@@ -2759,6 +2762,7 @@ void idDeviceContext::PaintGlyph( float x, float y, float scale, const fontInfo_
+ 
+ void idDeviceContext::SetFontByScale(float scale) {
+ 	EnsureFontsCurrent();
++	scale *= dcTextScaleMultiplier;
+ 
+ 	if ( activeFont == NULL ) {
+ 		useFont = NULL;
+@@ -4337,3 +4341,26 @@ char *idRectangle::String( void ) const {
+ 
+ 	return s;
+ }
++
++/*
++================
++idDeviceContext::SetPadGlyph
++================
++*/
++static idStr padGlyphMaterials[ idDeviceContext::MAX_PAD_GLYPHS ];
++
++void idDeviceContext::SetPadGlyph( int index, const char *material ) {
++	if ( index >= 0 && index < MAX_PAD_GLYPHS ) {
++		padGlyphMaterials[ index ] = material != NULL ? material : "";
++	}
++}
++
++const char *idDeviceContext::PadGlyph( int index ) {
++	return ( index >= 0 && index < MAX_PAD_GLYPHS ) ? padGlyphMaterials[ index ].c_str() : "";
++}
++
++float idDeviceContext::SetTextScaleMultiplier( float multiplier ) {
++	const float previous = dcTextScaleMultiplier;
++	dcTextScaleMultiplier = multiplier > 0.0f ? multiplier : 1.0f;
++	return previous;
++}
+diff --git a/src/ui/DeviceContext.h b/src/ui/DeviceContext.h
+index 124f92ee6..1129836ea 100644
+--- a/src/ui/DeviceContext.h
++++ b/src/ui/DeviceContext.h
+@@ -84,6 +84,15 @@ public:
+ 	// The fonts are rasterised for the display's height. After a display change
+ 	// that did not restart the device, the next use rebuilds them once.
+ 	static void			DisplayChanged();
++	// Xbox 360 (Venom) pad glyphs: registerButton gives each button index a
++	// material, for text to draw where it meets the escape 0xA3 and a digit.
++	static const int	MAX_PAD_GLYPHS = 10;
++	static void			SetPadGlyph( int index, const char *material );
++	static const char *	PadGlyph( int index );
++	// Multiplies every text scale until set back; returns the previous value.
++	// The Xbox 360 menus set their glyphs' pixels at 1280x720 against a canvas
++	// of 853x480 units (ui_venomTextScale).
++	static float		SetTextScaleMultiplier( float multiplier );
+ 
+ 	idRegion			*GetTextRegion(const char *text, float textScale, idRectangle rectDraw, float xStart, float yStart);
+ 
+diff --git a/src/ui/GuiScript.cpp b/src/ui/GuiScript.cpp
+index 7a0f69bf3..5351b27b0 100644
+--- a/src/ui/GuiScript.cpp
++++ b/src/ui/GuiScript.cpp
+@@ -175,6 +175,13 @@ void Script_SetFocus(idWindow *window, idList<idGSWinVar> *src) {
+ 		return;
+ 	}
+ 	idWinStr *parm = dynamic_cast<idWinStr*>((*src)[0].var);
++	if ( parm && window->GetGui()->VenomPad() ) {
++		// A window drawn as a simple window has no handlers: the focus waits
++		// on the desktop, as the 360 menus park it on NullWindow to wait.
++		drawWin_t *win = window->GetGui()->GetDesktop()->FindChildByName(*parm);
++		window->VenomSetFocus( win != NULL ? win->win : NULL );
++		return;
++	}
+ 	if (parm) {
+ 		drawWin_t *win = window->GetGui()->GetDesktop()->FindChildByName(*parm);
+ 		if (win && win->win) {
+@@ -188,6 +195,74 @@ void Script_SetFocus(idWindow *window, idList<idGSWinVar> *src) {
+ 	}
+ }
+ 
++/*
++=========================
++Script_PushFocus
++
++Xbox 360 (Venom): focus a window and keep the one it leaves for popFocus.
++=========================
++*/
++void Script_PushFocus(idWindow *window, idList<idGSWinVar> *src) {
++	if (!window || !window->GetGui() || !window->GetGui()->GetDesktop() || !src || src->Num() < 1) {
++		return;
++	}
++	idWinStr *parm = dynamic_cast<idWinStr*>((*src)[0].var);
++	if ( parm == NULL ) {
++		return;
++	}
++	drawWin_t *win = window->GetGui()->GetDesktop()->FindChildByName(*parm);
++	window->VenomPushFocus( win != NULL ? win->win : NULL );
++}
++
++/*
++=========================
++Script_PopFocus
++=========================
++*/
++void Script_PopFocus(idWindow *window, idList<idGSWinVar> *src) {
++	if ( window && window->GetGui() ) {
++		window->VenomPopFocus();
++	}
++}
++
++/*
++=========================
++Script_RegisterButton
++
++Xbox 360 (Venom): registerButton "Window" "N" makes the window's background
++the inline glyph text draws for the escape 0xA3 N (idDeviceContext).
++=========================
++*/
++void Script_RegisterButton(idWindow *window, idList<idGSWinVar> *src) {
++	if (!window || !window->GetGui() || !window->GetGui()->GetDesktop() || !src || src->Num() < 2) {
++		return;
++	}
++	idWinStr *name = dynamic_cast<idWinStr*>((*src)[0].var);
++	idWinStr *index = dynamic_cast<idWinStr*>((*src)[1].var);
++	if ( name == NULL || index == NULL ) {
++		return;
++	}
++	drawWin_t *win = window->GetGui()->GetDesktop()->FindChildByName(*name);
++	idWinVar *background = NULL;
++	if ( win != NULL && win->win != NULL ) {
++		background = win->win->GetWinVarByName( "background", false );
++	}
++	if ( background != NULL ) {
++		idDeviceContext::SetPadGlyph( atoi( index->c_str() ), background->c_str() );
++	}
++}
++
++/*
++=========================
++Script_VenomNoSaving
++
++Xbox 360 (Venom): `venom_noSaving 2` as the pause menu opens, 3 as it closes.
++The game is paused under the menu here, so nothing is saved meanwhile.
++=========================
++*/
++void Script_VenomNoSaving(idWindow *window, idList<idGSWinVar> *src) {
++}
++
+ /*
+ =========================
+ Script_ShowCursor
+@@ -743,8 +818,13 @@ guiCommandDef_t commandList[] = {
+ 	{ "consolecmd", Script_ConsoleCmd, 1, 1},
+ 	{ "resetVideo", Script_ResetVideo, 0, 1},
+ 	{ "videoCompleteEvent", Script_VideoCompleteEvent, 2, 2},
+-	{ "nonInteractive", Script_NonInteractive, 0, 1}
++	{ "nonInteractive", Script_NonInteractive, 0, 1},
+ // jmarshall end
++// Xbox 360 (Venom) menus
++	{ "pushFocus", Script_PushFocus, 1, 1 },
++	{ "popFocus", Script_PopFocus, 0, 0 },
++	{ "registerButton", Script_RegisterButton, 2, 2 },
++	{ "venom_noSaving", Script_VenomNoSaving, 1, 1 }
+ };
+ 
+ int	scriptCommandCount = sizeof(commandList) / sizeof(guiCommandDef_t);
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index 77548f4c6..e6d5c92c9 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -62,6 +62,8 @@ If you have questions concerning this license or the applicable additional terms
+ 
+ extern idCVar r_skipGuiShaders;		// 1 = don't render any gui elements on surfaces
+ extern idCVar gui_debugScript;
++idCVar ui_venomTextScale( "ui_venomTextScale", "0.6667", CVAR_GUI | CVAR_FLOAT,
++	"text scale of the Xbox 360 menus, whose glyph pixels were set at 1280x720 against 853x480 canvas units" );
+ idCVar ui_aspectCorrection( "ui_aspectCorrection", "1", CVAR_GUI | CVAR_ARCHIVE | CVAR_BOOL,
+ 	"preserve classic 4:3 layout for 2D UI (menu, HUD, console, loading/init); 0 = stretch to full 2D viewport" );
+ static idCVar ui_retainedHudStateCache( "ui_retainedHudStateCache", "1", CVAR_GUI | CVAR_BOOL | CVAR_NOCHEAT,
+@@ -1904,7 +1906,10 @@ void idUserInterfaceLocal::Redraw( int _time, bool useAspectCorrection ) {
+ 			uiManagerLocal.dc.SetDrawOpacity( useAspectCorrection ? legacyOpacity : 1.0f );
+ 			legacyGroupX = legacyGroupY = 0;
+ 			uiManagerLocal.dc.PushClipRect( uiManagerLocal.screenRect );
++			const float previousTextScale = idDeviceContext::SetTextScaleMultiplier(
++				venomPad ? ui_venomTextScale.GetFloat() : 1.0f );
+ 			desktop->Redraw( 0, 0 );
++			idDeviceContext::SetTextScaleMultiplier( previousTextScale );
+ 			uiManagerLocal.dc.PopClipRect();
+ 			uiManagerLocal.dc.SetDrawOpacity( 1.0f );
+ 			uiManagerLocal.dc.SetGroupScale( 0.0f, 0.0f, 1.0f );
+diff --git a/src/ui/UserInterfaceLocal.h b/src/ui/UserInterfaceLocal.h
+index 7e2bb056d..6eda2a22c 100644
+--- a/src/ui/UserInterfaceLocal.h
++++ b/src/ui/UserInterfaceLocal.h
+@@ -109,6 +109,11 @@ public:
+ 	void						ClearBindHandler( idWindow *win ) { if ( bindHandler == win ) { bindHandler = NULL; } }
+ 	bool						Active() const override { return active; }
+ 	bool						ControllerNavigation() const { return controllerNavigation; }
++	// An Xbox 360 (Venom) menu: the GUI has onPad* handlers, so its focus is
++	// script-driven and each pad button runs its own handler (idWindow::VenomSetFocus).
++	bool						VenomPad() const { return venomPad; }
++	void						SetVenomPad() { venomPad = true; state.SetBool( "venomMenu", true ); }
++	idList<idWindow *> &		VenomFocusStack() { return venomFocusStack; }
+ 	void						SetControllerNavigation( bool enabled ) { controllerNavigation = enabled; }
+ 	int							GetTime() const { return time; }
+ 	void						SetTime( int _time ) { time = _time; }
+@@ -152,6 +157,8 @@ private:
+ 	bool						uniqued;
+ 	bool						initialized;
+ 	bool						controllerNavigation; // transient menu ownership; never serialized
++	bool						venomPad = false;
++	idList<idWindow *>			venomFocusStack; // transient, as the focus it saves
+ 
+ 	idDict						state;
+ 	// Retain pooled strings so equality cannot mistake a recycled value for
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 749cf02d3..bc21b7e4b 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -925,7 +925,18 @@ const char *idWindow::ScriptNames[] = {
+ 	"onTabActivate",
+ 	"onSliderChange",
+ 	"onStartup",
+-	"onMaxChars"
++	"onMaxChars",
++	"onPadEnter",
++	"onPadExit",
++	"onPadUp",
++	"onPadDown",
++	"onPadLeft",
++	"onPadRight",
++	"onPadCancel",
++	"onPadOpt1",
++	"onPadOpt2",
++	"onPadShoulderL",
++	"onPadShoulderR"
+ };
+ 
+ static bool ParseScreenAlignXToken( const idToken &token, unsigned char &outAlign ) {
+@@ -1970,6 +1981,13 @@ void idWindow::RunNamedEvent ( const char* eventName )
+ 	int i;
+ 	int c;
+ 
++	// The 360 menus answer one event in several menus that are never shown
++	// together (errorDetected, CardRemoved, ...): there an event reaches only
++	// the shown windows. The desktop always hears it.
++	if ( gui != NULL && gui->VenomPad() && !( flags & WIN_DESKTOP ) && !visible ) {
++		return;
++	}
++
+ 	// Find and run the event	
+ 	c = namedEvents.Num( );
+ 	for ( i = 0; i < c; i ++ ) {
+@@ -2072,6 +2090,7 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals)
+ 	static bool actionUpRun;
+ 	sysEvent_t translatedEvent;
+ 	int controllerFocusDirection = 0;
++	const sysEvent_t *const sourceEvent = event;
+ 
+ 	if ( parent && parent->GetGui() && gui != parent->GetGui() ) {
+ 		gui = parent->GetGui();
+@@ -2125,7 +2144,10 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals)
+ 		}
+ 	}
+ 
+-	if (visible && !noEvents) {
++	const bool venomHandled = ( flags & WIN_DESKTOP ) && gui->VenomPad() && visible && !noEvents &&
++		VenomHandleEvent( sourceEvent, updateVisuals );
++
++	if (visible && !noEvents && !venomHandled) {
+ 		UpdateTabContainerState( true );
+ 
+ 		if (event->evType == SE_KEY) {
+@@ -2320,7 +2342,7 @@ const char *idWindow::HandleEvent(const sysEvent_t *event, bool *updateVisuals)
+ 						return "";
+ 					}
+ 				}
+-				if ( !selfConsumesDirection ) {
++				if ( !selfConsumesDirection && !gui->VenomPad() ) {
+ 					NavigateFocus( this, controllerFocusDirection, true );
+ 				}
+ 			} else {
+@@ -3050,7 +3072,7 @@ void idWindow::Redraw(float x, float y) {
+ 		dc->PopClipRect();
+ 	} 
+ 
+-	if (gui_edit.GetBool()  || (flags & WIN_DESKTOP && !( flags & WIN_NOCURSOR )  && !hideCursor && (gui->Active() || ( flags & WIN_MENUGUI ) ))) {
++	if (gui_edit.GetBool()  || (flags & WIN_DESKTOP && ( !( flags & WIN_NOCURSOR ) || ( gui->VenomPad() && !gui->ControllerNavigation() ) )  && !hideCursor && (gui->Active() || ( flags & WIN_MENUGUI ) ))) {
+ 		dc->SetTransformInfo(vec3_origin, mat3_identity);
+ 		gui->DrawCursor();
+ 	}
+@@ -3330,6 +3352,10 @@ void idWindow::SetupFromState() {
+ 		cursor = idDeviceContext::CURSOR_HAND;
+ 		flags |= WIN_CANFOCUS;
+ 	}
++	if ( scripts[ ON_PADENTER ] || scripts[ ON_PADUP ] || scripts[ ON_PADDOWN ] ||
++		 scripts[ ON_PADLEFT ] || scripts[ ON_PADRIGHT ] || scripts[ ON_PADCANCEL ] ) {
++		flags |= WIN_CANFOCUS;
++	}
+ 
+ 	// Retail parsed "notranslation" into a window flag. Here it stays the
+ 	// defined variable earlier builds made of it, so a window's saved
+@@ -3708,6 +3734,9 @@ bool idWindow::ParseScriptEntry(const char *name, idParser *src) {
+ 		if (idStr::Icmp(name, ScriptNames[i]) == 0) {
+ 			delete scripts[i];
+ 			scripts[i] = new idGuiScriptList;
++			if ( i >= ON_PADENTER && gui != NULL ) {
++				gui->SetVenomPad();
++			}
+ 			return ParseScript(src, *scripts[i]);
+ 		}
+ 	}
+@@ -7886,3 +7915,311 @@ bool idWindow::UpdateFromDictionary ( idDict& dict ) {
+ 	
+ 	return true;
+ }
++
++/*
++===============================================================================
++
++	Xbox 360 (Venom) pad focus
++
++	The 360 menus move the focus only by script and give each pad button its
++	own handler: onPadUp/Down/Left/Right on the D-pad and stick, onAction on A,
++	onPadCancel on B, onPadOpt1 on X, onPadOpt2 on Y, onPadShoulderL/R on the
++	bumpers. onPadEnter and onPadExit run as a window gains and loses the
++	focus. A choice, slider or list window takes its own Left/Right or Up/Down
++	first, and the handler then reads the new value.
++
++	On PC the keyboard and mouse stand in for the pad: arrows, Enter (A),
++	Escape or the right button (B), X and Y, Page Up/Down (bumpers). The
++	pointer moves the focus between the items of the menu that holds it and
++	clicks the one under it; it cannot take the focus from a window a script
++	parked it on to wait.
++
++===============================================================================
++*/
++
++static void VenomQueueWindowCommands( idUserInterfaceLocal *gui, idWindow *window ) {
++	if ( gui == NULL || window == NULL || window->cmd.Length() == 0 ) {
++		return;
++	}
++	idStr &pendingCmd = gui->GetPendingCmd();
++	if ( pendingCmd.Length() ) {
++		pendingCmd += " ; ";
++	}
++	pendingCmd += window->cmd;
++	window->cmd.Clear();
++}
++
++// The pending commands then hold a child's HandleEvent result, which already
++// took the pending commands it found.
++static void VenomTakeChildResult( idUserInterfaceLocal *gui, const char *result ) {
++	gui->GetPendingCmd() = ( result != NULL ) ? result : "";
++}
++
++static bool VenomShownInTree( idWindow *window ) {
++	for ( idWindow *w = window; w != NULL; w = w->GetParent() ) {
++		if ( !w->IsVisible() ) {
++			return false;
++		}
++	}
++	return true;
++}
++
++bool idWindow::VenomFocusable() const {
++	if ( noEvents ) {
++		return false;
++	}
++	if ( scripts[ ON_PADENTER ] || scripts[ ON_ACTION ] || scripts[ ON_PADUP ] || scripts[ ON_PADDOWN ] ||
++		 scripts[ ON_PADLEFT ] || scripts[ ON_PADRIGHT ] ) {
++		return true;
++	}
++	idWindow *self = const_cast<idWindow *>( this );
++	return dynamic_cast<idChoiceWindow *>( self ) != NULL || dynamic_cast<idSliderWindow *>( self ) != NULL ||
++		dynamic_cast<idListWindow *>( self ) != NULL || dynamic_cast<idEditWindow *>( self ) != NULL;
++}
++
++void idWindow::VenomSetFocus( idWindow *w ) {
++	if ( gui == NULL || gui->GetDesktop() == NULL ) {
++		return;
++	}
++	idWindow *desktop = gui->GetDesktop();
++	desktop->ValidateTrackedWindowPointers();
++	if ( w == NULL ) {
++		w = desktop;
++	}
++	idWindow *lastFocus = desktop->focusedChild;
++	if ( lastFocus == w ) {
++		return;
++	}
++	if ( lastFocus != NULL ) {
++		lastFocus->flags &= ~WIN_FOCUS;
++		lastFocus->LoseFocus();
++	}
++	w->flags |= WIN_FOCUS;
++	w->GainFocus();
++	desktop->focusedChild = w;
++
++	if ( lastFocus != NULL && lastFocus != desktop ) {
++		lastFocus->RunScript( ON_PADEXIT );
++		VenomQueueWindowCommands( gui, lastFocus );
++	}
++	if ( w != desktop ) {
++		w->RunScript( ON_PADENTER );
++		VenomQueueWindowCommands( gui, w );
++	}
++}
++
++void idWindow::VenomPushFocus( idWindow *w ) {
++	if ( gui == NULL || gui->GetDesktop() == NULL ) {
++		return;
++	}
++	idList<idWindow *> &stack = gui->VenomFocusStack();
++	// The scripts push without always popping; keep the newest.
++	const int maxDepth = 32;
++	if ( stack.Num() >= maxDepth ) {
++		stack.RemoveIndex( 0 );
++	}
++	stack.Append( gui->GetDesktop()->focusedChild );
++	VenomSetFocus( w );
++}
++
++void idWindow::VenomPopFocus() {
++	if ( gui == NULL || gui->GetDesktop() == NULL ) {
++		return;
++	}
++	idList<idWindow *> &stack = gui->VenomFocusStack();
++	idWindow *desktop = gui->GetDesktop();
++	while ( stack.Num() > 0 ) {
++		idWindow *w = stack[ stack.Num() - 1 ];
++		stack.RemoveIndex( stack.Num() - 1 );
++		if ( w == NULL || desktop->HasDescendantReference( w ) ) {
++			VenomSetFocus( w );
++			return;
++		}
++	}
++}
++
++/*
++================
++VenomPadKey
++
++The handler a key asks for, and the key a choice, slider or list window
++takes first. Confirm (A) is ON_ACTION.
++================
++*/
++static int VenomPadKey( int key, int &nativeKey ) {
++	nativeKey = 0;
++	switch ( idKeyInput::MenuControllerKey( key ) ) {
++		case K_UPARROW: case K_KP_UPARROW: case K_JOY9:
++			nativeKey = K_UPARROW;
++			return idWindow::ON_PADUP;
++		case K_DOWNARROW: case K_KP_DOWNARROW: case K_JOY10:
++			nativeKey = K_DOWNARROW;
++			return idWindow::ON_PADDOWN;
++		case K_LEFTARROW: case K_KP_LEFTARROW: case K_JOY12:
++			nativeKey = K_LEFTARROW;
++			return idWindow::ON_PADLEFT;
++		case K_RIGHTARROW: case K_KP_RIGHTARROW: case K_JOY11:
++			nativeKey = K_RIGHTARROW;
++			return idWindow::ON_PADRIGHT;
++		case K_ENTER: case K_KP_ENTER: case K_JOY3: case K_JOY7:
++			nativeKey = K_ENTER;
++			return idWindow::ON_ACTION;
++		case K_ESCAPE: case K_BACKSPACE: case K_JOY4: case K_MOUSE2:
++			return idWindow::ON_PADCANCEL;
++		case 'x': case K_JOY6:
++			return idWindow::ON_PADOPT1;
++		case 'y': case K_JOY5:
++			return idWindow::ON_PADOPT2;
++		case K_PGUP: case K_JOY1:
++			return idWindow::ON_PADSHOULDERL;
++		case K_PGDN: case K_JOY2:
++			return idWindow::ON_PADSHOULDERR;
++		default:
++			return -1;
++	}
++}
++
++static bool VenomIsJoyKey( int key ) {
++	return ( key >= K_JOY1 && key <= K_JOY27 ) || ( key >= K_JOY28 && key <= K_JOY32 );
++}
++
++/*
++================
++VenomMenuItemUnder
++
++The deepest shown window under the pointer that can hold the pad focus.
++================
++*/
++static idWindow *VenomMenuItemUnder( idWindow *window, float x, float y ) {
++	for ( int c = window->GetChildCount() - 1; c >= 0; c-- ) {
++		idWindow *child = window->GetChild( c );
++		if ( child == NULL || !child->IsVisible() || child->HasNoEvents() ) {
++			continue;
++		}
++		if ( !child->Contains( x, y ) && child->GetChildCount() == 0 ) {
++			continue;
++		}
++		if ( idWindow *inner = VenomMenuItemUnder( child, x, y ) ) {
++			return inner;
++		}
++		if ( child->Contains( x, y ) && child->VenomFocusable() ) {
++			return child;
++		}
++	}
++	return NULL;
++}
++
++// The pointer may move the focus only among one menu's items: windows that
++// share a parent, or a grandparent for items wrapped in their own windows.
++static bool VenomSameMenu( idWindow *a, idWindow *b ) {
++	if ( a == NULL || b == NULL || a->GetParent() == NULL || b->GetParent() == NULL ) {
++		return false;
++	}
++	if ( a->GetParent() == b->GetParent() ) {
++		return true;
++	}
++	idWindow *ga = a->GetParent()->GetParent();
++	return ga != NULL && ga == b->GetParent()->GetParent();
++}
++
++bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals ) {
++	if ( event == NULL || gui == NULL ) {
++		return false;
++	}
++	idWindow *focused = GetFocusedChild();
++
++	if ( event->evType == SE_MOUSE ) {
++		if ( gui->ControllerNavigation() ) {
++			return true;
++		}
++		if ( updateVisuals ) {
++			*updateVisuals = true;
++		}
++		RouteMouseCoords( event->evValue, event->evValue2 );
++		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY() );
++		if ( item != NULL && item != focused && focused != NULL && focused != this &&
++			 VenomShownInTree( focused ) && VenomSameMenu( item, focused ) ) {
++			VenomSetFocus( item );
++		}
++		return true;
++	}
++
++	if ( event->evType != SE_KEY ) {
++		return false;
++	}
++	if ( updateVisuals ) {
++		*updateVisuals = true;
++	}
++
++	if ( event->evValue == K_MOUSE1 ) {
++		if ( gui->ControllerNavigation() ) {
++			return true;
++		}
++		if ( GetCaptureChild() != NULL ) {
++			if ( !event->evValue2 ) {
++				VenomTakeChildResult( gui, GetCaptureChild()->HandleEvent( event, updateVisuals ) );
++				GetCaptureChild()->LoseCapture();
++				captureChild = NULL;
++			}
++			return true;
++		}
++		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY() );
++		if ( item == NULL || focused == NULL || focused == this ) {
++			return true;
++		}
++		if ( item != focused ) {
++			if ( !VenomSameMenu( item, focused ) || !event->evValue2 ) {
++				return true;
++			}
++			VenomSetFocus( item );
++		}
++		if ( event->evValue2 && ( item->flags & WIN_HOLDCAPTURE ) ) {
++			SetCapture( item );
++		}
++		VenomTakeChildResult( gui, item->HandleEvent( event, updateVisuals ) );
++		return true;
++	}
++
++	int nativeKey = 0;
++	const int script = VenomPadKey( event->evValue, nativeKey );
++	if ( script < 0 ) {
++		return false;
++	}
++
++	// A text field keeps the letters and its caret keys.
++	idEditWindow *edit = dynamic_cast<idEditWindow *>( focused );
++	if ( edit != NULL && !VenomIsJoyKey( event->evValue ) &&
++		 ( script == ON_PADOPT1 || script == ON_PADOPT2 || script == ON_PADLEFT || script == ON_PADRIGHT ||
++		   event->evValue == K_BACKSPACE ) ) {
++		return false;
++	}
++
++	if ( focused == NULL || focused == this || !focused->IsVisible() ) {
++		return true;
++	}
++
++	if ( !event->evValue2 ) {
++		if ( script == ON_ACTION ) {
++			sysEvent_t release = *event;
++			release.evValue = K_ENTER;
++			VenomTakeChildResult( gui, focused->HandleEvent( &release, updateVisuals ) );
++		}
++		return true;
++	}
++
++	if ( script == ON_ACTION ) {
++		sysEvent_t press = *event;
++		press.evValue = K_ENTER;
++		VenomTakeChildResult( gui, focused->HandleEvent( &press, updateVisuals ) );
++		return true;
++	}
++
++	if ( nativeKey != 0 && WindowConsumesDirectionalNavigation( focused, nativeKey ) ) {
++		sysEvent_t native = *event;
++		native.evValue = nativeKey;
++		VenomTakeChildResult( gui, focused->HandleEvent( &native, updateVisuals ) );
++	}
++	focused->RunScript( script );
++	VenomQueueWindowCommands( gui, focused );
++	return true;
++}
+diff --git a/src/ui/Window.h b/src/ui/Window.h
+index 45da82e25..a5230b5ee 100644
+--- a/src/ui/Window.h
++++ b/src/ui/Window.h
+@@ -229,6 +229,19 @@ public:
+ 		ON_SLIDERCHANGE,
+ 		ON_STARTUP,
+ 		ON_MAXCHARS,
++// Xbox 360 (Venom) pad-focus events: appended last, as savegames and demos
++// walk scripts[] in index order.
++		ON_PADENTER,
++		ON_PADEXIT,
++		ON_PADUP,
++		ON_PADDOWN,
++		ON_PADLEFT,
++		ON_PADRIGHT,
++		ON_PADCANCEL,
++		ON_PADOPT1,
++		ON_PADOPT2,
++		ON_PADSHOULDERL,
++		ON_PADSHOULDERR,
+ 		SCRIPT_COUNT
+ 	};
+ 
+@@ -267,6 +280,19 @@ public:
+ 
+ 	idWindow *SetFocus(idWindow *w, bool scripts = true);
+ 
++	// Xbox 360 (Venom) pad focus, for a GUI with onPad* handlers
++	// (idUserInterfaceLocal::VenomPad). Scripts move the focus to any window,
++	// a NULL window parking it on the desktop, and the window losing it runs
++	// onPadExit, the one gaining it onPadEnter. pushFocus keeps the window it
++	// leaves on a stack for popFocus to return to.
++	void VenomSetFocus( idWindow *w );
++	void VenomPushFocus( idWindow *w );
++	void VenomPopFocus();
++	// The desktop's pad, keyboard and mouse input for such a GUI: true when
++	// the event was taken.
++	bool VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals );
++	bool VenomFocusable() const;
++
+ 	idWindow *SetCapture(idWindow *w);
+ 	void ResetCapture();
+ 	void SetParent(idWindow *w);
+-- 
+2.56.1.windows.1
+
