@@ -1,7 +1,7 @@
 From fbbe26987fdeafebe8ae5d6bf427189adffda441 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 21:55:12 -0500
-Subject: [PATCH 14/15] WIP 360 menus: text clip grows by the 360 text shift;
+Subject: [PATCH 14/16] WIP 360 menus: text clip grows by the 360 text shift;
  360 button art as text icons (drawn too small yet)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

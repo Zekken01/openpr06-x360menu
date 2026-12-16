@@ -14,8 +14,17 @@ EXIT_CONFIRM_TEXT = '#str_239901'
 MODS_TEXT = '#str_239902'
 LOAD_TEXT = '#str_239903'
 BACK_TEXT = '#str_239904'
+# the controller pages' name for _impulse25, which throws a crawler grenade here;
+# the 360 called it FREE LOOK (the engine reads this id)
+GRENADE_TEXT = '#str_239905'
+# names for openPR06's own controller bindings on the controller pages
+# (the engine reads these ids)
+SPRINT_TEXT = '#str_239906'
+CENTER_VIEW_TEXT = '#str_239907'
+WEAPON_WHEEL_TEXT = '#str_239908'
 STRINGS = {EXIT_GAME_TEXT: 'EXIT GAME', EXIT_CONFIRM_TEXT: 'Exit Prey and return to the desktop?',
-           MODS_TEXT: 'MODS', LOAD_TEXT: 'LOAD', BACK_TEXT: 'BACK'}
+           MODS_TEXT: 'MODS', LOAD_TEXT: 'LOAD', BACK_TEXT: 'BACK', GRENADE_TEXT: 'GRENADE',
+           SPRINT_TEXT: 'SPRINT', CENTER_VIEW_TEXT: 'CENTER VIEW', WEAPON_WHEEL_TEXT: 'WEAPON WHEEL'}
 
 # The labels' window, MainMenu, sits at 113,32 on the 853x480 canvas; these are
 # in its units. A label sits 19,12 into its bar, as the talon's do.
@@ -51,7 +60,7 @@ def bar_fade(line, defines):
 
 def block(text, name, start=0):
     """(begin, end) of `windowDef name { ... }`, end past the closing brace."""
-    m = re.compile(r'windowDef\s+%s\s*\n' % re.escape(name)).search(text, start)
+    m = re.compile(r'(?:windowDef|choiceDef|sliderDef|editDef|listDef)\s+%s\s*\n' % re.escape(name)).search(text, start)
     if not m:
         raise KeyError(name)
     i = text.index('{', m.end() - 1)
@@ -158,6 +167,44 @@ def return_from_game(text):
                         '\t\t\tresetTime "Anim_MenuMusic" "0";\n\t\t\tresetTime "IntroAnim" "0";')
 
 
+# The 360's option rows whose cvars openPR06 names otherwise: window, then
+# (old line, new line) pairs within it.
+SENSITIVITY = ';'.join('%g' % (v * 175) for v in (0.3, 0.45, 0.6, 0.75, 0.9, 1.05, 1.2, 1.35, 1.5))
+PC_SETTINGS = {
+    'VibrationOpt': [('cvar\t\t\t"ui_padVibration"', 'cvar\t\t\t"in_joystickRumble"')],
+    # openPR06's smart switch, its default, for On
+    'AutoWeaponSwitchOpt': [('values\t\t\t"0;1"', 'values\t\t\t"0;2"')],
+    'AutocentreOpt': [('cvar\t\t\t"ui_autoCentre"', 'cvar\t\t\t"g_autoCenterView"')],
+    # openPR06's standard strength for On
+    'AimAssistOpt': [('cvar\t\t\t"ui_aimAssist"', 'cvar\t\t\t"in_aimAssist"'),
+                     ('values\t\t\t"0;1"', 'values\t\t\t"0;2"')],
+    'InvertAimOpt': [('cvar\t\t\t"ven_AxisLookPitchInvert"', 'cvar\t\t\t"in_joystickInvertLook"'),
+                     ('values\t\t\t"1;0"', 'values\t\t\t"0;1"')],
+    'ZoomOpt': [('cvar\t\t\t"pm_viewbob"', 'cvar\t\t\t"g_viewBob"')],
+    # the 360's look speed scale, at 175 degrees a second for 1.0: its 3 and 5
+    # are openPR06's stick speeds without and with always-run
+    'XSenseOpt': [('cvar\t\t\t"in_yawspeed"', 'cvar\t\t\t"in_joystickYawSpeed"'),
+                  ('values\t\t\t"0.3;0.45;0.6;0.75;0.9;1.05;1.2;1.35;1.5"', 'values\t\t\t"%s"' % SENSITIVITY)],
+    'YSenseOpt': [('cvar\t\t\t"in_pitchspeed"', 'cvar\t\t\t"in_joystickPitchSpeed"'),
+                  ('values\t\t\t"0.3;0.45;0.6;0.75;0.9;1.05;1.2;1.35;1.5"', 'values\t\t\t"%s"' % SENSITIVITY)],
+    # openPR06's dialogue volume is a 0-1 scale
+    'VolumeLimiter3': [('cvar    "s_Speechvolume_dB"', 'cvar    "s_dialogueVolume"'),
+                       ('low\t\t\t-64', 'low\t\t\t0'), ('high\t\t-4', 'high\t\t1'),
+                       ('step\t\t2', 'step\t\t0.0625')],
+}
+
+
+def pc_settings(text):
+    """The options the 360 kept in its own cvars write openPR06's."""
+    for name, edits in PC_SETTINGS.items():
+        a, b = block(text, name)
+        win = text[a:b]
+        for old, new in edits:
+            win = replace_once(win, old, new)
+        text = text[:a] + win + text[b:]
+    return text
+
+
 def boxes_on_top(text):
     """The quit and MODS boxes move to the end of Menus, their parent, so they
     draw over the main menu's labels, which come after them."""
@@ -217,6 +264,7 @@ def exit_game(text):
     text = no_secret_level_list(text)
     text = boxes_on_top(text)
     text = return_from_game(text)
+    text = pc_settings(text)
 
     # The quit box asks its question; Yes quits out of a level, No returns to
     # whichever item opened it.

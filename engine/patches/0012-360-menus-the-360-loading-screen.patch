@@ -1,7 +1,7 @@
 From e696ba8ca4177d93fde2a27ff9356e295c1288b3 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 21:40:37 -0500
-Subject: [PATCH 12/15] 360 menus: the 360 loading screen
+Subject: [PATCH 12/16] 360 menus: the 360 loading screen
 
 With the mod's guis/venom_map/wloading.gui present, every map loads on
 it: the level's 360 art (or its PC art) and a tip from

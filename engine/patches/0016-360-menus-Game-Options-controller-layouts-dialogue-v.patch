@@ -1,0 +1,299 @@
+From bdd4494b1afeecdb7933232c9545cbb66ae5e21f Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 07:41:35 -0500
+Subject: [PATCH 16/16] 360 menus: Game Options, controller layouts, dialogue
+ volume
+
+The 360 controller pages step through its six button and four stick
+layouts, read from its executable, and bind the controller to them
+(only the controller keys they name; the stick layouts set
+in_joystickSouthpaw). The pages show what the controller is bound to
+now, with the layout's number when it is one of the 360's.
+
+Game cvars for the two 360 options openPR06 lacked: g_autoCenterView,
+the 360's Auto-Center (its own code, kept by the view delta), and
+g_viewBob, its Head Bob. The audio page's speech volume resets
+s_dialogueVolume.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/Prey/game_player.cpp        |  37 ++++++++
+ src/Prey/game_player.h          |   4 +
+ src/framework/Session_venom.cpp | 147 +++++++++++++++++++++++++++++++-
+ src/game/gamesys/SysCvar.cpp    |   2 +
+ src/game/gamesys/SysCvar.h      |   2 +
+ 5 files changed, 188 insertions(+), 4 deletions(-)
+
+diff --git a/src/Prey/game_player.cpp b/src/Prey/game_player.cpp
+index 01e3ab1ac..eabacfe1d 100644
+--- a/src/Prey/game_player.cpp
++++ b/src/Prey/game_player.cpp
+@@ -412,6 +412,8 @@ Called during SpawnToPoint
+ */
+ void hhPlayer::Init() {
+ 	oldCmdAngles.Zero();
++	autoCenterTime = 0;
++	autoCenterCmdAngles.Zero();
+ 
+ 	idPlayer::Init();
+ 
+@@ -3616,6 +3618,15 @@ void hhPlayer::BobCycle( const idVec3 &pushVelocity ) {
+ 	}
+ 	viewBobAngles.roll += delta;
+ 
++	// openPR06: g_viewBob 0 (the Xbox 360 version's Head Bob option off) keeps
++	// the view still while walking; landing still dips it.
++	if ( !g_viewBob.GetBool() ) {
++		viewBobAngles.Zero();
++		bob = 0.0f;
++		viewBob = ApplyLandDeflect( vec3_zero, 1.0f );
++		return;
++	}
++
+ 	//HUMANHEAD: aob
+ #if HUMANHEAD
+ 	viewBob = ApplyBobCycle( ApplyLandDeflect(vec3_zero, 1.0f), velocity );
+@@ -3778,6 +3789,32 @@ idAngles hhPlayer::DetermineViewAngles( const usercmd_t& cmd, idAngles& cmdAngle
+ 		}
+ 	}
+ 
++	// openPR06: the Xbox 360 version's Auto-Center, below, as an option. Walking
++	// straight on for half a second without turning or looking up or down eases
++	// the view back level, 0.6 degrees a 60 Hz frame, slower in the last 10.
++	// The 360 changed only this frame's angles; the delta keeps the change.
++	if ( g_autoCenterView.GetBool() && &cmd == &usercmd && !gameLocal.isMultiplayer && !noclip && !IsDead() ) {
++		const idAngles cmdNow( SHORT2ANGLE( usercmd.angles[PITCH] ), SHORT2ANGLE( usercmd.angles[YAW] ), 0.0f );
++		const float pitch = idMath::Fabs( localViewAngles.pitch );
++		if ( idMath::Abs( usercmd.rightmove ) < 10 && idMath::Abs( usercmd.forwardmove ) > 80 && pitch > 1.0f &&
++			 idMath::Fabs( idMath::AngleDelta( cmdNow.yaw, autoCenterCmdAngles.yaw ) ) < 1.0f &&
++			 idMath::Fabs( idMath::AngleDelta( cmdNow.pitch, autoCenterCmdAngles.pitch ) ) < 1.0f ) {
++			if ( gameLocal.time - autoCenterTime > 500 ) {
++				float step = 0.6f;
++				if ( pitch < 10.0f ) {
++					step = step * ( pitch / 10.0f ) + 0.05f;
++				}
++				step = Min( pitch, step * gameLocal.msec / 16.0f );
++				const float change = localViewAngles.pitch < 0.0f ? step : -step;
++				localViewAngles.pitch += change;
++				deltaViewAngles.pitch += change;
++			}
++		} else {
++			autoCenterTime = gameLocal.time;
++		}
++		autoCenterCmdAngles = cmdNow;
++	}
++
+ #if GAMEPAD_SUPPORT	// VENOM BEGIN
+ 	float fpitch = idMath::Fabs(localViewAngles.pitch);
+ 	if( idMath::Abs(usercmd.rightmove) < 10 && 
+diff --git a/src/Prey/game_player.h b/src/Prey/game_player.h
+index 5c1a0cb1b..9e09f69ed 100644
+--- a/src/Prey/game_player.h
++++ b/src/Prey/game_player.h
+@@ -152,6 +152,10 @@ public:
+ 	float						kickDamping;
+ 	// HUMANHEAD END
+ 
++	// openPR06: g_autoCenterView, the 360's Auto-Center
++	int							autoCenterTime;				// when the player last turned, looked or stopped walking
++	idAngles					autoCenterCmdAngles;		// the last command's angles
++
+ #if GAMEPAD_SUPPORT	// VENOM BEGIN
+ //SAVETODO: save these
+ 	int							lastAutoLevelTime;
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 5bc0c1fbb..f81af084b 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -371,6 +371,142 @@ static int VenomSaveSlot( idUserInterface *gui ) {
+ 	return gui->State().GetInt( "saveSlot", "0" );
+ }
+ 
++/*
++================
++The 360's controller presets (its venom_changePadConfig and venom_remapPad):
++six button layouts and four stick layouts, read from its executable. The
++actions are numbered as its tables number them; their names are #str_16283 on.
++================
++*/
++static const char *const venomPadActions[ 11 ] = {
++	"", "_moveup", "_movedown", "_impulse54", "_attack", "_attackalt", "_impulse15", "_impulse14", "_impulse16", "_zoom", "_impulse25"
++};
++// the 360's button order, venom_Pad0 to venom_Pad7: LT, LB, RT, RB, A, B, X, Y
++static const int venomPadKeys[ 8 ] = { K_JOY16, K_JOY1, K_JOY15, K_JOY2, K_JOY3, K_JOY4, K_JOY6, K_JOY5 };
++static const int venomPadButtonLayouts[ 6 ][ 8 ] = {
++	{ 5, 6, 4, 7, 1, 2, 10, 3 },
++	{ 4, 6, 5, 7, 1, 2, 10, 3 },
++	{ 5, 10, 4, 3, 1, 2, 6, 7 },
++	{ 4, 10, 5, 3, 1, 2, 6, 7 },
++	{ 2, 1, 4, 5, 7, 6, 10, 3 },
++	{ 4, 5, 2, 1, 7, 6, 10, 3 },
++};
++// the stick clicks, venom_Stick0 and venom_Stick1: left, right
++static const int venomStickKeys[ 2 ] = { K_JOY13, K_JOY14 };
++static const int venomPadStickLayouts[ 4 ][ 2 ] = { { 2, 8 }, { 8, 2 }, { 8, 2 }, { 2, 8 } };
++static const bool venomPadStickSouthpaw[ 4 ] = { false, true, false, true };
++
++static idCVar ui_venomPadButtons( "ui_venomPadButtons", "0", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_INTEGER,
++	"the Xbox 360 menu's controller button layout last chosen, 0 to 5", 0, 5 );
++static idCVar ui_venomPadSticks( "ui_venomPadSticks", "0", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_INTEGER,
++	"the Xbox 360 menu's controller stick layout last chosen, 0 to 3", 0, 3 );
++
++static int VenomPadActionOf( int keyNum ) {
++	const char *binding = idKeyInput::GetBinding( keyNum );
++	for ( int i = 1; i < 11; i++ ) {
++		if ( !idStr::Icmp( binding, venomPadActions[ i ] ) ) {
++			return i;
++		}
++	}
++	return binding[ 0 ] != '\0' ? -1 : 0;
++}
++
++static idStr VenomPadActionName( int keyNum ) {
++	const int action = VenomPadActionOf( keyNum );
++	if ( action == 10 ) {
++		// _impulse25 throws a crawler grenade; the 360 named it FREE LOOK
++		return common->GetLanguageDict()->GetString( "#str_239905" );
++	}
++	if ( action > 0 ) {
++		return common->GetLanguageDict()->GetString( va( "#str_%d", 16282 + action ) );
++	}
++	if ( action < 0 ) {
++		// a binding from openPR06's own controls: the mod's name for it, else
++		// the command itself
++		static const struct { const char *binding; const char *name; } names[] = {
++			{ "_speed", "#str_239906" }, { "_impulse18", "#str_239907" }, { "centerview", "#str_239907" },
++			{ "_weaponWheel", "#str_239908" },
++		};
++		const char *binding = idKeyInput::GetBinding( keyNum );
++		for ( int i = 0; i < static_cast<int>( sizeof( names ) / sizeof( names[0] ) ); i++ ) {
++			if ( !idStr::Icmp( binding, names[i].binding ) ) {
++				return common->GetLanguageDict()->GetString( names[i].name );
++			}
++		}
++		idStr name( binding[0] == '_' ? binding + 1 : binding );
++		name.ToUpper();
++		return name;
++	}
++	return idStr();
++}
++
++// The layout the controller's bindings are now, or -1 when the player's own.
++static int VenomPadButtonLayout( void ) {
++	for ( int layout = 0; layout < 6; layout++ ) {
++		int i = 0;
++		while ( i < 8 && VenomPadActionOf( venomPadKeys[ i ] ) == venomPadButtonLayouts[ layout ][ i ] ) {
++			i++;
++		}
++		if ( i == 8 ) {
++			return layout;
++		}
++	}
++	return -1;
++}
++
++static int VenomPadStickLayout( void ) {
++	const bool southpaw = cvarSystem->GetCVarBool( "in_joystickSouthpaw" );
++	for ( int layout = 0; layout < 4; layout++ ) {
++		if ( venomPadStickSouthpaw[ layout ] == southpaw &&
++			 VenomPadActionOf( venomStickKeys[ 0 ] ) == venomPadStickLayouts[ layout ][ 0 ] &&
++			 VenomPadActionOf( venomStickKeys[ 1 ] ) == venomPadStickLayouts[ layout ][ 1 ] ) {
++			return layout;
++		}
++	}
++	return -1;
++}
++
++// Steps a layout and binds the controller to it; only the controller keys it
++// names change, so keyboard and mouse bindings stay.
++static void VenomChangePadConfig( bool sticks, int step ) {
++	if ( !sticks ) {
++		int layout = VenomPadButtonLayout();
++		layout = ( ( layout >= 0 ? layout : ui_venomPadButtons.GetInteger() - step ) + step + 6 ) % 6;
++		ui_venomPadButtons.SetInteger( layout );
++		for ( int i = 0; i < 8; i++ ) {
++			idKeyInput::SetBinding( venomPadKeys[ i ], venomPadActions[ venomPadButtonLayouts[ layout ][ i ] ] );
++		}
++	} else {
++		int layout = VenomPadStickLayout();
++		layout = ( ( layout >= 0 ? layout : ui_venomPadSticks.GetInteger() - step ) + step + 4 ) % 4;
++		ui_venomPadSticks.SetInteger( layout );
++		for ( int i = 0; i < 2; i++ ) {
++			idKeyInput::SetBinding( venomStickKeys[ i ], venomPadActions[ venomPadStickLayouts[ layout ][ i ] ] );
++		}
++		cvarSystem->SetCVarBool( "in_joystickSouthpaw", venomPadStickSouthpaw[ layout ] );
++	}
++}
++
++// The button and stick pages show what the controller is bound to now, and
++// the layout number when that is one of the 360's.
++static void VenomShowPadConfig( idUserInterface *gui ) {
++	const int buttons = VenomPadButtonLayout();
++	gui->SetStateString( "venom_buttonNumber", buttons >= 0 ? va( "%d", buttons + 1 ) : "-" );
++	for ( int i = 0; i < 8; i++ ) {
++		gui->SetStateString( va( "venom_Pad%d", i ), VenomPadActionName( venomPadKeys[ i ] ).c_str() );
++	}
++	const int sticks = VenomPadStickLayout();
++	gui->SetStateString( "venom_stickNumber", sticks >= 0 ? va( "%d", sticks + 1 ) : "-" );
++	const char *click = common->GetLanguageDict()->GetString( "#str_16299" );
++	for ( int i = 0; i < 2; i++ ) {
++		const idStr name = VenomPadActionName( venomStickKeys[ i ] );
++		gui->SetStateString( va( "venom_Stick%d", i ), name.Length() > 0 ? va( "%s %s", click, name.c_str() ) : "" );
++	}
++	const bool southpaw = cvarSystem->GetCVarBool( "in_joystickSouthpaw" );
++	gui->SetStateString( "venom_AxisName0", common->GetLanguageDict()->GetString( southpaw ? "#str_16292" : "#str_16293" ) );
++	gui->SetStateString( "venom_AxisName1", common->GetLanguageDict()->GetString( southpaw ? "#str_16293" : "#str_16292" ) );
++}
++
+ static void VenomResetCVar( const char *name ) {
+ 	cmdSystem->BufferCommandText( CMD_EXEC_NOW, va( "reset %s\n", name ) );
+ }
+@@ -771,12 +907,15 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 	if ( !idStr::Icmp( cmd, "venom_resetSoundVolumes" ) ) {
+ 		VenomResetCVar( "s_volume_dB" );
+ 		VenomResetCVar( "s_musicVolume_dB" );
+-		VenomResetCVar( "s_speechVolume_dB" );
++		VenomResetCVar( "s_dialogueVolume" );
++		return true;
++	}
++	if ( !idStr::Icmp( cmd, "venom_changePadConfig" ) ) {
++		VenomChangePadConfig( parms.Num() > 0 && atoi( parms[ 0 ] ) != 0, parms.Num() > 1 && atoi( parms[ 1 ] ) < 0 ? -1 : 1 );
+ 		return true;
+ 	}
+-	if ( !idStr::Icmp( cmd, "venom_remapPad" ) || !idStr::Icmp( cmd, "venom_changePadConfig" ) ) {
+-		// The 360's fixed controller presets have no PC counterpart; the
+-		// option pages show the defaults.
++	if ( !idStr::Icmp( cmd, "venom_remapPad" ) ) {
++		VenomShowPadConfig( gui );
+ 		return true;
+ 	}
+ 
+diff --git a/src/game/gamesys/SysCvar.cpp b/src/game/gamesys/SysCvar.cpp
+index c0dce97e6..03fd59eb4 100644
+--- a/src/game/gamesys/SysCvar.cpp
++++ b/src/game/gamesys/SysCvar.cpp
+@@ -374,6 +374,8 @@ idCVar g_gun_y(						"g_gunY",					"0",			CVAR_GAME | CVAR_FLOAT, "" );
+ idCVar g_gun_z(						"g_gunZ",					"0",			CVAR_GAME | CVAR_FLOAT, "" );
+ idCVar g_viewNodalX(				"g_viewNodalX",				"0",			CVAR_GAME | CVAR_FLOAT, "" );
+ idCVar g_viewNodalZ(				"g_viewNodalZ",				"0",			CVAR_GAME | CVAR_FLOAT, "" );
++idCVar g_autoCenterView(			"g_autoCenterView",			"0",			CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL, "walking straight on without looking around brings the view back level, as the Xbox 360 version's Auto-Center did" );
++idCVar g_viewBob(					"g_viewBob",				"1",			CVAR_GAME | CVAR_ARCHIVE | CVAR_BOOL, "the view bobs while walking (the Xbox 360 version's Head Bob option)" );
+ idCVar g_fov(						"g_fov",					"90",			CVAR_GAME | CVAR_ARCHIVE | CVAR_FLOAT | CVAR_NOCHEAT, "", 50.0f, 140.0f );
+ idCVar g_skipViewEffects(			"g_skipViewEffects",		"0",			CVAR_GAME | CVAR_BOOL, "skip damage and other view effects" );
+ idCVar g_mpWeaponAngleScale(		"g_mpWeaponAngleScale",		"0",			CVAR_GAME | CVAR_FLOAT, "Control the weapon sway in MP" );
+diff --git a/src/game/gamesys/SysCvar.h b/src/game/gamesys/SysCvar.h
+index 2e6de9181..702039997 100644
+--- a/src/game/gamesys/SysCvar.h
++++ b/src/game/gamesys/SysCvar.h
+@@ -270,6 +270,8 @@ extern idCVar	g_gun_z;
+ extern idCVar	g_viewNodalX;
+ extern idCVar	g_viewNodalZ;
+ extern idCVar	g_fov;
++extern idCVar	g_autoCenterView;
++extern idCVar	g_viewBob;
+ extern idCVar	g_testDeath;
+ extern idCVar	g_skipViewEffects;
+ extern idCVar   g_mpWeaponAngleScale;
+-- 
+2.56.1.windows.1
+
