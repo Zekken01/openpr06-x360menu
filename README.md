@@ -4,7 +4,8 @@ A mod for [openPR06](https://github.com/themuffinator/openPR06) that brings
 back the Xbox 360 Prey front end: the Press Start title, the hawk-eye intro
 and zooms, the talon main menu, single player (difficulty, level select,
 save slots, pause menu), options, extras (concept art galleries, credits),
-System Link multiplayer (join list, create match, player settings), plus
+System Link multiplayer (join list, create match, player settings), the
+loading screens with their tips, plus
 EXIT GAME and MODS for the PC.
 
 The menu needs engine support that stock openPR06 lacks (Venom pad focus,

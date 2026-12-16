@@ -1,0 +1,274 @@
+MAP  0 "roadhouse"
+MAP  1 "feedingtowera"
+MAP  2 "feedingtowerb"
+MAP  3 "lotaa"
+MAP  4 "feedingtowerc"
+MAP  5 "feedingtowerd"
+MAP  6 "salvage"
+MAP  7 "salvageboss"
+MAP  8 "lotab"
+MAP  9 "shuttlea"
+MAP 10 "shuttleb"
+MAP 11 "biolabsa"
+MAP 12 "biolabsb"
+MAP 13 "superportal"
+MAP 14 "harvestera"
+MAP 15 "harvesterb"
+MAP 16 "spindlea"
+MAP 17 "spindleb"
+MAP 18 "girlfriendx"
+MAP 19 "lotad"
+MAP 20 "keeperfortress"
+MAP 21 "spherebrain"
+MAP 22 "epilogue"
+
+REM General Weapon Information:2
+SECTION "#str_20221"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 2 99
+ENTRY "#str_15014"
+ENTRY "#str_15015"
+
+REM General Weapon Information :4
+SECTION "#str_20221"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 4 99
+ENTRY "#str_15017"
+ENTRY "#str_15016"
+
+SECTION "#str_20222"
+IMAGE "guis/assets/hawk4/info_graphics/Wrench.tga"
+RANGE 1 99
+ENTRY "#str_15019"
+ENTRY "#str_15000"
+
+SECTION "#str_20223"
+IMAGE "guis/assets/hawk4/info_graphics/rifle.tga"
+RANGE 3 99
+ENTRY "#str_15123"
+ENTRY "#str_15001"
+ENTRY "#str_15021"
+ENTRY "#str_15003"
+ENTRY "#str_15022"
+
+SECTION "#str_20224"
+IMAGE "guis/assets/hawk4/info_graphics/Cgrenades.tga"
+RANGE 3 99
+ENTRY "#str_15024"
+ENTRY "#str_15004" 
+ENTRY "#str_15005" 
+ENTRY "#str_15025" 
+ENTRY "#str_15026" 
+
+SECTION "#str_20225"
+IMAGE "guis/assets/hawk4/info_graphics/autocannon.tga"
+RANGE 8 99
+ENTRY "#str_15027" 
+ENTRY "#str_15006" 
+ENTRY "#str_15028"
+ENTRY "#str_15029"
+
+SECTION "#str_20226"
+IMAGE "guis/assets/hawk4/info_graphics/acidgun.tga"
+RANGE 13 99
+ENTRY "#str_15030" 
+ENTRY "#str_15007"
+ENTRY "#str_15031" 
+ENTRY "#str_15032" 
+ENTRY "#str_15033" 
+ENTRY "#str_15034"
+
+
+SECTION "#str_20227"
+IMAGE "guis/assets/hawk4/info_graphics/clauncher.tga"
+RANGE 15 99
+ENTRY "#str_15035"
+ENTRY "#str_15008" 
+ENTRY "#str_15009" 
+ENTRY "#str_15036" 
+ENTRY "#str_15037"
+
+SECTION "#str_20228"
+IMAGE "guis/assets/hawk4/info_graphics/leechgun.tga"
+RANGE 5 99
+ENTRY "#str_15038" 
+ENTRY "#str_15010"
+ENTRY "#str_15011" 
+ENTRY "#str_15039" 
+ENTRY "#str_15040"
+
+SECTION "#str_16351"
+IMAGE "guis/assets/hawk4/info_graphics/bow.tga"
+RANGE 4 99
+ENTRY "#str_15041" 
+ENTRY "#str_15042" 
+ENTRY "#str_15043"
+ENTRY "#str_15044"
+ENTRY "#str_15045" 
+ENTRY "#str_15046"
+
+SECTION "#str_16352"
+IMAGE "guis/assets/hawk4/info_graphics/fodder.tga"
+RANGE 2 10
+ENTRY "#str_15047" 
+ENTRY "#str_15048" 
+ENTRY "#str_15049"
+
+SECTION "#str_16353"
+IMAGE "guis/assets/hawk4/info_graphics/hunter.tga"
+RANGE 2 11
+ENTRY "#str_15050" 
+ENTRY "#str_15051" 
+ENTRY "#str_15052" 
+ENTRY "#str_15053" 
+ENTRY "#str_15054" 
+ENTRY "#str_15059"
+
+SECTION "#str_16354"
+IMAGE "guis/assets/hawk4/info_graphics/elitehunter.tga"
+RANGE 9 21
+ENTRY "#str_15056" 
+ENTRY "#str_15057" 
+ENTRY "#str_15058" 
+
+SECTION "#str_16355"
+IMAGE "guis/assets/hawk4/info_graphics/gasbags.tga"
+RANGE 7 17
+ENTRY "#str_15060" 
+ENTRY "#str_15061"
+ENTRY "#str_15062"
+ENTRY "#str_15063" 
+
+SECTION "#str_16356"
+IMAGE "guis/assets/hawk4/info_graphics/Droids.tga"
+RANGE 10 20
+ENTRY "#str_15064"
+ENTRY "#str_15065"
+ENTRY "#str_15067" 
+ENTRY "#str_15068" 
+
+SECTION "#str_16357"
+IMAGE "guis/assets/hawk4/info_graphics/Mutilated.tga"
+RANGE 3 40
+ENTRY "#str_15069" 
+ENTRY "#str_15070" 
+
+SECTION "#str_16358"
+IMAGE "guis/assets/hawk4/info_graphics/Mutates.tga"
+RANGE 13 20
+ENTRY "#str_15071"
+ENTRY "#str_15072" 
+
+SECTION "#str_16359"
+IMAGE "guis/assets/hawk4/info_graphics/Children.tga"
+RANGE 5 7
+ENTRY "#str_15073" 
+ENTRY "#str_15074" 
+
+SECTION "#str_16360"
+IMAGE "guis/assets/hawk4/info_graphics/wraiths.tga"
+RANGE 5 40
+ENTRY "#str_15104"
+ENTRY "#str_15075" 
+ENTRY "#str_15076" 
+
+SECTION "#str_16361"
+IMAGE "guis/assets/hawk4/info_graphics/harvesters.tga"
+RANGE 15 40
+ENTRY "#str_15077" 
+ENTRY "#str_15078" 
+ENTRY "#str_15079"
+
+SECTION "#str_16362"
+IMAGE "guis/assets/hawk4/info_graphics/centurions.tga"
+RANGE 8 40
+ENTRY "#str_15080" 
+
+SECTION "#str_20071"
+IMAGE "guis/assets/hawk4/info_graphics/tommy.tga"
+RANGE 0 10
+ENTRY "#str_15083" 
+ENTRY "#str_15084"
+
+SECTION "#str_41055"
+IMAGE "guis/assets/hawk4/info_graphics/grandfather.tga"
+RANGE 0 12
+ENTRY "#str_15085" 
+
+SECTION "#str_20073"
+IMAGE "guis/assets/hawk4/info_graphics/jenny.tga"
+RANGE 0 9
+ENTRY "#str_15087" 
+
+SECTION "#str_20081"
+IMAGE "guis/assets/hawk4/info_graphics/elhuit.tga"
+RANGE 11 14
+ENTRY "#str_15088" 
+ENTRY "#str_15089"
+
+SECTION "#str_40010"
+IMAGE "guis/assets/hawk4/info_graphics/hidden.tga"
+RANGE 10 13
+ENTRY "#str_15090" 
+ENTRY "#str_15091"
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 0 40
+ENTRY "#str_15092" // 0
+ENTRY "#str_15101" // 0
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 1 40
+ENTRY "#str_15098" // 1
+ENTRY "#str_15102" // 1
+ENTRY "#str_15103" // 1
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 2 40
+ENTRY "#str_15094" // 2
+ENTRY "#str_15115" // 2
+ENTRY "#str_15116" // 2
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 4 40
+ENTRY "#str_15093" // 4
+ENTRY "#str_15095" // 4
+ENTRY "#str_15099" // 4
+ENTRY "#str_15013" // 4
+ENTRY "#str_15108" // 4
+ENTRY "#str_15109" // 4
+ENTRY "#str_15110" // 4
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 4 40
+ENTRY "#str_15111" // 4
+ENTRY "#str_15119" // 4
+ENTRY "#str_15113" // 4
+ENTRY "#str_15114" // 4
+ENTRY "#str_15100" // 4
+ENTRY "#str_15105" // 4
+ENTRY "#str_15107" // 4
+ENTRY "#str_15018" // 4
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 4 99
+ENTRY "#str_15124" // 4
+ENTRY "#str_15112" // 4
+ENTRY "#str_15120" // 4
+ENTRY "#str_15121" // 4
+ENTRY "#str_15122" // 4
+
+SECTION "#str_16363"
+IMAGE "guis/assets/hawk4/info_graphics/Talon.tga"
+RANGE 10 40
+ENTRY "#str_15096" // 10
+ENTRY "#str_15097" // 10
+ENTRY "#str_16460" // 10
+[EOF]
+

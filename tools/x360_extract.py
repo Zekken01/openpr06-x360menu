@@ -37,6 +37,7 @@ MATERIAL_FILES = ['materials/hawk.mtr']
 SOUND_SHADERS = ['sound/hawk4.sndshd']
 SOUND_PREFIXES = ['sound/guis/hawk4/']
 STRINGS = 'strings/english001.lang'
+LOADING_TIPS = 'guis/venom_map/loading.txt'
 MOD_JSON = '''{
   "name": "Xbox 360 Menu",
   "version": "0.1.0",
@@ -241,6 +242,10 @@ def main():
             text = gui_text(dump.read(key).decode('latin1'))
             used_text.append(text)
             write(out, dump.realname(key).lower(), text.encode('latin1'))
+    # The loading screen's tips (sections with their info graphics).
+    tips = dump.read(LOADING_TIPS)
+    used_text.append(tips.decode('latin1'))
+    write(out, LOADING_TIPS, tips)
     print('textures', convert_textures(dump, out, '\n'.join(used_text).lower()))
     for m in sorted(models):
         key = 'ppm/' + m[:-4] + '_ase.ppm'

@@ -1,0 +1,247 @@
+From e696ba8ca4177d93fde2a27ff9356e295c1288b3 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 21:40:37 -0500
+Subject: [PATCH 12/12] 360 menus: the 360 loading screen
+
+With the mod's guis/venom_map/wloading.gui present, every map loads on
+it: the level's 360 art (or its PC art) and a tip from
+guis/venom_map/loading.txt picked as the 360 did (a random section that
+suits the map's place in the campaign, 50 for maps off the list, then a
+random entry). guis/venom_map screens get the 360 layout and draw no
+cursor.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp       |  15 ++++-
+ src/framework/Session_venom.cpp | 114 ++++++++++++++++++++++++++++++++
+ src/ui/UserInterface.cpp        |   6 ++
+ src/ui/UserInterfaceLocal.h     |   3 +
+ src/ui/Window.cpp               |   2 +-
+ 5 files changed, 137 insertions(+), 3 deletions(-)
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index dee291411..5e41b18db 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -3241,6 +3241,8 @@ void idSessionLocal::SetMainMenuBackgroundMontageGuiVars( void ) {
+ 	guiMainMenu->SetStateInt( "menu_bg_count", numMenuBackgrounds );
+ }
+ 
++void Session_VenomLoadingScreen( idUserInterface *gui, const char *mapName, const char *fallbackArt );
++
+ static idUserInterface *Session_FindFallbackLoadingGui() {
+ 	static const char *fallbackGuiPaths[] = {
+ 		"guis/map/loading.gui",
+@@ -8317,7 +8319,11 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
+ 	// give the gamecode a chance to override
+ 	//game->GetMapLoadingGUI( guiMap );
+ 
+-	if ( loadGuiOverride[0] && uiManager->CheckGui( loadGuiOverride ) ) {
++	// The Xbox 360 menu mod's loading screen, in its 16:9 layout.
++	const bool venomLoading = !loadGuiOverride[0] && uiManager->CheckGui( "guis/venom_map/wloading.gui" );
++	if ( venomLoading ) {
++		guiLoading = uiManager->FindGui( "guis/venom_map/wloading.gui", true, false, true );
++	} else if ( loadGuiOverride[0] && uiManager->CheckGui( loadGuiOverride ) ) {
+ 		guiLoading = uiManager->FindGui( loadGuiOverride, true, false, true );
+ 	} else if ( uiManager->CheckGui( guiMap ) ) {
+ 		guiLoading = uiManager->FindGui( guiMap, true, false, true );
+@@ -8330,7 +8336,9 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
+ 	}
+ 	// ui_retained replaces the stock loading screens; map-specific GUIs stay.
+ 	idUserInterface *legacyLoading = guiLoading;
+-	guiLoading = SelectRetainedLoadingGui( guiLoading, isMultiplayerLoad );
++	if ( !venomLoading ) {
++		guiLoading = SelectRetainedLoadingGui( guiLoading, isMultiplayerLoad );
++	}
+ 	const bool retainedLoading = guiLoading != legacyLoading;
+ 
+ 	if ( guiLoading ) {
+@@ -8428,6 +8436,9 @@ void idSessionLocal::LoadLoadingGui( const char *mapName ) {
+ 		if ( mat != NULL && !mat->TestMaterialFlag( MF_DEFAULTED ) ) {
+ 			mat->SetSort( SS_GUI );
+ 		}
++		if ( venomLoading ) {
++			Session_VenomLoadingScreen( guiLoading, stripped.c_str(), loadingBackground.c_str() );
++		}
+ 		if ( retainedLoading ) {
+ 			// The retained screen draws the levelshot as an image node. Its source
+ 			// must be a plain VFS image name; anything else keeps the generic art.
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 60b72f797..38077547e 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -27,6 +27,120 @@ version.
+ 
+ #include "Session_local.h"
+ 
++/*
++================
++Session_VenomLoadingScreen
++
++The 360's loading screen (guis/venom_map/wloading.gui): the level's art and
++a tip from guis/venom_map/loading.txt. That file names the campaign's maps in
++order, then tip sections, each a title, an info graphic, the range of map
++numbers it suits and its entries. As the 360 did, a section is picked at
++random and stepped on until one suits the map (a map not on the list counts
++as 50), then one of its entries at random.
++================
++*/
++struct venomTipSection_t {
++	idStr		title;
++	idStr		image;
++	int			first = 0;
++	int			last = -1;
++	idStrList	entries;
++};
++
++static idStrList venomTipMaps;
++static idList<venomTipSection_t> venomTipSections;
++static bool venomTipsRead = false;
++
++static void VenomReadTips( void ) {
++	venomTipsRead = true;
++	venomTipMaps.Clear();
++	venomTipSections.Clear();
++	idLexer src( LEXFL_NOFATALERRORS | LEXFL_NOSTRINGCONCAT | LEXFL_ALLOWPATHNAMES );
++	if ( !src.LoadFile( "guis/venom_map/loading.txt" ) ) {
++		return;
++	}
++	idToken token;
++	while ( src.ReadToken( &token ) ) {
++		if ( !token.Icmp( "REM" ) ) {
++			src.SkipRestOfLine();
++		} else if ( !token.Icmp( "MAP" ) ) {
++			const int index = src.ParseInt();
++			src.ReadToken( &token );
++			if ( index >= 0 && index < 64 ) {
++				while ( venomTipMaps.Num() <= index ) {
++					venomTipMaps.Append( "" );
++				}
++				venomTipMaps[ index ] = token;
++			}
++		} else if ( !token.Icmp( "SECTION" ) ) {
++			src.ReadToken( &token );
++			venomTipSections.Alloc().title = token;
++		} else if ( venomTipSections.Num() == 0 ) {
++			src.SkipRestOfLine();
++		} else if ( !token.Icmp( "IMAGE" ) ) {
++			src.ReadToken( &token );
++			venomTipSections[ venomTipSections.Num() - 1 ].image = token;
++		} else if ( !token.Icmp( "RANGE" ) ) {
++			venomTipSections[ venomTipSections.Num() - 1 ].first = src.ParseInt();
++			venomTipSections[ venomTipSections.Num() - 1 ].last = src.ParseInt();
++		} else if ( !token.Icmp( "ENTRY" ) ) {
++			src.ReadToken( &token );
++			venomTipSections[ venomTipSections.Num() - 1 ].entries.Append( token );
++		}
++	}
++}
++
++void Session_VenomLoadingScreen( idUserInterface *gui, const char *mapName, const char *fallbackArt ) {
++	if ( !venomTipsRead ) {
++		VenomReadTips();
++	}
++	idStr art = va( "guis/assets/hawk4/loading/%s", mapName );
++	if ( fileSystem->ReadFile( ( art + ".tga" ).c_str(), NULL, NULL ) <= 0 ) {
++		art = fallbackArt;
++	}
++	gui->SetStateString( "venomLoadingBG", art.c_str() );
++	gui->SetStateString( "demo", "" );
++	gui->SetStateString( "venomLoadingTitle", "" );
++	gui->SetStateString( "venomLoadingText", "" );
++	gui->SetStateString( "venomLoadingImage", "" );
++
++	const int numSections = venomTipSections.Num();
++	if ( numSections > 0 ) {
++		int mapNumber = 50;
++		for ( int i = 0; i < venomTipMaps.Num(); i++ ) {
++			if ( !venomTipMaps[ i ].Icmp( mapName ) ) {
++				mapNumber = i;
++				break;
++			}
++		}
++		idRandom random( Sys_Milliseconds() );
++		int pick = random.RandomInt( numSections );
++		for ( int tries = 0; tries < 40; tries++ ) {
++			const venomTipSection_t &s = venomTipSections[ pick ];
++			if ( s.first <= mapNumber && s.last >= mapNumber ) {
++				break;
++			}
++			pick = ( pick + 1 ) % numSections;
++		}
++		const venomTipSection_t &section = venomTipSections[ pick ];
++		gui->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( section.title ) );
++		gui->SetStateString( "venomLoadingImage", section.image );
++		if ( section.entries.Num() > 0 ) {
++			const idStr &entry = section.entries[ random.RandomInt( section.entries.Num() ) ];
++			gui->SetStateString( "venomLoadingText", common->GetLanguageDict()->GetString( entry ) );
++		}
++		const idMaterial *image = declManager->FindMaterial( section.image );
++		if ( image != NULL ) {
++			image->SetSort( SS_GUI );
++		}
++	}
++	const idMaterial *bg = declManager->FindMaterial( art );
++	if ( bg != NULL ) {
++		bg->SetSort( SS_GUI );
++	}
++	gui->StateChanged( common->GetPresentationTime() );
++}
++
+ /*
+ ================
+ VenomCommandArgs
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index 161ba9c34..6ab682950 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -1482,6 +1482,12 @@ bool idUserInterfaceLocal::InitFromFile( const char *qpath, bool rebuild, bool c
+ 	}
+ 
+ 	source = qpath;
++	// The Xbox 360 menu mod's loading and restart screens take no input but
++	// are laid out like its menus (16:9 canvas, 360 text metrics).
++	venomScreen = !idStr::Icmpn( qpath, "guis/venom_map/", 15 );
++	if ( venomScreen ) {
++		SetVenomPad();
++	}
+ 	// openQ4: The Awakening's HUDs are parsed from openQ4's laid-out
+ 	// definitions of them; a GUI keeps the name the game and its saves know.
+ 	definition = literalDefinition ? qpath : idLegacyHudLayout::DefinitionFor( qpath );
+diff --git a/src/ui/UserInterfaceLocal.h b/src/ui/UserInterfaceLocal.h
+index 6e38a1975..271999edd 100644
+--- a/src/ui/UserInterfaceLocal.h
++++ b/src/ui/UserInterfaceLocal.h
+@@ -112,6 +112,8 @@ public:
+ 	// An Xbox 360 (Venom) menu: the GUI has onPad* handlers, so its focus is
+ 	// script-driven and each pad button runs its own handler (idWindow::VenomSetFocus).
+ 	bool						VenomPad() const { return venomPad; }
++	// A 360 screen with no input (guis/venom_map: loading, restart).
++	bool						VenomScreen() const { return venomScreen; }
+ 	void						DrawVenomPillarbox();
+ 	void						SetVenomPad() { venomPad = true; state.SetBool( "venomMenu", true ); }
+ 	idList<idWindow *> &		VenomFocusStack() { return venomFocusStack; }
+@@ -159,6 +161,7 @@ private:
+ 	bool						initialized;
+ 	bool						controllerNavigation; // transient menu ownership; never serialized
+ 	bool						venomPad = false;
++	bool						venomScreen = false;
+ 	idList<idWindow *>			venomFocusStack; // transient, as the focus it saves
+ 
+ 	idDict						state;
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 1ea18d03d..82fedc472 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -3074,7 +3074,7 @@ void idWindow::Redraw(float x, float y) {
+ 		dc->PopClipRect();
+ 	} 
+ 
+-	if (gui_edit.GetBool()  || (flags & WIN_DESKTOP && ( !( flags & WIN_NOCURSOR ) || ( gui->VenomPad() && !gui->ControllerNavigation() ) )  && !hideCursor && (gui->Active() || ( flags & WIN_MENUGUI ) ))) {
++	if (gui_edit.GetBool()  || (flags & WIN_DESKTOP && ( !( flags & WIN_NOCURSOR ) || ( gui->VenomPad() && !gui->VenomScreen() && !gui->ControllerNavigation() ) )  && !hideCursor && (gui->Active() || ( flags & WIN_MENUGUI ) ))) {
+ 		dc->SetTransformInfo(vec3_origin, mat3_identity);
+ 		gui->DrawCursor();
+ 	}
+-- 
+2.56.1.windows.1
+
