@@ -142,6 +142,14 @@ def mods_box(text):
     return text[:b] + '\n' + box + text[b:]
 
 
+def no_secret_level_list(text):
+    """The 360's hidden developer LEVEL SELECT, an invisible label above the
+    talon, faded in when the mouse hovered it; it stays hidden."""
+    a, b = block(text, 'SecretLevelList')
+    win = replace_once(text[a:b], '\t\t\t\t\tvisible\t1\n', '\t\t\t\t\tvisible\t0\n')
+    return text[:a] + win + text[b:]
+
+
 def boxes_on_top(text):
     """The quit and MODS boxes move to the end of Menus, their parent, so they
     draw over the main menu's labels, which come after them."""
@@ -198,6 +206,7 @@ def exit_game(text):
                         '\t\t\twindowDef MainMenu\n\t\t\t{\n\t\t\t\trect\t113,32,633,448\n\t\t\t\tnoclip\t1\n')
 
     text = mods_box(text)
+    text = no_secret_level_list(text)
     text = boxes_on_top(text)
 
     # The quit box asks its question; Yes quits out of a level, No returns to
