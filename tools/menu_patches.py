@@ -359,8 +359,30 @@ def restart_quit_box(text):
     return text[:a] + win + text[b:]
 
 
+def no_marketplace(text):
+    """Extras' MARKETPLACE (the 360's downloadable content) has nothing to
+    open on PC: it stays grey, as the 360 showed it without a storage device,
+    and up and down step over it. Choosing it showed an Xbox Live box whose
+    OK gave the focus to the main menu, still hidden behind Extras."""
+    text, n = re.subn(r'if \("gui::storageLocked" == 2\) \{(\s*transition "DownloadableContent::)',
+                      r'if ("gui::marketplace" == 1) {\1', text)
+    assert n >= 5, n
+    a, b = block(text, 'ConceptArt')
+    win = replace_once(text[a:b], 'setFocus "DownloadableContent";', 'setFocus "Credits";')
+    text = text[:a] + win + text[b:]
+    a, b = block(text, 'Credits')
+    win = replace_once(text[a:b], 'setFocus "DownloadableContent";', 'setFocus "ConceptArt";')
+    text = text[:a] + win + text[b:]
+    # The credits closed only on A; B (Esc) closes them too.
+    a, b = block(text, 'CreditsFocus')
+    win = replace_once(text[a:b], '\t\t\t\tonAction {\n\t\t\t\t\tresetTime\t"AnimCreditsOut" "0";\n\t\t\t\t}\n',
+                       '\t\t\t\tonAction {\n\t\t\t\t\tresetTime\t"AnimCreditsOut" "0";\n\t\t\t\t}\n'
+                       '\t\t\t\tonPadCancel {\n\t\t\t\t\tset "cmd" "play Venom_Back";\n\t\t\t\t\tresetTime\t"AnimCreditsOut" "0";\n\t\t\t\t}\n')
+    return text[:a] + win + text[b:]
+
+
 def patch_gui(name, text):
-    patches = {'mainmenu.gui': exit_game, 'venom_map/wrestart.gui': restart_quit_box}
+    patches = {'mainmenu.gui': lambda t: no_marketplace(exit_game(t)), 'venom_map/wrestart.gui': restart_quit_box}
     if name in patches:
         nl = '\r\n' in text
         text = patches[name](text.replace('\r\n', '\n'))
