@@ -1,0 +1,57 @@
+From 93d2d69773d2d91ff4dca0fec27e3dd5ce7759c8 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 15:32:05 -0500
+Subject: [PATCH 22/22] 360 MODS box: no separate Prey entry
+
+The PC's mod list already has openPR06 (basepr), the base game; the box
+listed it a second time as "Prey". With no fs_game set, openPR06 is the
+running entry.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session_venom.cpp | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 7ea5223d9..be8a1a293 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -816,17 +816,18 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 
+ 	// --- MODS: the PC's mods, in a 360 box ---
+ 	if ( !idStr::Icmp( cmd, "venom_modsInit" ) ) {
++		// The PC's own list, openPR06 (basepr) among them: the base game.
+ 		venomMods.Clear();
+-		idModInfo prey;
+-		prey.displayName = "Prey";
+-		venomMods.Append( prey );
+ 		idModList *list = fileSystem->ListMods();
+ 		for ( int i = 0; i < list->GetNumMods(); i++ ) {
+ 			venomMods.Append( list->GetInfo( i ) );
+ 		}
+ 		fileSystem->FreeModList( list );
+ 		venomModIndex = 0;
+-		const char *current = cvarSystem->GetCVarString( "fs_game" );
++		idStr current = cvarSystem->GetCVarString( "fs_game" );
++		if ( current.IsEmpty() ) {
++			current = OPENPR06_GAMEDIR;
++		}
+ 		for ( int i = 0; i < venomMods.Num(); i++ ) {
+ 			if ( !venomMods[ i ].directory.Icmp( current ) ) {
+ 				venomModIndex = i;
+@@ -845,7 +846,11 @@ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *c
+ 	}
+ 	if ( !idStr::Icmp( cmd, "venom_modsLoad" ) ) {
+ 		// The running game needs no restart; the box just closes.
+-		if ( venomMods.Num() == 0 || !venomMods[ venomModIndex ].directory.Icmp( cvarSystem->GetCVarString( "fs_game" ) ) ) {
++		idStr running = cvarSystem->GetCVarString( "fs_game" );
++		if ( running.IsEmpty() ) {
++			running = OPENPR06_GAMEDIR;
++		}
++		if ( venomMods.Num() == 0 || !venomMods[ venomModIndex ].directory.Icmp( running ) ) {
+ 			gui->HandleNamedEvent( "venom_ModsClose" );
+ 			return true;
+ 		}
+-- 
+2.56.1.windows.1
+

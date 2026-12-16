@@ -1,7 +1,7 @@
 From c786baafb73da910bf044966b408a4a616c26eaa Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 21:26:24 -0500
-Subject: [PATCH 11/21] 360 menus: text keeps its colour under the mouse
+Subject: [PATCH 11/22] 360 menus: text keeps its colour under the mouse
 
 The 360 menus have no pointer. Hover colour painted any label under the
 cursor white, faded-out ones included, such as LOOKING FOR SYSTEM LINK
