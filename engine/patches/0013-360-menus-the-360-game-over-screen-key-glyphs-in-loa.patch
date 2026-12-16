@@ -1,0 +1,166 @@
+From e43403c769bfdf959590367334cb8008d722bc87 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Tue, 15 Dec 2026 21:49:33 -0500
+Subject: [PATCH 13/13] 360 menus: the 360 game-over screen; key glyphs in
+ loading tips
+
+With the mod's guis/venom_map/wrestart.gui present it is the restart
+menu: Restart Level, Load Last Save (the newest save) and Quit Game,
+with its 360 commands handled. Loading tips spell controls as
+%KeyBoundTo:<command>%, now the bound key's glyph. ui_venomLoadingTip
+picks a tip for testing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp       |  4 +++-
+ src/framework/Session_menu.cpp  |  7 ++++++-
+ src/framework/Session_venom.cpp | 35 +++++++++++++++++++++++++++++----
+ src/ui/UserInterface.cpp        |  5 +++--
+ src/ui/UserInterfaceLocal.h     |  5 +++--
+ 5 files changed, 46 insertions(+), 10 deletions(-)
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index 5e41b18db..dd763aa96 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -13084,7 +13084,9 @@ void idSessionLocal::Init() {
+ 		guiMainMenu_MapList = uiManager->AllocListGUI();
+ 		guiMainMenu_MapList->Config( guiMainMenu, "mapList" );
+ 		idAsyncNetwork::client.serverList.GUIConfig( guiMainMenu, "serverList" );
+-		guiRestartMenu = uiManager->FindGui( "guis/restart.gui", true, false, true );
++		// The Xbox 360 menu mod's game-over screen, in its 16:9 layout.
++		guiRestartMenu = uiManager->FindGui( uiManager->CheckGui( "guis/venom_map/wrestart.gui" ) ?
++			"guis/venom_map/wrestart.gui" : "guis/restart.gui", true, false, true );
+ 		guiGameOver = uiManager->CheckGui( "guis/gameover.gui" )
+ 			? uiManager->FindGui( "guis/gameover.gui", true, false, true )
+ 			: guiMainMenu;
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 1e3c9987f..70fb3fdc8 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -4815,6 +4815,10 @@ void idSessionLocal::HandleRestartMenuCommands( const char *menuCommand ) {
+ 	for( icmd = 0; icmd < args.Argc(); ) {
+ 		const char *cmd = args.Argv( icmd++ );
+ 
++		if ( HandleVenomMenuCommand( guiRestartMenu, cmd, args, icmd ) ) {
++			continue;
++		}
++
+ 		if ( HandleSaveGameMenuCommand( args, icmd ) ) {
+ 			continue;
+ 		}
+@@ -11211,7 +11215,8 @@ void idSessionLocal::OpenRestartMenu() {
+ 	// the stock screen's backdrop, wordmark and fade from black, which
+ 	// guis/restart.gui keeps drawing beneath it (idSessionLocal::Draw) while it
+ 	// leaves its own frame and buttons undrawn (gui::retainedHome).
+-	const bool retained = Session_RetainedScreensEnabled() && guiRetainedRestartMenu != NULL && guiRestartMenu != NULL;
++	const bool retained = Session_RetainedScreensEnabled() && guiRetainedRestartMenu != NULL && guiRestartMenu != NULL &&
++		!IsVenomMenu( guiRestartMenu );
+ 	if ( guiRestartMenu != NULL ) {
+ 		guiRestartMenu->SetStateBool( "retainedHome", retained );
+ 		guiRestartMenu->StateChanged( common->GetPresentationTime() );
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index 38077547e..7570fcea0 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -47,6 +47,9 @@ struct venomTipSection_t {
+ 	idStrList	entries;
+ };
+ 
++static idCVar ui_venomLoadingTip( "ui_venomLoadingTip", "-1 -1", CVAR_GUI,
++	"the 360 loading screen's tip: section and entry numbers in guis/venom_map/loading.txt, -1 for random" );
++
+ static idStrList venomTipMaps;
+ static idList<venomTipSection_t> venomTipSections;
+ static bool venomTipsRead = false;
+@@ -90,6 +93,26 @@ static void VenomReadTips( void ) {
+ 	}
+ }
+ 
++// The 360's tips name controls as %KeyBoundTo:<command>%; each becomes the
++// key bound to the command, drawn as a key glyph.
++static idStr VenomExpandKeys( const char *text ) {
++	idStr out;
++	const char *s = text;
++	while ( *s ) {
++		if ( !idStr::Icmpn( s, "%KeyBoundTo:", 12 ) ) {
++			const char *end = strchr( s + 12, '%' );
++			if ( end != NULL ) {
++				idStr bind( s + 12, 0, static_cast<int>( end - ( s + 12 ) ) );
++				out += idKeyInput::KeysFromBinding( bind.c_str() );
++				s = end + 1;
++				continue;
++			}
++		}
++		out += *s++;
++	}
++	return out;
++}
++
+ void Session_VenomLoadingScreen( idUserInterface *gui, const char *mapName, const char *fallbackArt ) {
+ 	if ( !venomTipsRead ) {
+ 		VenomReadTips();
+@@ -114,8 +137,11 @@ void Session_VenomLoadingScreen( idUserInterface *gui, const char *mapName, cons
+ 			}
+ 		}
+ 		idRandom random( Sys_Milliseconds() );
+-		int pick = random.RandomInt( numSections );
+-		for ( int tries = 0; tries < 40; tries++ ) {
++		int forcedSection = -1;
++		int forcedEntry = -1;
++		sscanf( ui_venomLoadingTip.GetString(), "%d %d", &forcedSection, &forcedEntry );
++		int pick = forcedSection >= 0 ? forcedSection % numSections : random.RandomInt( numSections );
++		for ( int tries = 0; forcedSection < 0 && tries < 40; tries++ ) {
+ 			const venomTipSection_t &s = venomTipSections[ pick ];
+ 			if ( s.first <= mapNumber && s.last >= mapNumber ) {
+ 				break;
+@@ -126,8 +152,9 @@ void Session_VenomLoadingScreen( idUserInterface *gui, const char *mapName, cons
+ 		gui->SetStateString( "venomLoadingTitle", common->GetLanguageDict()->GetString( section.title ) );
+ 		gui->SetStateString( "venomLoadingImage", section.image );
+ 		if ( section.entries.Num() > 0 ) {
+-			const idStr &entry = section.entries[ random.RandomInt( section.entries.Num() ) ];
+-			gui->SetStateString( "venomLoadingText", common->GetLanguageDict()->GetString( entry ) );
++			const idStr &entry = section.entries[ forcedEntry >= 0 ? forcedEntry % section.entries.Num() :
++				random.RandomInt( section.entries.Num() ) ];
++			gui->SetStateString( "venomLoadingText", VenomExpandKeys( common->GetLanguageDict()->GetString( entry ) ) );
+ 		}
+ 		const idMaterial *image = declManager->FindMaterial( section.image );
+ 		if ( image != NULL ) {
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index 6ab682950..ee4db8d6a 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -1484,9 +1484,10 @@ bool idUserInterfaceLocal::InitFromFile( const char *qpath, bool rebuild, bool c
+ 	source = qpath;
+ 	// The Xbox 360 menu mod's loading and restart screens take no input but
+ 	// are laid out like its menus (16:9 canvas, 360 text metrics).
+-	venomScreen = !idStr::Icmpn( qpath, "guis/venom_map/", 15 );
+-	if ( venomScreen ) {
++	venomScreen = false;
++	if ( !idStr::Icmpn( qpath, "guis/venom_map/", 15 ) ) {
+ 		SetVenomPad();
++		venomScreen = true;
+ 	}
+ 	// openQ4: The Awakening's HUDs are parsed from openQ4's laid-out
+ 	// definitions of them; a GUI keeps the name the game and its saves know.
+diff --git a/src/ui/UserInterfaceLocal.h b/src/ui/UserInterfaceLocal.h
+index 271999edd..d8597884d 100644
+--- a/src/ui/UserInterfaceLocal.h
++++ b/src/ui/UserInterfaceLocal.h
+@@ -112,10 +112,11 @@ public:
+ 	// An Xbox 360 (Venom) menu: the GUI has onPad* handlers, so its focus is
+ 	// script-driven and each pad button runs its own handler (idWindow::VenomSetFocus).
+ 	bool						VenomPad() const { return venomPad; }
+-	// A 360 screen with no input (guis/venom_map: loading, restart).
++	// A 360 screen with no input (guis/venom_map/wloading.gui).
+ 	bool						VenomScreen() const { return venomScreen; }
+ 	void						DrawVenomPillarbox();
+-	void						SetVenomPad() { venomPad = true; state.SetBool( "venomMenu", true ); }
++	// A pad handler makes it a 360 menu with input, not a bare screen.
++	void						SetVenomPad() { venomPad = true; venomScreen = false; state.SetBool( "venomMenu", true ); }
+ 	idList<idWindow *> &		VenomFocusStack() { return venomFocusStack; }
+ 	void						SetControllerNavigation( bool enabled ) { controllerNavigation = enabled; }
+ 	int							GetTime() const { return time; }
+-- 
+2.56.1.windows.1
+

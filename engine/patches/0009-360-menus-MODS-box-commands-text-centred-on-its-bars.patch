@@ -1,7 +1,7 @@
 From 10cee0a61ff75cd98fc87799133779d76ee3e480 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 20:24:53 -0500
-Subject: [PATCH 09/12] 360 menus: MODS box commands; text centred on its bars
+Subject: [PATCH 09/13] 360 menus: MODS box commands; text centred on its bars
 
 venom_modsInit, venom_modsStep and venom_modsLoad list Prey and the
 installed mods for the 360 menu's MODS box and load one as the PC's MODS
