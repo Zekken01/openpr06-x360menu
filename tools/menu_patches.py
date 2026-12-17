@@ -319,29 +319,34 @@ FRAMED_SHOTS = ('dmescherload', 'dmescher2load', 'dmroadhouseload', 'dmsalvagewa
 
 
 def levelshot_frame(shots):
-    """The frame the 360 drew into its level shots, as an overlay: the pixels
-    near the rounded edge that every framed shot has alike."""
+    """The frame the 360 drew into its level shots: its colour (the median of
+    the framed shots) and how much of it covers each pixel. The frame's inner
+    edge is blended into each picture, so a pixel counts as frame by how
+    closely the shots agree, not only when they agree exactly."""
     import os
     from PIL import Image, ImageDraw, ImageFilter
     imgs = [Image.open(os.path.join(shots, n + '.tga')).convert('RGBA') for n in FRAMED_SHOTS]
     w, h = imgs[0].size
     # Only a band along the edge: well inside it, shots that happen to agree
-    # (black corners) are picture, not frame.
+    # (black corners) are picture, not frame. The top rim is opaque, so the
+    # canvas border counts as edge too.
     edge = imgs[0].getchannel('A').point(lambda a: 255 if a < 255 else 0)
-    # The top rim is opaque: the canvas border counts as edge too.
     ImageDraw.Draw(edge).rectangle((0, 0, w - 1, h - 1), outline=255, width=6)
     band = edge.filter(ImageFilter.MaxFilter(5)).load()
     data = [im.load() for im in imgs]
-    frame = Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    out = frame.load()
+    colour = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    weight = Image.new('L', (w, h), 0)
+    cout, wout = colour.load(), weight.load()
+    mid = len(data) // 2
     for y in range(h):
         for x in range(w):
             if not band[x, y]:
                 continue
             px = [d[x, y] for d in data]
-            if all(max(abs(p[c] - px[0][c]) for p in px) <= 24 for c in range(4)):
-                out[x, y] = tuple(sum(p[c] for p in px) // len(px) for c in range(4))
-    return frame
+            cout[x, y] = tuple(sorted(p[c] for p in px)[mid] for c in range(4))
+            spread = max(max(p[c] for p in px) - min(p[c] for p in px) for c in range(3))
+            wout[x, y] = max(0, min(255, (48 - spread) * 255 // 36))
+    return colour, weight
 
 
 def pc_levelshots(install, out):
@@ -372,7 +377,7 @@ def pc_levelshots(install, out):
                 continue
             img = Image.open(io.BytesIO(z.read(name))).convert('RGBA').resize(mask.size, Image.LANCZOS)
             img.putalpha(ImageChops.multiply(img.getchannel('A'), mask))
-            img.alpha_composite(frame)
+            img = Image.composite(frame[0], img, frame[1])
             img.save(dest, compression=None)
             made += 1
     return made

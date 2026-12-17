@@ -1,7 +1,7 @@
 From bdd4494b1afeecdb7933232c9545cbb66ae5e21f Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 07:41:35 -0500
-Subject: [PATCH 16/27] 360 menus: Game Options, controller layouts, dialogue
+Subject: [PATCH 16/28] 360 menus: Game Options, controller layouts, dialogue
  volume
 
 The 360 controller pages step through its six button and four stick

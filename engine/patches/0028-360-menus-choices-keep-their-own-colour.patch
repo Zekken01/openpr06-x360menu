@@ -1,0 +1,49 @@
+From a17e9ee6abd61c26a35dec1b46365ab2db53dfc2 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 22:21:57 -0500
+Subject: [PATCH 28/28] 360 menus: choices keep their own colour
+
+A choice under the pointer or with the focus drew in its hover colour.
+The 360 menus colour their choices themselves, and the create pages'
+MAP row hides its index number (forecolor alpha 0): the hover colour
+showed the number by the row's left arrow. 360 choices now always draw
+in their forecolor.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/ChoiceWindow.cpp | 18 ++++++++++++------
+ 1 file changed, 12 insertions(+), 6 deletions(-)
+
+diff --git a/src/ui/ChoiceWindow.cpp b/src/ui/ChoiceWindow.cpp
+index e409bb572..c7d6b2784 100644
+--- a/src/ui/ChoiceWindow.cpp
++++ b/src/ui/ChoiceWindow.cpp
+@@ -485,13 +485,19 @@ void idChoiceWindow::Draw(int time, float x, float y) {
+ 	UpdateChoicesAndVals();
+ 	UpdateChoice();
+ 
+-	if ( hover && !noEvents && Contains(gui->CursorX(), gui->CursorY()) ) {
+-		color = hoverColor;
+-	} else {
++	if ( gui->VenomPad() ) {
++		// An Xbox 360 choice keeps its own colour: the menu fades it in and
++		// out itself, and some hide their value (the map row's index).
+ 		hover = false;
+-	}
+-	if ( flags & WIN_FOCUS ) {
+-		color = hoverColor;
++	} else {
++		if ( hover && !noEvents && Contains(gui->CursorX(), gui->CursorY()) ) {
++			color = hoverColor;
++		} else {
++			hover = false;
++		}
++		if ( flags & WIN_FOCUS ) {
++			color = hoverColor;
++		}
+ 	}
+ 
+ 	const bool hasCurrentChoice = choices.Num() > 0 && currentChoice >= 0 && currentChoice < choices.Num();
+-- 
+2.56.1.windows.1
+
