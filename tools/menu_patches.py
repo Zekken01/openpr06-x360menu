@@ -312,6 +312,38 @@ def exit_game(text):
     return text[:a] + quit_item + text[b:]
 
 
+# The 360's multiplayer shots whose frame (a white rim with a grey edge and
+# a soft shadow, drawn into each picture) is lifted for the PC-only maps.
+FRAMED_SHOTS = ('dmescherload', 'dmescher2load', 'dmroadhouseload', 'dmsalvagewalkload',
+                'dmshuttle1load', 'dmsphereload', 'dmwallwalk2load')
+
+
+def levelshot_frame(shots):
+    """The frame the 360 drew into its level shots, as an overlay: the pixels
+    near the rounded edge that every framed shot has alike."""
+    import os
+    from PIL import Image, ImageDraw, ImageFilter
+    imgs = [Image.open(os.path.join(shots, n + '.tga')).convert('RGBA') for n in FRAMED_SHOTS]
+    w, h = imgs[0].size
+    # Only a band along the edge: well inside it, shots that happen to agree
+    # (black corners) are picture, not frame.
+    edge = imgs[0].getchannel('A').point(lambda a: 255 if a < 255 else 0)
+    # The top rim is opaque: the canvas border counts as edge too.
+    ImageDraw.Draw(edge).rectangle((0, 0, w - 1, h - 1), outline=255, width=6)
+    band = edge.filter(ImageFilter.MaxFilter(5)).load()
+    data = [im.load() for im in imgs]
+    frame = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    out = frame.load()
+    for y in range(h):
+        for x in range(w):
+            if not band[x, y]:
+                continue
+            px = [d[x, y] for d in data]
+            if all(max(abs(p[c] - px[0][c]) for p in px) <= 24 for c in range(4)):
+                out[x, y] = tuple(sum(p[c] for p in px) // len(px) for c in range(4))
+    return frame
+
+
 def pc_levelshots(install, out):
     """A 360-style shot (256x256, its corners rounded by the 360 shots' own
     alpha) for every PC multiplayer map thumbnail the 360 has no shot of, so
@@ -323,6 +355,7 @@ def pc_levelshots(install, out):
     from PIL import Image, ImageChops
     shots = os.path.join(out, 'guis', 'assets', 'hawk4', 'levelshots')
     mask = Image.open(os.path.join(shots, 'dmsalvagewalkload.tga')).convert('RGBA').getchannel('A')
+    frame = levelshot_frame(shots)
     made = 0
     for pk in sorted(glob.glob(os.path.join(install, '*', '*.pk4'))):
         try:
@@ -339,6 +372,7 @@ def pc_levelshots(install, out):
                 continue
             img = Image.open(io.BytesIO(z.read(name))).convert('RGBA').resize(mask.size, Image.LANCZOS)
             img.putalpha(ImageChops.multiply(img.getchannel('A'), mask))
+            img.alpha_composite(frame)
             img.save(dest, compression=None)
             made += 1
     return made

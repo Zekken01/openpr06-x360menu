@@ -1,7 +1,7 @@
 From 616cb8afb9171f1308bbf48a7ed6a102fbeb4a12 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 19:00:32 -0500
-Subject: [PATCH 02/26] Session: the 360 menu opens on its Press Start title
+Subject: [PATCH 02/27] Session: the 360 menu opens on its Press Start title
  out of game
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

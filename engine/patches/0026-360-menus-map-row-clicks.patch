@@ -1,7 +1,7 @@
 From 42fbd22e400c9eb21bc06c4eb6013d1cc56f4dd2 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 22:11:25 -0500
-Subject: [PATCH 26/26] 360 menus: map row clicks
+Subject: [PATCH 26/27] 360 menus: map row clicks
 
 A click on the create pages' MAP row landed on its edit field, which
 shows the map's name: the field took the focus and drew its text cursor

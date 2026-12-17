@@ -1,0 +1,82 @@
+From 10cc7f534ee7e09aeaffe886e37e1084d1dc6fb1 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 22:16:58 -0500
+Subject: [PATCH 27/27] 360 menus: map field cursor, team damage under the
+ pointer
+
+The map name field could still draw its text cursor (a "U" mark by the
+left arrow) when the mouse code gave it the focus. A 360 field inside a
+menu item is never typed in, so it no longer draws a cursor or the focus
+colour.
+
+The pointer no longer takes the create pages' TEAM DAMAGE outside Team
+DM, which the 360 greys out and its pad steps over.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/EditWindow.cpp | 15 ++++++++++-----
+ src/ui/Window.cpp     | 12 +++++++++++-
+ 2 files changed, 21 insertions(+), 6 deletions(-)
+
+diff --git a/src/ui/EditWindow.cpp b/src/ui/EditWindow.cpp
+index d073ca02c..a766b04a5 100644
+--- a/src/ui/EditWindow.cpp
++++ b/src/ui/EditWindow.cpp
+@@ -234,14 +234,19 @@ void idEditWindow::Draw( int time, float x, float y ) {
+ 	} else {
+ 		hover = false;
+ 	}
+-	if ( flags & WIN_FOCUS ) {
++	// An Xbox 360 field inside a menu item only shows that item's value (the
++	// chosen map's name): it is never typed in, so it shows no cursor and no
++	// focus colour, whatever focus the mouse code gave it.
++	const bool venom = gui != NULL && gui->VenomPad();
++	const bool typing = ( flags & WIN_FOCUS ) != 0 && ( !venom || VenomFocusable() );
++	if ( typing ) {
+ 		color = hoverColor;
+ 	}
+ 
+-	// An Xbox 360 field shows a value (the chosen map's name) where the menu
+-	// sets it, centred or right as its textalign asks, unless it is typed in.
+-	const int align = ( gui != NULL && gui->VenomPad() && !wrap && !( flags & WIN_FOCUS ) ) ? textAlign : 0;
+-	dc->DrawText( buffer, scale, align, color, rect, wrap, ( flags & WIN_FOCUS ) ? cursorPos : -1, false, NULL, 0, Q4_EDIT_WINDOW_TEXT_SPACING, static_cast<int>( textstyle ), ( flags & WIN_CHATWINDOW ) != 0 );
++	// An Xbox 360 field shows a value where the menu sets it, centred or
++	// right as its textalign asks, unless it is typed in.
++	const int align = ( venom && !wrap && !typing ) ? textAlign : 0;
++	dc->DrawText( buffer, scale, align, color, rect, wrap, typing ? cursorPos : -1, false, NULL, 0, Q4_EDIT_WINDOW_TEXT_SPACING, static_cast<int>( textstyle ), ( flags & WIN_CHATWINDOW ) != 0 );
+ }
+ 
+ /*
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 1c782fc2d..c145d14d0 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8133,6 +8133,16 @@ The deepest shown window under the pointer that can hold the pad focus.
+ */
+ static bool VenomSameMenu( idWindow *a, idWindow *b );
+ 
++// Items the 360 greys out and its pad steps over, so the pointer must not
++// take them either: the create pages' TEAM DAMAGE outside Team DM.
++static bool VenomItemDisabled( idWindow *item ) {
++	const idStr name = item->GetName();
++	if ( name.Length() > 13 && !idStr::Icmp( name.c_str() + name.Length() - 13, "TeamDamageOpt" ) ) {
++		return idStr::Icmp( cvarSystem->GetCVarString( "si_gameType" ), "Team DM" ) != 0;
++	}
++	return false;
++}
++
+ // menu: when not NULL, only items of its menu count. A 360 page that has
+ // faded out keeps its windows visible, and their items (a list's scroll bar)
+ // lie over the page in view.
+@@ -8149,7 +8159,7 @@ static idWindow *VenomMenuItemUnder( idWindow *window, float x, float y, idWindo
+ 			return inner;
+ 		}
+ 		if ( child->Contains( x, y ) && child->VenomFocusable() &&
+-			 ( menu == NULL || child == menu || VenomSameMenu( child, menu ) ) ) {
++			 ( menu == NULL || child == menu || VenomSameMenu( child, menu ) ) && !VenomItemDisabled( child ) ) {
+ 			return child;
+ 		}
+ 	}
+-- 
+2.56.1.windows.1
+
