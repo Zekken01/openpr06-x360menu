@@ -1,7 +1,7 @@
 From 624b9dd08345541d14158f58bd9a97f26ea1f6c2 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 23:16:31 -0500
-Subject: [PATCH 15/22] 360 menus: 360 button art in text; a fresh menu back
+Subject: [PATCH 15/23] 360 menus: 360 button art in text; a fresh menu back
  from a game
 
 The 360 menus' pad button marks and the loading tips' %KeyBoundTo%

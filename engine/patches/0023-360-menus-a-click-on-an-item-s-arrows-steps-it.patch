@@ -1,0 +1,51 @@
+From ef01c095fde1c7d8aae0cda065e60baa54619141 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 20:55:46 -0500
+Subject: [PATCH 23/23] 360 menus: a click on an item's arrows steps it
+
+The 360's arrows are pictures beside the item they step (the player
+settings' portrait), so a click on one hit no menu item and did nothing.
+A click just left or right of the focused item, at its height, now runs
+the pad's left or right.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/Window.cpp | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 310d003c3..6f3e804a7 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8195,7 +8195,27 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 			return true;
+ 		}
+ 		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY() );
+-		if ( item == NULL || focused == NULL || focused == this ) {
++		if ( focused == NULL || focused == this ) {
++			return true;
++		}
++		if ( item == NULL ) {
++			// The 360's arrows are pictures beside the item they step (the
++			// player settings' portrait): a click just left or right of the
++			// focused item, at its height, is the pad's left or right.
++			if ( event->evValue2 && ( focused->scripts[ ON_PADLEFT ] || focused->scripts[ ON_PADRIGHT ] ||
++				 dynamic_cast<idChoiceWindow *>( focused ) != NULL ) ) {
++				const float x = gui->CursorX();
++				const float y = gui->CursorY();
++				const float left = focused->actualX;
++				const float right = focused->actualX + focused->drawRect.w;
++				const float reach = 48.0f;
++				if ( y >= focused->actualY && y <= focused->actualY + focused->drawRect.h &&
++					 ( ( x < left && x >= left - reach ) || ( x > right && x <= right + reach ) ) ) {
++					sysEvent_t step = *event;
++					step.evValue = x < left ? K_LEFTARROW : K_RIGHTARROW;
++					VenomHandleEvent( &step, updateVisuals );
++				}
++			}
+ 			return true;
+ 		}
+ 		if ( item != focused ) {
+-- 
+2.56.1.windows.1
+
