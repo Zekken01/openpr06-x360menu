@@ -1,7 +1,7 @@
 From 0e64b3c9fb1a3f919a649bbf7c8b4b8b15dcccd6 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 21:08:16 -0500
-Subject: [PATCH 24/29] Read the configuration from where it is written
+Subject: [PATCH 24/30] Read the configuration from where it is written
 
 openPR06 writes openPR06Config.cfg to fs_savepath/basepr whatever mod
 runs, but read it at startup from the running game's folder

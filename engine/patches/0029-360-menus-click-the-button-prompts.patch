@@ -1,7 +1,7 @@
 From 9f5b24e0e2455bdb9b64bbc0c9cccf904c36d605 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 22:28:03 -0500
-Subject: [PATCH 29/29] 360 menus: click the button prompts
+Subject: [PATCH 29/30] 360 menus: click the button prompts
 
 The 360 menus' prompts ("A SELECT", "B BACK", "Y CHANGE TEAM") are
 pictures of the pad's buttons, faded in where they apply. A click on a

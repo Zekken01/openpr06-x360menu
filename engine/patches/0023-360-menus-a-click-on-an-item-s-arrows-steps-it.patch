@@ -1,7 +1,7 @@
 From ef01c095fde1c7d8aae0cda065e60baa54619141 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 20:55:46 -0500
-Subject: [PATCH 23/29] 360 menus: a click on an item's arrows steps it
+Subject: [PATCH 23/30] 360 menus: a click on an item's arrows steps it
 
 The 360's arrows are pictures beside the item they step (the player
 settings' portrait), so a click on one hit no menu item and did nothing.

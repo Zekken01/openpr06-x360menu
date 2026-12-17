@@ -1,7 +1,7 @@
 From a17e9ee6abd61c26a35dec1b46365ab2db53dfc2 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 22:21:57 -0500
-Subject: [PATCH 28/29] 360 menus: choices keep their own colour
+Subject: [PATCH 28/30] 360 menus: choices keep their own colour
 
 A choice under the pointer or with the focus drew in its hover colour.
 The 360 menus colour their choices themselves, and the create pages'

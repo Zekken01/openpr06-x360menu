@@ -1,7 +1,7 @@
 From 624072bed22a3633b3201ef5548e0b7aa4694a7b Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 09:24:30 -0500
-Subject: [PATCH 18/29] 360 menus: System Link join works
+Subject: [PATCH 18/30] 360 menus: System Link join works
 
 - A on the join list runs its onAction (a list's Enter only ran onEnter).
 - The join list starts with its first row picked, as on the 360.

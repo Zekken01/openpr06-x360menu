@@ -1,7 +1,7 @@
 From 92b34833f62fe56f434dc2d451d317e22fe8a45f Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Tue, 15 Dec 2026 19:32:13 -0500
-Subject: [PATCH 06/29] Session: forget the subtitle and save GUIs when the
+Subject: [PATCH 06/30] Session: forget the subtitle and save GUIs when the
  session clears
 
 An engine reload frees every GUI, and Clear() forgot the others but kept

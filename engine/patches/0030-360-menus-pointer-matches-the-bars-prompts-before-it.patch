@@ -1,0 +1,136 @@
+From cb0fec0c7b843f2b110aba8b393a787026a3d7dd Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 22:53:16 -0500
+Subject: [PATCH 30/30] 360 menus: pointer matches the bars; prompts before
+ items
+
+The pointer found 360 items by their rects, but their bars sit round
+their text, a little above the rects: on the options list a pointer on
+the top of AUDIO's bar picked VIDEO. Items are now found a quarter of
+their text's lift higher (4 units at the menus' text size), which
+matches the main menu's and the options list's bars.
+
+A click on a shown button prompt now wins over an item's rect under it:
+the match menu's Y Change Team prompt did nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/Window.cpp | 40 ++++++++++++++++++++++++++++------------
+ src/ui/Window.h   |  3 +++
+ 2 files changed, 31 insertions(+), 12 deletions(-)
+
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 6786f09f2..82ccad288 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -987,6 +987,7 @@ idWindow::CommonInit
+ void idWindow::CommonInit() {
+ 	// An off-screen GUI can be saved before CalcRects/Redraw ever runs.
+ 	actualX = actualY = 0.0f;
++	venomLift = 0.0f;
+ 	childID = 0;
+ 	flags = 0;
+ 	lastTimeRun = 0;
+@@ -3020,6 +3021,12 @@ void idWindow::Redraw(float x, float y) {
+ 	DrawBackground(drawRect);
+ 	DrawBorderAndCaption(drawRect);
+ 
++	// 360 text sits higher than the PC draws it (ui_venomTextShiftY), and the
++	// 360's bars sit round that text, a quarter of its lift above their
++	// items' rects (measured on the main menu's and the options list's
++	// bars), which is where the pointer finds them.
++	venomLift = ( gui != NULL && gui->VenomPad() && text.Length() > 0 ) ? Max( 0.0f, -0.25f * idDeviceContext::TextShiftAt( textScale ) ) : 0.0f;
++
+ 	const bool pushWindowClip = !( flags & WIN_NOCLIP ) && !UsesSimpleWindowClipBehavior();
+ 	if ( pushWindowClip ) {
+ 		idRectangle clipRect = clientRect;
+@@ -8157,6 +8164,10 @@ int idWindow::VenomPromptKeyAt( float x, float y ) {
+ 			return inner;
+ 		}
+ 		const int key = VenomPromptKeyFor( child->backGroundName.c_str() );
++		if ( key != 0 && gui_debugScript.GetInteger() > 1 ) {
++			common->Printf( "GUI: venom prompt %s at %.0f,%.0f %.0fx%.0f alpha %.2f (pointer %.0f,%.0f)\n", child->GetName(),
++				child->actualX, child->actualY, child->drawRect.w, child->drawRect.h, child->matColor.w(), x, y );
++		}
+ 		if ( key == 0 || child->matColor.w() < 0.1f ) {
+ 			continue;
+ 		}
+@@ -8215,13 +8226,13 @@ static idWindow *VenomMenuItemUnder( idWindow *window, float x, float y, idWindo
+ 		if ( child == NULL || !child->IsVisible() || child->HasNoEvents() ) {
+ 			continue;
+ 		}
+-		if ( !child->Contains( x, y ) && child->GetChildCount() == 0 ) {
++		if ( !child->VenomContains( x, y ) && child->GetChildCount() == 0 ) {
+ 			continue;
+ 		}
+ 		if ( idWindow *inner = VenomMenuItemUnder( child, x, y, menu ) ) {
+ 			return inner;
+ 		}
+-		if ( child->Contains( x, y ) && child->VenomFocusable() &&
++		if ( child->VenomContains( x, y ) && child->VenomFocusable() &&
+ 			 ( menu == NULL || child == menu || VenomSameMenu( child, menu ) ) && !VenomItemDisabled( child ) ) {
+ 			return child;
+ 		}
+@@ -8284,16 +8295,9 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 			}
+ 			return true;
+ 		}
+-		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY(),
+-			focused != this ? focused : NULL );
+-		if ( gui_debugScript.GetInteger() > 1 ) {
+-			common->Printf( "GUI: venom click %.0f,%.0f down=%d item=%s focus=%s\n", gui->CursorX(), gui->CursorY(), event->evValue2,
+-				item != NULL ? item->GetName() : "-", focused != NULL ? focused->GetName() : "-" );
+-		}
+-		if ( focused == NULL || focused == this ) {
+-			return true;
+-		}
+-		if ( item == NULL ) {
++		// A shown button prompt is what the pointer is on, even where an
++		// item's rect reaches under it (the match menu's player list).
++		if ( focused != NULL && focused != this ) {
+ 			if ( const int prompt = VenomPromptKeyAt( gui->CursorX(), gui->CursorY() ) ) {
+ 				if ( event->evValue2 ) {
+ 					sysEvent_t press = *event;
+@@ -8302,6 +8306,18 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 				}
+ 				return true;
+ 			}
++		}
++		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY(),
++			focused != this ? focused : NULL );
++		if ( gui_debugScript.GetInteger() > 1 ) {
++			common->Printf( "GUI: venom click %.0f,%.0f down=%d item=%s focus=%s itemrect=%.0f,%.0f,%.0f,%.0f lift=%.1f\n", gui->CursorX(), gui->CursorY(), event->evValue2,
++				item != NULL ? item->GetName() : "-", focused != NULL ? focused->GetName() : "-",
++				item ? item->actualX : 0.0f, item ? item->actualY : 0.0f, item ? item->drawRect.w : 0.0f, item ? item->drawRect.h : 0.0f, item ? item->venomLift : 0.0f );
++		}
++		if ( focused == NULL || focused == this ) {
++			return true;
++		}
++		if ( item == NULL ) {
+ 			// The 360's arrows are pictures beside the item they step (the
+ 			// player settings' portrait): a click just left or right of the
+ 			// focused item, at its height, is the pad's left or right.
+diff --git a/src/ui/Window.h b/src/ui/Window.h
+index dbb292092..6ccb73e24 100644
+--- a/src/ui/Window.h
++++ b/src/ui/Window.h
+@@ -292,6 +292,8 @@ public:
+ 	// the event was taken.
+ 	bool VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals );
+ 	bool VenomFocusable() const;
++	// The pointer's test for a 360 item: its rect raised by its text's lift.
++	bool VenomContains( float x, float y ) { return Contains( x, y + venomLift ); }
+ 	int VenomPromptKeyAt( float x, float y );
+ 	void VenomInheritAspect( float width, float height );
+ 
+@@ -521,6 +523,7 @@ protected:
+ 	void UpdateRetailCreditActivation();
+ 	bool DrawRetailTextEffect( const idVec4 &color );
+ 
++	float venomLift;				// how far its 360 text was drawn above its rect
+ 	float actualX;					// physical coords
+ 	float actualY;					// ''
+ 	int	  childID;					// this childs id
+-- 
+2.56.1.windows.1
+
