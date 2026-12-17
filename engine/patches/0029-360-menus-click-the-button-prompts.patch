@@ -1,0 +1,122 @@
+From 9f5b24e0e2455bdb9b64bbc0c9cccf904c36d605 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 22:28:03 -0500
+Subject: [PATCH 29/29] 360 menus: click the button prompts
+
+The 360 menus' prompts ("A SELECT", "B BACK", "Y CHANGE TEAM") are
+pictures of the pad's buttons, faded in where they apply. A click on a
+shown prompt, its picture or the label right of it, now presses that
+button: A Enter, B Escape, X and Y their keys, LB and RB Page Up and Page
+Down. Keyboard and mouse players had no way to press A where the menu
+only offers it as a prompt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/Window.cpp | 71 +++++++++++++++++++++++++++++++++++++++++++++++
+ src/ui/Window.h   |  1 +
+ 2 files changed, 72 insertions(+)
+
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index c145d14d0..6786f09f2 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8120,6 +8120,69 @@ static int VenomPadKey( int key, int &nativeKey ) {
+ 	}
+ }
+ 
++/*
++================
++idWindow::VenomPromptKeyAt
++
++The 360 menus' button prompts ("A SELECT", "B BACK") are pictures of the
++pad's buttons, faded in where they apply, each with its label to its right.
++A click on a shown prompt is that button: the key the pad's button stands
++for, or 0 if no prompt is under the pointer.
++================
++*/
++static int VenomPromptKeyFor( const char *background ) {
++	static const struct { const char *art; int key; } prompts[] = {
++		{ "guis/assets/hawk4/a_button", K_ENTER },
++		{ "guis/assets/hawk4/b_button", K_ESCAPE },
++		{ "guis/assets/hawk4/x_button", 'x' },
++		{ "guis/assets/hawk4/y_button", 'y' },
++		{ "guis/assets/hawk4/lbase", K_PGUP },
++		{ "guis/assets/hawk4/rbase", K_PGDN },
++	};
++	for ( int i = 0; i < (int)( sizeof( prompts ) / sizeof( prompts[0] ) ); i++ ) {
++		if ( !idStr::Icmp( background, prompts[i].art ) ) {
++			return prompts[i].key;
++		}
++	}
++	return 0;
++}
++
++int idWindow::VenomPromptKeyAt( float x, float y ) {
++	for ( int c = GetChildCount() - 1; c >= 0; c-- ) {
++		idWindow *child = GetChild( c );
++		if ( child == NULL || !child->IsVisible() ) {
++			continue;
++		}
++		if ( const int inner = child->VenomPromptKeyAt( x, y ) ) {
++			return inner;
++		}
++		const int key = VenomPromptKeyFor( child->backGroundName.c_str() );
++		if ( key == 0 || child->matColor.w() < 0.1f ) {
++			continue;
++		}
++		if ( child->Contains( x, y ) ) {
++			return key;
++		}
++		// Its label: a shown text window that starts just right of the
++		// picture, on the same line.
++		const idRectangle &icon = child->drawRect;
++		const float iconX = child->actualX, iconY = child->actualY;
++		for ( int t = 0; t < GetChildCount(); t++ ) {
++			idWindow *label = GetChild( t );
++			if ( label == NULL || label == child || !label->IsVisible() || label->foreColor.w() < 0.1f ||
++				 label->text.Length() == 0 || !label->Contains( x, y ) ) {
++				continue;
++			}
++			const float gap = label->actualX - ( iconX + icon.w );
++			const bool sameLine = label->actualY < iconY + icon.h && label->actualY + label->drawRect.h > iconY;
++			if ( gap >= -4.0f && gap <= 24.0f && sameLine ) {
++				return key;
++			}
++		}
++	}
++	return 0;
++}
++
+ static bool VenomIsJoyKey( int key ) {
+ 	return ( key >= K_JOY1 && key <= K_JOY27 ) || ( key >= K_JOY28 && key <= K_JOY32 );
+ }
+@@ -8231,6 +8294,14 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 			return true;
+ 		}
+ 		if ( item == NULL ) {
++			if ( const int prompt = VenomPromptKeyAt( gui->CursorX(), gui->CursorY() ) ) {
++				if ( event->evValue2 ) {
++					sysEvent_t press = *event;
++					press.evValue = prompt;
++					VenomHandleEvent( &press, updateVisuals );
++				}
++				return true;
++			}
+ 			// The 360's arrows are pictures beside the item they step (the
+ 			// player settings' portrait): a click just left or right of the
+ 			// focused item, at its height, is the pad's left or right.
+diff --git a/src/ui/Window.h b/src/ui/Window.h
+index ae97d9638..dbb292092 100644
+--- a/src/ui/Window.h
++++ b/src/ui/Window.h
+@@ -292,6 +292,7 @@ public:
+ 	// the event was taken.
+ 	bool VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals );
+ 	bool VenomFocusable() const;
++	int VenomPromptKeyAt( float x, float y );
+ 	void VenomInheritAspect( float width, float height );
+ 
+ 	idWindow *SetCapture(idWindow *w);
+-- 
+2.56.1.windows.1
+

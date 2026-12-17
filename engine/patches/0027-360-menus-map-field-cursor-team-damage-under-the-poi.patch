@@ -1,7 +1,7 @@
 From 10cc7f534ee7e09aeaffe886e37e1084d1dc6fb1 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 22:16:58 -0500
-Subject: [PATCH 27/28] 360 menus: map field cursor, team damage under the
+Subject: [PATCH 27/29] 360 menus: map field cursor, team damage under the
  pointer
 
 The map name field could still draw its text cursor (a "U" mark by the

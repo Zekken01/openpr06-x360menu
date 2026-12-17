@@ -1,7 +1,7 @@
 From 93d2d69773d2d91ff4dca0fec27e3dd5ce7759c8 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 15:32:05 -0500
-Subject: [PATCH 22/28] 360 MODS box: no separate Prey entry
+Subject: [PATCH 22/29] 360 MODS box: no separate Prey entry
 
 The PC's mod list already has openPR06 (basepr), the base game; the box
 listed it a second time as "Prey". With no fs_game set, openPR06 is the

@@ -1,7 +1,7 @@
 From 3a67c70fbccc1931a1968e7ba48e837f4e88ee97 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 10:16:35 -0500
-Subject: [PATCH 20/28] 360 menus: XBOX LIVE is openPR06's internet play
+Subject: [PATCH 20/29] 360 menus: XBOX LIVE is openPR06's internet play
 
 - XBOX LIVE opens (the menu is always signed in, storageLocked 2).
 - Quick Match scans the internet servers and joins the best open one

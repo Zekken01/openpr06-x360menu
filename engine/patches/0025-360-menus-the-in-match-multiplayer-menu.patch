@@ -1,7 +1,7 @@
 From 3b950949454504add0d47b156d5164ea4810bd81 Mon Sep 17 00:00:00 2001
 From: Zekken <brodycas3@gmail.com>
 Date: Wed, 16 Dec 2026 22:02:02 -0500
-Subject: [PATCH 25/28] 360 menus: the in-match multiplayer menu
+Subject: [PATCH 25/29] 360 menus: the in-match multiplayer menu
 
 The Xbox 360 menu mod ships the 360's guis/mpmain.gui. For it:
 
