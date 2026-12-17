@@ -1,0 +1,97 @@
+From 42fbd22e400c9eb21bc06c4eb6013d1cc56f4dd2 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 22:11:25 -0500
+Subject: [PATCH 26/26] 360 menus: map row clicks
+
+A click on the create pages' MAP row landed on its edit field, which
+shows the map's name: the field took the focus and drew its text cursor
+(a stray mark by the left arrow) and the map never stepped. A bare edit
+field inside an item no longer takes the focus; the item does.
+
+Clicks on the right arrow found a faded-out page's list scroll bar lying
+over the row. The pointer now picks only among the focused item's menu.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/ui/Window.cpp | 34 ++++++++++++++++++++++++++++------
+ 1 file changed, 28 insertions(+), 6 deletions(-)
+
+diff --git a/src/ui/Window.cpp b/src/ui/Window.cpp
+index 6f3e804a7..1c782fc2d 100644
+--- a/src/ui/Window.cpp
++++ b/src/ui/Window.cpp
+@@ -8004,8 +8004,18 @@ bool idWindow::VenomFocusable() const {
+ 		return true;
+ 	}
+ 	idWindow *self = const_cast<idWindow *>( this );
++	if ( dynamic_cast<idEditWindow *>( self ) != NULL ) {
++		// A bare edit field inside an item only shows that item's value (the
++		// create pages' map name): the item takes the focus and the clicks.
++		for ( idWindow *p = parent; p != NULL; p = p->GetParent() ) {
++			if ( p->VenomFocusable() ) {
++				return false;
++			}
++		}
++		return true;
++	}
+ 	return dynamic_cast<idChoiceWindow *>( self ) != NULL || dynamic_cast<idSliderWindow *>( self ) != NULL ||
+-		dynamic_cast<idListWindow *>( self ) != NULL || dynamic_cast<idEditWindow *>( self ) != NULL;
++		dynamic_cast<idListWindow *>( self ) != NULL;
+ }
+ 
+ void idWindow::VenomSetFocus( idWindow *w ) {
+@@ -8121,7 +8131,12 @@ VenomMenuItemUnder
+ The deepest shown window under the pointer that can hold the pad focus.
+ ================
+ */
+-static idWindow *VenomMenuItemUnder( idWindow *window, float x, float y ) {
++static bool VenomSameMenu( idWindow *a, idWindow *b );
++
++// menu: when not NULL, only items of its menu count. A 360 page that has
++// faded out keeps its windows visible, and their items (a list's scroll bar)
++// lie over the page in view.
++static idWindow *VenomMenuItemUnder( idWindow *window, float x, float y, idWindow *menu = NULL ) {
+ 	for ( int c = window->GetChildCount() - 1; c >= 0; c-- ) {
+ 		idWindow *child = window->GetChild( c );
+ 		if ( child == NULL || !child->IsVisible() || child->HasNoEvents() ) {
+@@ -8130,10 +8145,11 @@ static idWindow *VenomMenuItemUnder( idWindow *window, float x, float y ) {
+ 		if ( !child->Contains( x, y ) && child->GetChildCount() == 0 ) {
+ 			continue;
+ 		}
+-		if ( idWindow *inner = VenomMenuItemUnder( child, x, y ) ) {
++		if ( idWindow *inner = VenomMenuItemUnder( child, x, y, menu ) ) {
+ 			return inner;
+ 		}
+-		if ( child->Contains( x, y ) && child->VenomFocusable() ) {
++		if ( child->Contains( x, y ) && child->VenomFocusable() &&
++			 ( menu == NULL || child == menu || VenomSameMenu( child, menu ) ) ) {
+ 			return child;
+ 		}
+ 	}
+@@ -8167,7 +8183,8 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 			*updateVisuals = true;
+ 		}
+ 		RouteMouseCoords( event->evValue, event->evValue2 );
+-		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY() );
++		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY(),
++			focused != this ? focused : NULL );
+ 		if ( item != NULL && item != focused && focused != NULL && focused != this &&
+ 			 VenomShownInTree( focused ) && VenomSameMenu( item, focused ) ) {
+ 			VenomSetFocus( item );
+@@ -8194,7 +8211,12 @@ bool idWindow::VenomHandleEvent( const sysEvent_t *event, bool *updateVisuals )
+ 			}
+ 			return true;
+ 		}
+-		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY() );
++		idWindow *item = VenomMenuItemUnder( this, gui->CursorX(), gui->CursorY(),
++			focused != this ? focused : NULL );
++		if ( gui_debugScript.GetInteger() > 1 ) {
++			common->Printf( "GUI: venom click %.0f,%.0f down=%d item=%s focus=%s\n", gui->CursorX(), gui->CursorY(), event->evValue2,
++				item != NULL ? item->GetName() : "-", focused != NULL ? focused->GetName() : "-" );
++		}
+ 		if ( focused == NULL || focused == this ) {
+ 			return true;
+ 		}
+-- 
+2.56.1.windows.1
+
