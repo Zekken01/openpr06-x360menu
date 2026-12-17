@@ -202,15 +202,20 @@ def config_numbers_unclipped(text):
     which cut its top off: it moves down onto it, and draws unclipped."""
     for name in ('ButtonConfigNumber', 'ThumbsticksConfigNumber'):
         a, b = block(text, name)
-        win = replace_once(text[a:b], '\t\t\t\t\tvisible\t1\n', '\t\t\t\t\tvisible\t1\n\t\t\t\t\tnoclip\t1\n')
+        win, n = re.subn(r'\n([ \t]*)visible\t1\n', lambda m: '\n%svisible\t1\n%snoclip\t1\n' % (m.group(1), m.group(1)),
+                        text[a:b], count=1)
+        if n != 1:
+            raise ValueError('no visible line in %s' % name)
         win = replace_once(win, 'rect\t639,136,104,152', 'rect\t639,%d,104,152' % (136 + CONFIG_NUMBER_DROP))
         text = text[:a] + win + text[b:]
     return text
 
 
-def pc_settings(text):
+def pc_settings(text, optional=()):
     """The options the 360 kept in its own cvars write openPR06's."""
     for name, edits in PC_SETTINGS.items():
+        if name in optional and not re.search(r'\b\w+Def\s+%s\s*(\{|\n)' % name, text):
+            continue
         a, b = block(text, name)
         win = text[a:b]
         for old, new in edits:
@@ -402,8 +407,18 @@ def live_pc(text):
     return text[:a] + win + text[b:]
 
 
+def mp_menu(text):
+    """The in-match menu: its options write openPR06's cvars as the main
+    menu's do, and its player list heads with the PC's "Name", not
+    GAMERTAG."""
+    text = pc_settings(text, optional=('AutocentreOpt',))
+    text = config_numbers_unclipped(text)
+    return replace_once(text, '"#str_16011"', '"#str_20128"')
+
+
 def patch_gui(name, text):
-    patches = {'mainmenu.gui': lambda t: live_pc(no_marketplace(exit_game(t))), 'venom_map/wrestart.gui': restart_quit_box}
+    patches = {'mainmenu.gui': lambda t: live_pc(no_marketplace(exit_game(t))), 'venom_map/wrestart.gui': restart_quit_box,
+               'mpmain.gui': mp_menu}
     if name in patches:
         nl = '\r\n' in text
         text = patches[name](text.replace('\r\n', '\n'))

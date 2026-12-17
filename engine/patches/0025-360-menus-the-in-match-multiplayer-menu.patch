@@ -1,0 +1,444 @@
+From 3b950949454504add0d47b156d5164ea4810bd81 Mon Sep 17 00:00:00 2001
+From: Zekken <brodycas3@gmail.com>
+Date: Wed, 16 Dec 2026 22:02:02 -0500
+Subject: [PATCH 25/25] 360 menus: the in-match multiplayer menu
+
+The Xbox 360 menu mod ships the 360's guis/mpmain.gui. For it:
+
+- The game fills its player list on the menu each frame (the scoreboard's
+  state, now FillScoreboard), with the 360's names: per-row deaths,
+  <team>rank<n>, <team>rank_self, redCount/blueCount, and showteambutton
+  in Team DM. Deaths are counted from the death messages every client
+  gets (deathCount, not networked; reset at a match start).
+- Its 360 commands run in the session and the rest go to the game in the
+  game's words: venom_changeTeam is teamtoggle, play2 is play, and
+  exec mp_disconnect leaves the match.
+- A 360 GUI the game draws keeps to the presentation clock: the game and
+  the session both redraw it, on different clocks, which fired its timed
+  steps out of order (the options page lost its focus).
+- openq4_guiKey ESCAPE in a level asks the game first, as the key does.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/framework/Session.cpp       | 15 ++++++++++
+ src/framework/Session_local.h   |  1 +
+ src/framework/Session_menu.cpp  |  9 ++++++
+ src/framework/Session_venom.cpp | 35 +++++++++++++++++++++++
+ src/game/Game_local.cpp         |  1 +
+ src/game/MultiplayerGame.cpp    | 50 +++++++++++++++++++++++++++++++--
+ src/game/MultiplayerGame.h      |  8 ++++++
+ src/ui/UserInterface.cpp        | 24 ++++++++++++----
+ src/ui/UserInterfaceLocal.h     |  1 +
+ 9 files changed, 136 insertions(+), 8 deletions(-)
+
+diff --git a/src/framework/Session.cpp b/src/framework/Session.cpp
+index dd763aa96..b2ba36260 100644
+--- a/src/framework/Session.cpp
++++ b/src/framework/Session.cpp
+@@ -6064,6 +6064,21 @@ static void Session_OpenQ4GuiKey_f( const idCmdArgs &args ) {
+ 	}
+ 	// In a level with no menu up, Escape opens the pause menu, as the key does.
+ 	if ( key == K_ESCAPE && sessLocal.GetActiveGUI() == NULL && sessLocal.mapSpawned ) {
++		// The game answers first, as for the key (a multiplayer match opens
++		// its own menu).
++		if ( game ) {
++			idUserInterface *gui = NULL;
++			const escReply_t op = game->HandleESC( &gui );
++			if ( op == ESC_IGNORE ) {
++				common->Printf( "GUI_KEY %s ignored by the game\n", args.Argv( 1 ) );
++				return;
++			}
++			if ( op == ESC_GUI ) {
++				sessLocal.SetGUI( gui, NULL );
++				common->Printf( "GUI_KEY %s opened the game's menu\n", args.Argv( 1 ) );
++				return;
++			}
++		}
+ 		sessLocal.StartMenu();
+ 		common->Printf( "GUI_KEY %s opened the menu\n", args.Argv( 1 ) );
+ 		return;
+diff --git a/src/framework/Session_local.h b/src/framework/Session_local.h
+index 22b8b19d2..48ab2b5dc 100644
+--- a/src/framework/Session_local.h
++++ b/src/framework/Session_local.h
+@@ -1328,6 +1328,7 @@ public:
+ 	// Xbox 360 (Venom) main menu (Session_venom.cpp).
+ 	bool				IsVenomMenu( idUserInterface *gui ) const;
+ 	bool				HandleVenomMenuCommand( idUserInterface *gui, const char *cmd, idCmdArgs &args, int &icmd );
++	idStr				VenomGameMenuCommands( idUserInterface *gui, const char *menuCommand );
+ 	bool				venomTitleShown = false;	// the 360 menu has shown its Press Start title
+ 	bool				venomMenuPaused = false;	// the 360 menu has been the pause menu since it was last built
+ 	void				HandleInGameCommands( const char *menuCommand );
+diff --git a/src/framework/Session_menu.cpp b/src/framework/Session_menu.cpp
+index 6d7556ae5..82a350da3 100644
+--- a/src/framework/Session_menu.cpp
++++ b/src/framework/Session_menu.cpp
+@@ -6840,6 +6840,15 @@ void idSessionLocal::DispatchCommand( idUserInterface *gui, const char *menuComm
+ 	} else if ( gui == guiRestartMenu || gui == guiGameOver ) {
+ 		HandleRestartMenuCommands( menuCommand );
+ 	} else if ( game && guiActive && guiActive->State().GetBool( "gameDraw" ) ) {
++		if ( IsVenomMenu( gui ) ) {
++			// The Xbox 360 in-match menu: its 360 commands here, the rest to
++			// the game in the game's words.
++			const idStr gameCommands = VenomGameMenuCommands( gui, menuCommand );
++			if ( !gameCommands.IsEmpty() ) {
++				HandleGameMenuReturn( game->HandleGuiCommands( gameCommands.c_str() ) );
++			}
++			return;
++		}
+ 		HandleGameMenuReturn( game->HandleGuiCommands( menuCommand ) );
+ 	} else if ( guiHandle ) {
+ 		if ( (*guiHandle)( menuCommand ) ) {
+diff --git a/src/framework/Session_venom.cpp b/src/framework/Session_venom.cpp
+index be8a1a293..773c807cd 100644
+--- a/src/framework/Session_venom.cpp
++++ b/src/framework/Session_venom.cpp
+@@ -543,6 +543,41 @@ cmd was read from args at icmd - 1. True when it was a 360 command, with
+ icmd past its arguments.
+ ================
+ */
++idStr idSessionLocal::VenomGameMenuCommands( idUserInterface *gui, const char *menuCommand ) {
++	idCmdArgs args;
++	args.TokenizeString( menuCommand, false );
++	idStr out;
++	for ( int icmd = 0; icmd < args.Argc(); ) {
++		const char *cmd = args.Argv( icmd++ );
++		if ( !idStr::Cmp( cmd, ";" ) || HandleVenomMenuCommand( gui, cmd, args, icmd ) ) {
++			continue;
++		}
++		// The 360 game's commands, in the PC game's words.
++		idStr word = cmd;
++		if ( !idStr::Icmp( cmd, "venom_changeTeam" ) ) {
++			word = "teamtoggle";
++		} else if ( !idStr::Icmp( cmd, "play2" ) ) {
++			word = "play";
++		} else if ( !idStr::Icmp( cmd, "exec" ) && icmd < args.Argc() && !idStr::Icmp( args.Argv( icmd ), "mp_disconnect" ) ) {
++			// Quit Game: leave the match, ahead of anything already queued.
++			icmd++;
++			cmdSystem->BufferCommandText( CMD_EXEC_INSERT, "disconnect\n" );
++			continue;
++		}
++		out += word;
++		while ( icmd < args.Argc() && idStr::Cmp( args.Argv( icmd ), ";" ) != 0 ) {
++			out += " \"";
++			out += args.Argv( icmd++ );
++			out += "\"";
++		}
++		out += " ; ";
++	}
++	if ( cvarSystem->GetCVarInteger( "gui_debugScript" ) > 1 ) {
++		common->Printf( "VENOM: to the game: '%s'\n", out.c_str() );
++	}
++	return out;
++}
++
+ bool idSessionLocal::HandleVenomMenuCommand( idUserInterface *gui, const char *cmd, idCmdArgs &args, int &icmd ) {
+ 	if ( !IsVenomMenu( gui ) ) {
+ 		return false;
+diff --git a/src/game/Game_local.cpp b/src/game/Game_local.cpp
+index 386f6cfdb..f4da36d8f 100644
+--- a/src/game/Game_local.cpp
++++ b/src/game/Game_local.cpp
+@@ -1170,6 +1170,7 @@ void idGameLocal::LocalMapRestart( ) {
+ 
+ 	Printf( "----------- Game Map Restart ------------\n" );
+ 	botCharacterManager.ResetChatThrottle();
++	mpGame.ClearDeathCounts();	// openPR06: a new match
+ 
+ 	gamestate = GAMESTATE_SHUTDOWN;
+ 
+diff --git a/src/game/MultiplayerGame.cpp b/src/game/MultiplayerGame.cpp
+index 931b404e7..7d0b68e63 100644
+--- a/src/game/MultiplayerGame.cpp
++++ b/src/game/MultiplayerGame.cpp
+@@ -47,6 +47,7 @@ typedef struct scoreboardLine_s {
+ 	idStr	portrait;
+ 	idStr	score;
+ 	idStr	wins;
++	idStr	deaths;		// openPR06: the Xbox 360 menu's column
+ 	int		ping;
+ 	bool	visible;
+ } scoreboardLine_t;
+@@ -420,6 +421,7 @@ idMultiplayerGame::ServerClientConnect
+ */
+ void idMultiplayerGame::ServerClientConnect( int clientNum ) {
+ 	memset( &playerState[ clientNum ], 0, sizeof( playerState[ clientNum ] ) );
++	deathCount[ clientNum ] = 0;
+ }
+ 
+ /*
+@@ -432,6 +434,7 @@ void idMultiplayerGame::SpawnPlayer( int clientNum ) {
+ 	bool ingame = playerState[ clientNum ].ingame;
+ 
+ 	memset( &playerState[ clientNum ], 0, sizeof( playerState[ clientNum ] ) );
++	deathCount[ clientNum ] = 0;
+ 	if ( !gameLocal.isClient ) {		
+ 		//HUMANHEAD PCF rww 05/16/06
+ 		playerState[clientNum].wins = persistentPlayerDict.GetInt(va("%s_wins", gameLocal.userInfo[clientNum].GetString( "ui_name" )));
+@@ -470,6 +473,7 @@ void idMultiplayerGame::Clear() {
+ 	currentTourneyPlayer[ 1 ] = -1;
+ 	one = two = three = false;
+ 	memset( &playerState, 0 , sizeof( playerState ) );
++	memset( deathCount, 0, sizeof( deathCount ) );
+ 	lastWinner = -1;
+ 	currentMenu = 0;
+ 	bCurrentMenuMsg = false;
+@@ -640,6 +644,8 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
+ 
+ 	scoreBoard->SetStateString("teamdm", "1");
+ 	scoreBoard->SetStateInt( "rank_self", 0 );
++	scoreBoard->SetStateInt( "redrank_self", 0 );
++	scoreBoard->SetStateInt( "bluerank_self", 0 );
+ 
+ 	// Ranked players first
+ 	if ( gameState != WARMUP ) {
+@@ -666,6 +672,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
+ 			line.score = va("%i", value);
+ 			value = idMath::ClampInt( 0, MP_PLAYER_MAXWINS, playerState[ rankedPlayers[ i ]->entityNumber ].wins );
+ 			line.wins = va("%i", value);
++			line.deaths = va( "%i", deathCount[ rankedPlayers[ i ]->entityNumber ] );
+ 			line.ping = playerState[ rankedPlayers[ i ]->entityNumber ].ping;
+ 			line.name = rankedPlayers[ i ]->GetUserInfo()->GetString( "ui_name" );
+ 			line.portrait = rankedPlayers[ i ]->GetModelPortraitName(true);
+@@ -729,6 +736,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
+ 			}
+ 			line.visible = true;
+ 			line.wins = "";
++			line.deaths = ( playerState[ i ].ingame && !p->spectating ) ? va( "%i", deathCount[ i ] ) : "";
+ 			line.ping = playerState[ i ].ping;
+ 
+ 			if ( i == player->entityNumber ) {
+@@ -777,12 +785,17 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
+ 				scoreBoard->SetStateString( va( "%s%i_score", teamStr, i+1 ), "" );
+ 				scoreBoard->SetStateString( va( "%s%i_wins", teamStr, i+1 ), "" );
+ 				scoreBoard->SetStateString( va( "%s%i_ping", teamStr, i+1 ), "" );
++				scoreBoard->SetStateString( va( "%s%i_deaths", teamStr, i+1 ), "" );
++				scoreBoard->SetStateInt( va( "%srank%i", teamStr, i+1 ), 1 );
+ 				continue;
+ 			}
+ 			const scoreboardLine_t &line = lines[ team ][ order[ i ] ];
+ 			if ( order[ i ] == self[ team ] ) {
+ 				scoreBoard->SetStateInt( "rank_self", i+1 );
++				scoreBoard->SetStateInt( va( "%srank_self", teamStr ), i+1 );
+ 			}
++			scoreBoard->SetStateString( va( "%s%i_deaths", teamStr, i+1 ), line.deaths.c_str() );
++			scoreBoard->SetStateInt( va( "%srank%i", teamStr, i+1 ), line.visible ? 1 : 0 );
+ 			scoreBoard->SetStateBool( va( "%s%i_rank", teamStr, i+1 ), line.visible );
+ 			scoreBoard->SetStateString( va( "%s%i", teamStr, i+1 ), line.name.c_str() );
+ 			scoreBoard->SetStateString( va( "%s%i_portrait", teamStr, i+1 ), line.portrait.c_str() );
+@@ -791,6 +804,7 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
+ 			scoreBoard->SetStateInt( va( "%s%i_ping", teamStr, i+1 ), line.ping );
+ 		}
+ 		scoreBoard->SetStateInt( va( "%s_count", teamStr ), rows );
++		scoreBoard->SetStateInt( va( "%sCount", teamStr ), rows );	// the Xbox 360 menu's name
+ 
+ 		// clear empty slots
+ 		//HUMANHEAD PCF rww 05/26/06 - the blue rows were cleared with the red count
+@@ -801,6 +815,8 @@ void idMultiplayerGame::UpdateTeamScoreboard( idUserInterface *scoreBoard, idPla
+ 			scoreBoard->SetStateString( va( "%s%i_wins", teamStr, rows+1 ), "" );
+ 			scoreBoard->SetStateString( va( "%s%i_ping", teamStr, rows+1 ), "" );
+ 			scoreBoard->SetStateString( va( "%s%i_portrait", teamStr, rows+1 ), "" );
++			scoreBoard->SetStateString( va( "%s%i_deaths", teamStr, rows+1 ), "" );
++			scoreBoard->SetStateInt( va( "%srank%i", teamStr, rows+1 ), 0 );
+ 		}
+ 	}
+ 
+@@ -854,6 +870,7 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
+ 			value = idMath::ClampInt( 0, MP_PLAYER_MAXWINS, playerState[ rankedPlayers[ i ]->entityNumber ].wins );
+ 			scoreBoard->SetStateInt( va( "player%i_wins", iline ), value );
+ 			scoreBoard->SetStateInt( va( "player%i_ping", iline ), playerState[ rankedPlayers[ i ]->entityNumber ].ping );
++			scoreBoard->SetStateInt( va( "player%i_deaths", iline ), deathCount[ rankedPlayers[ i ]->entityNumber ] );
+ 
+ 			// set the color band
+ 			scoreBoard->SetStateInt( va( "rank%i", iline ), 1 );
+@@ -919,6 +936,11 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
+ 			
+ 			scoreBoard->SetStateString( va( "player%i_wins", iline ), "" );
+ 			scoreBoard->SetStateInt( va( "player%i_ping", iline ), playerState[ i ].ping );
++			if ( playerState[ i ].ingame && !p->spectating ) {
++				scoreBoard->SetStateInt( va( "player%i_deaths", iline ), deathCount[ i ] );
++			} else {
++				scoreBoard->SetStateString( va( "player%i_deaths", iline ), "" );
++			}
+ 			if ( i == player->entityNumber ) {
+ 				// highlight who we are
+ 				scoreBoard->SetStateInt( "rank_self", iline );
+@@ -944,6 +966,7 @@ void idMultiplayerGame::UpdateDMScoreboard( idUserInterface *scoreBoard, idPlaye
+ 		scoreBoard->SetStateString( va( "player%i_portrait", iline ), "" );
+ 		scoreBoard->SetStateString( va( "player%i_wins", iline ), "" );
+ 		scoreBoard->SetStateString( va( "player%i_ping", iline ), "" );
++		scoreBoard->SetStateString( va( "player%i_deaths", iline ), "" );
+ 		scoreBoard->SetStateInt( va( "rank%i", iline ), 0 );
+ 		iline++;
+ 	}
+@@ -956,6 +979,18 @@ idMultiplayerGame::UpdateScoreboard
+ ================
+ */
+ void idMultiplayerGame::UpdateScoreboard( idUserInterface *scoreBoard, idPlayer *player ) {
++	FillScoreboard( scoreBoard, player );
++	scoreBoard->Redraw( gameLocal.time );
++}
++
++/*
++================
++idMultiplayerGame::FillScoreboard
++	openPR06: the scoreboard's state, for the scoreboard or the Xbox 360
++	menu's in-match menu, which lists the players itself
++================
++*/
++void idMultiplayerGame::FillScoreboard( idUserInterface *scoreBoard, idPlayer *player ) {
+ 	idStr gameinfo;
+ 	idStr livesinfo;
+ 	idStr timeinfo;
+@@ -989,8 +1024,6 @@ void idMultiplayerGame::UpdateScoreboard( idUserInterface *scoreBoard, idPlayer
+ 	scoreBoard->SetStateString( "gameinfo", gameinfo );
+ 	scoreBoard->SetStateString( "livesinfo", livesinfo );
+ 	scoreBoard->SetStateString( "timeinfo", timeinfo );
+-
+-	scoreBoard->Redraw( gameLocal.time );
+ }
+ 
+ /*
+@@ -2214,6 +2247,14 @@ void idMultiplayerGame::UpdateMainGui( void ) {
+ 	}
+ 	// HUMANHEAD END
+ 
++	// openPR06: the Xbox 360 menu's in-match menu lists the players and offers
++	// a team change (Y) in a team game.
++	idPlayer *localPlayer = gameLocal.GetLocalPlayer();
++	if ( localPlayer != NULL ) {
++		FillScoreboard( mainGui, localPlayer );
++	}
++	mainGui->SetStateBool( "showteambutton", gameLocal.gameType == GAME_TDM );
++
+ 	mainGui->StateChanged( gameLocal.time );
+ #if defined( __linux__ )
+ 	// replacing the oh-so-useful s_reverse with sound backend prompt
+@@ -3468,6 +3509,11 @@ void idMultiplayerGame::PrintDeathMessageEvent( int to, msg_evt_t evt, int parm1
+ 			return;
+ 	}
+ 
++	// openPR06: every death message names its victim first.
++	if ( parm1 >= 0 && parm1 < MAX_CLIENTS ) {
++		deathCount[ parm1 ]++;
++	}
++
+ 	// openPR06: with the graphical feed on, the line leaves the HUD's chat lines
+ 	// for an icon line at the top left; the console and the menu's history keep it.
+ 	if ( guiObits != NULL && hud_graphicalObits.GetBool() ) {
+diff --git a/src/game/MultiplayerGame.h b/src/game/MultiplayerGame.h
+index bcd48bf5f..529673b37 100644
+--- a/src/game/MultiplayerGame.h
++++ b/src/game/MultiplayerGame.h
+@@ -273,6 +273,10 @@ private:
+ 	int				pingUpdateTime;			// time to update ping
+ 
+ 	mpPlayerState_t	playerState[ MAX_CLIENTS ];
++	// openPR06: each player's deaths this match, counted from the death
++	// messages every client gets (not networked: a client that joined late
++	// counts from its joining). The Xbox 360 menu's player list shows them.
++	int				deathCount[ MAX_CLIENTS ];
+ 
+ 											// keep track of clients which are willingly in spectator mode
+ 
+@@ -350,6 +354,10 @@ private:
+ 
+ 	// updates the passed gui with current score information
+ 	void			UpdateScoreboard( idUserInterface *scoreBoard, idPlayer *player );
++	void			FillScoreboard( idUserInterface *scoreBoard, idPlayer *player );
++public:
++	void			ClearDeathCounts() { memset( deathCount, 0, sizeof( deathCount ) ); }
++private:
+ 	void			UpdateDMScoreboard( idUserInterface *scoreBoard, idPlayer *player );
+ 	void			UpdateTeamScoreboard( idUserInterface *scoreBoard, idPlayer *player );
+ 
+diff --git a/src/ui/UserInterface.cpp b/src/ui/UserInterface.cpp
+index eeaca90a0..0e2d979dc 100644
+--- a/src/ui/UserInterface.cpp
++++ b/src/ui/UserInterface.cpp
+@@ -1692,7 +1692,7 @@ const char *idUserInterfaceLocal::HandleEvent( const sysEvent_t *event, int _tim
+ 	}
+ 	evaluatedHudValid = false;
+ 
+-	time = _time;
++	time = VenomClock( _time );
+ 
+ 	const bool controllerKey = event->evType == SE_KEY && event->evValue >= K_JOY1 && event->evValue <= K_JOY32;
+ 	if (chatWindow != NULL && chatWindow->IsInput() && active && !controllerKey) {
+@@ -1844,10 +1844,22 @@ void idUserInterfaceLocal::HandleScriptNamedEvent( const char *eventName, idWind
+ 	if ( essentialHud ) { essentialHud->ForwardEvent( eventName ); }
+ }
+ 
++// A 360 menu the game draws (its in-match menu) is drawn by the game on the
++// game's clock and again by the session on the presentation clock, which also
++// times its key events: it keeps to the presentation clock, so its timelines
++// run on one.
++int idUserInterfaceLocal::VenomClock( int _time ) const {
++	if ( venomPad && state.GetBool( "gameDraw" ) ) {
++		return common->GetPresentationTime();
++	}
++	return _time;
++}
++
+ void idUserInterfaceLocal::Redraw( int _time, bool useAspectCorrection ) {
+ 	if ( r_skipGuiShaders.GetInteger() > 5 ) {
+ 		return;
+ 	}
++	_time = VenomClock( _time );
+ 	SetStateInt( "mousex", (int)CursorX() );
+ 	SetStateInt( "mousey", (int)CursorY() );
+ 	if ( !loading && desktop ) {
+@@ -2221,7 +2233,7 @@ idVec4 idUserInterfaceLocal::GetLightColor( void ) {
+ }
+ 
+ void idUserInterfaceLocal::StateChanged( int _time, bool redraw ) {
+-	time = _time;
++	time = VenomClock( _time );
+ 	// UpdateHudStats can publish an identical dictionary and simulation time
+ 	// thousands of times while paused. Only the stock peer's expression walk
+ 	// is redundant: the replacement and stock timelines still run in Redraw.
+@@ -2258,7 +2270,7 @@ void idUserInterfaceLocal::StateChanged( int _time, bool redraw ) {
+ 
+ const char *idUserInterfaceLocal::Activate(bool activate, int _time) {
+ 	evaluatedHudValid = false;
+-	time = _time;
++	time = VenomClock( _time );
+ 	active = activate;
+ 	if ( activate && !cursorPlaced && desktop != NULL && ( desktop->GetFlags() & WIN_MENUGUI ) ) {
+ 		// The constructor's 0,0 is the corner of the centred 4:3 screen; on a
+@@ -2283,7 +2295,7 @@ const char *idUserInterfaceLocal::Activate(bool activate, int _time) {
+ 
+ void idUserInterfaceLocal::Trigger(int _time) {
+ 	evaluatedHudValid = false;
+-	time = _time;
++	time = VenomClock( _time );
+ 	if ( desktop ) {
+ 		desktop->Trigger();
+ 	}
+@@ -2853,9 +2865,9 @@ bool idUserInterfaceLocal::AlwaysThink() const {
+ }
+ 
+ void idUserInterfaceLocal::RunTimeEvents( int _time ) {
+-	time = _time;
++	time = VenomClock( _time );
+ 	if ( desktop != NULL ) {
+-		if ( desktop->RunTimeEvents( _time ) ) evaluatedHudValid = false;
++		if ( desktop->RunTimeEvents( time ) ) evaluatedHudValid = false;
+ 	}
+ }
+ 
+diff --git a/src/ui/UserInterfaceLocal.h b/src/ui/UserInterfaceLocal.h
+index 61b42b678..2868c3c10 100644
+--- a/src/ui/UserInterfaceLocal.h
++++ b/src/ui/UserInterfaceLocal.h
+@@ -121,6 +121,7 @@ public:
+ 	idList<idWindow *> &		VenomFocusStack() { return venomFocusStack; }
+ 	void						SetControllerNavigation( bool enabled ) { controllerNavigation = enabled; }
+ 	int							GetTime() const { return time; }
++	int							VenomClock( int _time ) const;
+ 	void						SetTime( int _time ) { time = _time; }
+ 	// Prey's translation of the alien face, 0..1: the state float
+ 	// "translationAlpha", read once per Redraw (prey-ui-visual-design.md 11.4).
+-- 
+2.56.1.windows.1
+

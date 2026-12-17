@@ -22,9 +22,10 @@ import guipp  # noqa: E402
 import ppm
 import menu_patches  # noqa: E402
 
-# In-game multiplayer keeps the PC's GUIs (mpmain, netmenu, scoreboard): the
-# 360's were built around Xbox Live lobbies and gamertags.
-GUIS = ['mainmenu.gui', 'msg.gui',
+# In-game multiplayer takes the 360's menu (mpmain). The scoreboard, chat
+# line, HUD and connecting screen stay the PC's: the 360's scoreboard is the
+# retail one, which lists eight players a team where openPR06's lists all.
+GUIS = ['mainmenu.gui', 'msg.gui', 'mpmain.gui',
         'venom_map/loading.gui', 'venom_map/wloading.gui',
         'venom_map/restart.gui', 'venom_map/wrestart.gui']
 GUI_FRAGMENT_DIRS = ['guis/mainmenu/']

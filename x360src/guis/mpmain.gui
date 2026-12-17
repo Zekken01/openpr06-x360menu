@@ -1,0 +1,6016 @@
+#define LANG_ENGLISH 0
+#define LANG_FRENCH 1
+#define LANG_GERMAN 2
+#define LANG_ITALIAN 3
+#define LANG_SPANISH 4
+
+windowDef Desktop {
+	forceaspectwidth 853
+	rect	0,0,853,480
+	backcolor	0,0,0,0.25
+	menugui		0
+	nocursor	1
+
+	onActivate {
+		setFocus "ResumeFromPaused";
+	}
+
+	onDeactivate {
+	}
+
+	onTime 0 {	// for debuging, make them visible
+/*		set "gui::rank1" "1";
+		set "gui::rank2" "2";
+		set "gui::rank3" "3";
+		set "gui::rank4" "4";
+		set "gui::rank5" "5";
+		set "gui::rank6" "6";
+		set "gui::rank7" "7";
+		set "gui::rank8" "8";
+		set "gui::player1" "PLAYERNAME" ;
+		set "gui::player2" "PLAYERNAME" ;
+		set "gui::player3" "PLAYERNAME" ;
+		set "gui::player4" "PLAYERNAME" ;
+		set "gui::player5" "PLAYERNAME" ;
+		set "gui::player6" "PLAYERNAME" ;
+		set "gui::player7" "PLAYERNAME" ;
+		set "gui::player8" "PLAYERNAME" ;
+		set "gui::player1_wins" 10;
+		set "gui::player2_wins" 10;
+		set "gui::player3_wins" 10;
+		set "gui::player4_wins" 10;
+		set "gui::player5_wins" 10;
+		set "gui::player6_wins" 10;
+		set "gui::player7_wins" 10;
+		set "gui::player8_wins" 10;
+		set "gui::player1_ping" 200;
+		set "gui::player2_ping" 200;
+		set "gui::player3_ping" 200;
+		set "gui::player4_ping" 200;
+		set "gui::player5_ping" 200;
+		set "gui::player6_ping" 200;
+		set "gui::player7_ping" 200;
+		set "gui::player8_ping" 200;
+		set "gui::gameinfo" "MultiPrey";
+		set "gui::rank_self" "1";
+		set "gui::teamdm" "0";
+		set "gui::player1_score" 30 ;
+		set "gui::player2_score" 30 ;
+		set "gui::player3_score" 30 ;
+		set "gui::player4_score" 30 ;
+		set "gui::player5_score" 30 ;
+		set "gui::player6_score" 30 ;
+		set "gui::player7_score" 30 ;
+		set "gui::player8_score" 30 ;
+		
+		setFocus "ResumeFromPaused";*/
+	}
+	
+	windowDef OptionBars
+	{
+		rect	0,0,853,480
+		visible	0
+		windowDef OptionBar1
+		{
+			rect	96,112,456,40
+			visible	1
+			windowDef OptionBar1L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar1M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar1R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar1H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar1LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar1MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar1RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar1H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar1LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar1MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar1RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar1H::noTime" "1";
+				}
+
+				windowDef OptionBar1LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar1MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar1RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar2
+		{
+			rect	96,144,456,40
+			visible	1
+			windowDef OptionBar2L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar2M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar2R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar2H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar2LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar2MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar2RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar2H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar2LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar2MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar2RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar2H::noTime" "1";
+				}
+
+				windowDef OptionBar2LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar2MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar2RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar3
+		{
+			rect	96,176,456,40
+			visible	1
+			windowDef OptionBar3L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar3M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar3R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar3H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar3LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar3MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar3RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar3H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar3LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar3MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar3RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar3H::noTime" "1";
+				}
+
+				windowDef OptionBar3LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar3MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar3RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar4
+		{
+			rect	96,208,456,40
+			visible	1
+			windowDef OptionBar4L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar4M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar4R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar4H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar4LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar4MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar4RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar4H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar4LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar4MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar4RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar4H::noTime" "1";
+				}
+
+				windowDef OptionBar4LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar4MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar4RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar5
+		{
+			rect	96,240,456,40
+			visible	1
+			windowDef OptionBar5L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar5M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar5R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar5H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar5LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar5MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar5RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar5H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar5LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar5MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar5RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar5H::noTime" "1";
+				}
+
+				windowDef OptionBar5LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar5MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar5RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar6
+		{
+			rect	96,272,456,40
+			visible	1
+			windowDef OptionBar6L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar6M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar6R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar6H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar6LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar6MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar6RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar6H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar6LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar6MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar6RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar6H::noTime" "1";
+				}
+
+				windowDef OptionBar6LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar6MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar6RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar7
+		{
+			rect	96,304,456,40
+			visible	1
+			windowDef OptionBar7L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar7M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar7R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar7H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar7LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar7MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar7RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar7H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar7LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar7MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar7RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar7H::noTime" "1";
+				}
+
+				windowDef OptionBar7LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar7MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar7RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef OptionBar8
+		{
+			rect	96,336,456,40
+			visible	1
+			windowDef OptionBar8L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar8M
+			{
+				rect	40,0,368,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef OptionBar8R
+			{
+				rect	408,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef OptionBar8H
+			{
+				rect	0,0,456,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "OptionBar8LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar8MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "OptionBar8RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "OptionBar8H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "OptionBar8LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar8MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "OptionBar8RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "OptionBar8H::noTime" "1";
+				}
+
+				windowDef OptionBar8LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar8MH
+				{
+					rect	40,0,368,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef OptionBar8RH
+				{
+					rect	408,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef Anim8OptionsIn
+		{
+			rect	0,0,100,100
+			visible	1
+			noTime	1
+
+			onTime 1 {
+				set "OptionBar1::rect"		"112 106 656 40";
+				set "OptionBar1M::rect"		"40 0 549 40";
+				set "OptionBar1R::rect"		"589 0 40 40";
+				set "OptionBar2::rect"		"112 136 656 40";
+				set "OptionBar2M::rect"		"40 0 549 40";
+				set "OptionBar2R::rect"		"589 0 40 40";
+				set "OptionBar3::rect"		"112 166 656 40";
+				set "OptionBar3M::rect"		"40 0 549 40";
+				set "OptionBar3R::rect"		"589 0 40 40";
+				set "OptionBar4::rect"		"112 196 656 40";
+				set "OptionBar4M::rect"		"40 0 549 40";
+				set "OptionBar4R::rect"		"589 0 40 40";
+				set "OptionBar5::rect"		"112 226 656 40";
+				set "OptionBar5M::rect"		"40 0 549 40";
+				set "OptionBar5R::rect"		"589 0 40 40";
+				set "OptionBar6::rect"		"112 256 656 40";
+				set "OptionBar6M::rect"		"40 0 549 40";
+				set "OptionBar6R::rect"		"589 0 40 40";
+				set "OptionBar7::rect"		"112 286 656 40";
+				set "OptionBar7M::rect"		"40 0 549 40";
+				set "OptionBar7R::rect"		"589 0 40 40";
+				set "OptionBar8::rect"		"112 316 656 40";
+				set "OptionBar8M::rect"		"40 0 549 40";
+				set "OptionBar8R::rect"		"589 0 40 40";
+//				set "OptionBar9::rect"		"112 346 656 40";
+//				set "OptionBar9M::rect"		"40 0 549 40";
+//				set "OptionBar9R::rect"		"589 0 40 40";
+				set "OptionBar1H::rect"		"0 0 656 40";
+				set "OptionBar1MH::rect"	"40 0 549 40";
+				set "OptionBar1RH::rect"	"589 0 40 40";
+				set "OptionBar2H::rect"		"0 0 656 40";
+				set "OptionBar2MH::rect"	"40 0 549 40";
+				set "OptionBar2RH::rect"	"589 0 40 40";
+				set "OptionBar3H::rect"		"0 0 656 40";
+				set "OptionBar3MH::rect"	"40 0 549 40";
+				set "OptionBar3RH::rect"	"589 0 40 40";
+				set "OptionBar4H::rect"		"0 0 656 40";
+				set "OptionBar4MH::rect"	"40 0 549 40";
+				set "OptionBar4RH::rect"	"589 0 40 40";
+				set "OptionBar5H::rect"		"0 0 656 40";
+				set "OptionBar5MH::rect"	"40 0 549 40";
+				set "OptionBar5RH::rect"	"589 0 40 40";
+				set "OptionBar6H::rect"		"0 0 656 40";
+				set "OptionBar6MH::rect"	"40 0 549 40";
+				set "OptionBar6RH::rect"	"589 0 40 40";
+				set "OptionBar7H::rect"		"0 0 656 40";
+				set "OptionBar7MH::rect"	"40 0 549 40";
+				set "OptionBar7RH::rect"	"589 0 40 40";
+				set "OptionBar8H::rect"		"0 0 656 40";
+				set "OptionBar8MH::rect"	"40 0 549 40";
+				set "OptionBar8RH::rect"	"589 0 40 40";
+//				set "OptionBar9H::rect"		"0 0 656 40";
+//				set "OptionBar9MH::rect"	"40 0 549 40";
+//				set "OptionBar9RH::rect"	"589 0 40 40";
+				transition "OptionBar1L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar1M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar1R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar4L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar4M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar4R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar5L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar5M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar5R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar6L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar6M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar6R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar7L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar7M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar7R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar8L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar8M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar8R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+//				transition "OptionBar9L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+//				transition "OptionBar9M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+//				transition "OptionBar9R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			}
+			
+			onTime 50 {
+				set "OptionBars::visible" "1";
+			}
+		}
+		windowDef Anim8OptionsOut
+		{
+			rect	0,0,100,100
+			visible	1
+			noTime	1
+
+			onTime 1 {
+				transition "OptionBar1L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar1M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar1R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar4L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar4M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar4R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar5L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar5M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar5R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar6L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar6M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar6R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar7L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar7M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar7R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar8L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar8M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar8R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+//				transition "OptionBar9L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+//				transition "OptionBar9M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+//				transition "OptionBar9R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+
+			onTime 250 {
+				set "OptionBars::visible" "0";
+			}
+		}
+	}
+	windowDef MenuBars
+	{
+		rect 106,-25,853,640
+		visible 1
+		windowDef MenuBar1
+		{
+			rect	150,298,340,40
+			visible	1
+			windowDef MenuBar1L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef MenuBar1M
+			{
+				rect	40,0,260,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef MenuBar1R
+			{
+				rect	300,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef MenuBar1H
+			{
+				rect	0,0,400,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "MenuBar1LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar1MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar1RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "MenuBar1H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "MenuBar1LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar1MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar1RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "MenuBar1H::noTime" "1";
+				}
+
+				windowDef MenuBar1LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar1MH
+				{
+					rect	40,0,260,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar1RH
+				{
+					rect	300,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef MenuBar2
+		{
+			rect	150,330,340,40
+			visible	1
+			windowDef MenuBar2L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef MenuBar2M
+			{
+				rect	40,0,260,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef MenuBar2R
+			{
+				rect	300,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef MenuBar2H
+			{
+				rect	0,0,400,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "MenuBar2LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar2MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar2RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "MenuBar2H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "MenuBar2LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar2MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar2RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "MenuBar2H::noTime" "1";
+				}
+
+				windowDef MenuBar2LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar2MH
+				{
+					rect	40,0,260,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar2RH
+				{
+					rect	300,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef MenuBar3
+		{
+			rect	150,362,340,40
+			visible	1
+			windowDef MenuBar3L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef MenuBar3M
+			{
+				rect	40,0,260,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef MenuBar3R
+			{
+				rect	300,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef MenuBar3H
+			{
+				rect	0,0,400,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "MenuBar3LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar3MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar3RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "MenuBar3H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "MenuBar3LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar3MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar3RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "MenuBar3H::noTime" "1";
+				}
+
+				windowDef MenuBar3LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar3MH
+				{
+					rect	40,0,260,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar3RH
+				{
+					rect	300,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef MenuBar4
+		{
+			rect	150,394,340,40
+			visible	1
+			windowDef MenuBar4L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef MenuBar4M
+			{
+				rect	40,0,260,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef MenuBar4R
+			{
+				rect	300,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+			windowDef MenuBar4H
+			{
+				rect	0,0,400,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "MenuBar4LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar4MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar4RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "MenuBar4H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "MenuBar4LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar4MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar4RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "MenuBar4H::noTime" "1";
+				}
+
+				windowDef MenuBar4LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar4MH
+				{
+					rect	40,0,260,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar4RH
+				{
+					rect	300,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+		windowDef MenuBar5
+		{
+			rect	150,426,340,40
+			visible	1
+			windowDef MenuBar5L
+			{
+				rect	0,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+			}
+			windowDef MenuBar5M
+			{
+				rect	40,0,260,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit02"
+				matcolor	1,1,1,0
+			}
+			windowDef MenuBar5R
+			{
+				rect	300,0,40,40
+				visible	1
+				background	"guis/assets/hawk4/bar_kit01"
+				matcolor	1,1,1,0
+				matscalex	-1
+			}
+			windowDef MenuBar5H
+			{
+				rect	0,0,400,40
+				visible	1
+				noTime	1
+
+				onTime 1 {
+					transition "MenuBar5LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar5MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "MenuBar5RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+
+				onTime 251 {
+					set "MenuBar5H::noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "MenuBar5LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar5MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "MenuBar5RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+
+				onTime 1251 {
+					set "MenuBar5H::noTime" "1";
+				}
+
+				windowDef MenuBar5LH
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar5MH
+				{
+					rect	40,0,260,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02_hilight"
+					matcolor	1,1,1,0
+				}
+				windowDef MenuBar5RH
+				{
+					rect	300,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01_hilight"
+					matcolor	1,1,1,0
+					matscalex	-1
+				}
+			}
+		}
+	}
+	windowDef Bars5Out
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			transition "MenuBar1L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar1R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar1M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar2L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar2R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar2M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar3L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar3R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar3M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar4L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar4R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar4M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar5L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar5R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar5M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+		}
+	}
+	windowDef Bars5In
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			transition "MenuBar1L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar1R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar1M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar2L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar2R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar2M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar3L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar3R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar3M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar4L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar4R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar4M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar5L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar5R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar5M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+		}
+	}
+	windowDef ScoreboardHolder
+	{
+		rect	0,0,853,480
+		visible 1
+
+		windowDef ScoreboardHolderOut
+		{
+			rect 0,0,1,1
+			noTime 1
+			visible 1
+			
+			onTime 1 {
+				setFocus "nullWindow";				
+				transition "SettingsButtonGraphic::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "SettingsButtonText2::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ResumeFromPaused::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "PauseOptions::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "QuitGame::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ScoreboardListHeader1::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ScoreboardListHeader2::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ScoreboardListHeader3::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				if ("gui::teamdm") {
+					resetTime "playerstdm" "1000";
+				} else {
+					resetTime "players" "1000";
+				}
+				resetTime "InfoBar1" "1000";
+				resetTime "ScoreboardListBG" "1000";
+			}
+			
+			onTime 250 {
+				set "ScoreboardHolder::visible" "0";
+			}
+		}
+		windowDef ScoreboardHolderIn
+		{
+			rect 0,0,1,1
+			noTime 1
+			visible 1
+			
+			onTime 1 {
+				set "ScoreboardHolder::visible" "1";
+				transition "SettingsButtonGraphic::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "SettingsButtonText2::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ResumeFromPaused::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "PauseOptions::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "QuitGame::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ScoreboardListHeader1::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ScoreboardListHeader2::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ScoreboardListHeader3::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				if ("gui::teamdm") {
+					resetTime "playerstdm" "0";
+				} else {
+					resetTime "players" "0";
+				}
+				resetTime "InfoBar1" "0";
+				resetTime "ScoreboardListBG" "0";
+			}
+			
+			onTime 250 {
+				setFocus "PauseOptions";
+			}
+		}
+
+		windowDef InfoBar1
+		{
+			rect	126,95,608,32
+			visible	1
+			noTime	1
+
+			onTime 1 {
+				transition "InfoBar1L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "InfoBar1M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "InfoBar1R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+			}
+
+			onTime 251 {
+				set "InfoBar1::noTime" "1";
+			}
+
+			onTime 1001 {
+				transition "InfoBar1L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "InfoBar1M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "InfoBar1R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+			}
+
+			onTime 1251 {
+				set "InfoBar1::noTime" "1";
+			}
+			
+			windowDef InfoBar1L
+			{
+				rect	0,0,24,24
+				visible	1
+				background	"guis/assets/hawk4/stat_kit01"
+				matcolor	1,1,1,1
+			}
+			windowDef InfoBar1M
+			{
+				rect	24,0,552,24
+				visible	1
+				background	"guis/assets/hawk4/stat_kit02"
+				matcolor	1,1,1,1
+			}
+			windowDef InfoBar1R
+			{
+				rect	576,0,24,24
+				visible	1
+				background	"guis/assets/hawk4/stat_kit01"
+				matcolor	1,1,1,1
+				matscalex	-1
+			}
+		}
+		windowDef MainFrame
+		{
+			rect 106,0,853,480
+			visible 1
+			
+			windowDef ScoreboardListBG
+			{
+				rect		16,124,612,170
+				visible		1
+				noTime		1
+				
+				onTime 1 {
+					transition "ScoreboardListBGTL::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGTM::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGTR::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGCL::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGCM::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGCR::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGBL::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGBM::matcolor" "1 1 1 0" "1 1 1 1" "500";
+					transition "ScoreboardListBGBR::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				}
+				
+				onTime 250 {
+					set "noTime" "1";
+				}
+
+				onTime 1001 {
+					transition "ScoreboardListBGTL::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGTM::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGTR::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGCL::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGCM::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGCR::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGBL::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGBM::matcolor" "1 1 1 1" "1 1 1 0" "500";
+					transition "ScoreboardListBGBR::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				}
+				
+				onTime 1250 {
+					set "noTime" "1";
+				}
+
+				windowDef ScoreboardListBGTL 
+				{
+					rect		0,0,16,16
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit01"
+					matscaley	-1
+				}
+				windowDef ScoreboardListBGTM 
+				{
+					rect		16,0,576,16
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit04"
+				}
+				windowDef ScoreboardListBGTR
+				{
+					rect		592,0,16,16
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit01"
+					matscalex	-1
+					matscaley	-1
+				}
+				windowDef ScoreboardListBGCL
+				{
+					rect		0,16,16,124
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit03"
+				}
+				windowDef ScoreboardListBGCM
+				{
+					rect		16,16,576,124
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit02"
+				}
+				windowDef ScoreboardListBGCR
+				{
+					rect		592,16,16,124
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit03"
+					matscalex	-1
+				}
+				windowDef ScoreboardListBGBL 
+				{
+					rect		0,140,16,16
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit01"
+				}
+				windowDef ScoreboardListBGBM 
+				{
+					rect		16,140,576,16
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit04"
+					matscaley	-1
+				}
+				windowDef ScoreboardListBGBR
+				{
+					rect		592,140,16,16
+					visible		1
+					matcolor	1,1,1,1
+					background	"guis/assets/hawk4/greykit01"
+					matscalex	-1
+				}
+			}
+			windowDef ScoreboardListHeader1
+			{
+				rect		50,102,170,20
+				font		"fonts/menu"
+				textscale	0.4
+				text		"#str_16011"
+				textalign	0
+				forecolor	1,1,1,1
+				visible		1
+			}
+			windowDef ScoreboardListHeader2
+			{
+#localise LANG_GERMAN
+				rect		365,102,100,20
+#else
+				rect		370,102,100,20
+#endif
+				font		"fonts/menu"
+				textscale	0.4
+				text		"#str_16040"
+				textalign	1
+				forecolor	1,1,1,1
+				visible		1
+			}
+			windowDef ScoreboardListHeader3
+			{
+#localise LANG_SPANISH
+				rect		480,102,100,20
+#else
+#localise LANG_GERMAN
+				rect		480,102,100,20
+#else
+				rect		470,102,100,20
+#endif
+#endif
+				font		"fonts/menu"
+				textscale	0.4
+				text		"#str_16041"
+				textalign	1
+				forecolor	1,1,1,1
+				visible		1
+			}
+
+			windowDef playerstdm {
+				rect		0,6,640,480
+				noTime		1
+				visible		"gui::teamdm"
+
+				onTime 1 {
+					transition "red1name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red1wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red1score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red2name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red2wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red2score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red3name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red3wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red3score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red4name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red4wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red4score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red5name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red5wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red5score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red6name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red6wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red6score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red7name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red7wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red7score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red8name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red8wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "red8score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue1name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue1wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue1score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue2name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue2wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue2score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue3name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue3wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue3score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue4name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue4wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue4score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue5name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue5wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue5score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue6name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue6wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue6score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue7name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue7wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue7score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue8name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue8wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "blue8score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					set "playerstdm::noTime" "1";
+				}
+				
+				onTime 1000 {
+					transition "blue1name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue1wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue1score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue2name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue2wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue2score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue3name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue3wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue3score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue4name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue4wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue4score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue5name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue5wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue5score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue6name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue6wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue6score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue7name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue7wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue7score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue8name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue8wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "blue8score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red1name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red1wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red1score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red2name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red2wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red2score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red3name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red3wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red3score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red4name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red4wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red4score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red5name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red5wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red5score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red6name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red6wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red6score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red7name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red7wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red7score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red8name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red8wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "red8score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					set "playerstdm::noTime" "1";
+				}
+
+				windowDef blueTeam {
+					rect 0,16+("gui::redCount"*13),640,480
+				
+					windowDef blueTitle {
+						rect		50,120,170,19
+						text    	"#str_16369"
+						font		"fonts/menu"
+						shadow		1  
+						textalign	0
+						forecolor	0, 0, 1, 0.8
+						textscale 	0.35
+					}
+
+					windowDef blueScore {
+						rect		370,120,100,19
+						text    	"gui::blue_score"
+						font		"fonts/menu"
+						shadow		1  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+					}
+
+					windowDef blue1 {
+						rect 0,135,640,13
+
+						windowDef blue1name {  
+							text    	"gui::blue1"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank1" != 0 )
+						}
+						
+						windowDef blue1score {  
+							text    	"gui::blue1_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank1" != 0 )
+						}
+
+						windowDef blue1wins {  
+							text    	"gui::blue1_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank1" != 0 )
+						}
+					}
+					windowDef blue2 {
+						rect 0,148,640,13
+
+						windowDef blue2name {  
+							text    	"gui::blue2"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank2" != 0 )
+						}
+						
+						windowDef blue2score {  
+							text    	"gui::blue2_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank2" != 0 )
+						}
+
+						windowDef blue2wins {  
+							text    	"gui::blue2_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank2" != 0 )
+						}
+					}
+					windowDef blue3 {
+						rect 0,161,640,13
+
+						windowDef blue3name {  
+							text    	"gui::blue3"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank3" != 0 )
+						}
+						
+						windowDef blue3score {  
+							text    	"gui::blue3_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank3" != 0 )
+						}
+
+						windowDef blue3wins {  
+							text    	"gui::blue3_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank3" != 0 )
+						}
+					}
+					windowDef blue4 {
+						rect 0,174,640,13
+
+						windowDef blue4name {  
+							text    	"gui::blue4"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank4" != 0 )
+						}
+						
+						windowDef blue4score {  
+							text    	"gui::blue4_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank4" != 0 )
+						}
+
+						windowDef blue4wins {  
+							text    	"gui::blue4_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank4" != 0 )
+						}
+					}
+					windowDef blue5 {
+						rect 0,187,640,13
+
+						windowDef blue5name {  
+							text    	"gui::blue5"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank5" != 0 )
+						}
+						
+						windowDef blue5score {  
+							text    	"gui::blue5_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank5" != 0 )
+						}
+
+						windowDef blue5wins {  
+							text    	"gui::blue5_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank5" != 0 )
+						}
+					}
+					windowDef blue6 {
+						rect 0,200,640,13
+
+						windowDef blue6name {  
+							text    	"gui::blue6"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank6" != 0 )
+						}
+						
+						windowDef blue6score {  
+							text    	"gui::blue6_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank6" != 0 )
+						}
+
+						windowDef blue6wins {  
+							text    	"gui::blue6_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank6" != 0 )
+						}
+					}
+					windowDef blue7 {
+						rect 0,213,640,13
+
+						windowDef blue7name {  
+							text    	"gui::blue7"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank7" != 0 )
+						}
+						
+						windowDef blue7score {  
+							text    	"gui::blue7_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank7" != 0 )
+						}
+
+						windowDef blue7wins {  
+							text    	"gui::blue7_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank7" != 0 )
+						}
+					}
+					windowDef blue8 {
+						rect 0,226,640,13
+
+						windowDef blue8name {  
+							text    	"gui::blue8"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank8" != 0 )
+						}
+						
+						windowDef blue8score {  
+							text    	"gui::blue8_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank8" != 0 )
+						}
+
+						windowDef blue8wins {  
+							text    	"gui::blue8_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::bluerank8" != 0 )
+						}
+					}
+					windowDef BlueBarSelf {
+						rect		50, ( 133 + ( "gui::bluerank_self" - 1 ) * 13 ), 540, 13
+						bordercolor 0.7, 0.8, 0.9, 0.9
+						backcolor		0.7, 0.8, 0.9, 0.2
+						bordersize	1
+						visible		("gui::bluerank_self" != 0)	
+					}
+				}
+				windowDef redTeam {
+					rect 0,3,640,480
+				
+					windowDef redTitle {
+						rect 50,120,170,19
+						text    	"#str_16368"
+						font		"fonts/menu"
+						shadow		1  
+						textalign	0
+						forecolor	1, 0, 0, 0.8
+						textscale 	0.35
+					}
+				
+					windowDef redScore {
+						rect		370,120,100,19
+						text    	"gui::red_score"
+						font		"fonts/menu"
+						shadow		1  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+					}
+
+					windowDef red1 {
+						rect 0,135,640,13
+
+						windowDef red1name {  
+							text    	"gui::red1"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank1" != 0 )
+						}
+						
+						windowDef red1score {  
+							text    	"gui::red1_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank1" != 0 )
+						}
+
+						windowDef red1wins {  
+							text    	"gui::red1_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank1" != 0 )
+						}
+					}
+					windowDef red2 {
+						rect 0,148,640,13
+
+						windowDef red2name {  
+							text    	"gui::red2"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank2" != 0 )
+						}
+						
+						windowDef red2score {  
+							text    	"gui::red2_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank2" != 0 )
+						}
+
+						windowDef red2wins {  
+							text    	"gui::red2_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank2" != 0 )
+						}
+					}
+					windowDef red3 {
+						rect 0,161,640,13
+
+						windowDef red3name {  
+							text    	"gui::red3"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank3" != 0 )
+						}
+						
+						windowDef red3score {  
+							text    	"gui::red3_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank3" != 0 )
+						}
+
+						windowDef red3wins {  
+							text    	"gui::red3_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank3" != 0 )
+						}
+					}
+					windowDef red4 {
+						rect 0,174,640,13
+
+						windowDef red4name {  
+							text    	"gui::red4"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank4" != 0 )
+						}
+						
+						windowDef red4score {  
+							text    	"gui::red4_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank4" != 0 )
+						}
+
+						windowDef red4wins {  
+							text    	"gui::red4_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank4" != 0 )
+						}
+					}
+					windowDef red5 {
+						rect 0,187,640,13
+
+						windowDef red5name {  
+							text    	"gui::red5"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank5" != 0 )
+						}
+						
+						windowDef red5score {  
+							text    	"gui::red5_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank5" != 0 )
+						}
+
+						windowDef red5wins {  
+							text    	"gui::red5_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank5" != 0 )
+						}
+					}
+					windowDef red6 {
+						rect 0,200,640,13
+
+						windowDef red6name {  
+							text    	"gui::red6"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank6" != 0 )
+						}
+						
+						windowDef red6score {  
+							text    	"gui::red6_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank6" != 0 )
+						}
+
+						windowDef red6wins {  
+							text    	"gui::red6_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank6" != 0 )
+						}
+					}
+					windowDef red7 {
+						rect 0,213,640,13
+
+						windowDef red7name {  
+							text    	"gui::red7"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank7" != 0 )
+						}
+						
+						windowDef red7score {  
+							text    	"gui::red7_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank7" != 0 )
+						}
+
+						windowDef red7wins {  
+							text    	"gui::red7_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank7" != 0 )
+						}
+					}
+					windowDef red8 {
+						rect 0,226,640,13
+
+						windowDef red8name {  
+							text    	"gui::red8"
+							font		"fonts/menu"
+							shadow		1  
+							rect 		50, 0, 310, 19
+							textalign	0
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank8" != 0 )
+						}
+						
+						windowDef red8score {  
+							text    	"gui::red8_score" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		370, 0, 100, 19 
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank8" != 0 )
+						}
+
+						windowDef red8wins {  
+							text    	"gui::red8_deaths" 
+							font		"fonts/menu"
+							shadow		1 
+							rect 		470, 0, 100, 19  
+							textalign	1
+							forecolor	1, 1, 1, 0.8
+							textscale 	0.35
+							visible		( "gui::redrank8" != 0 )
+						}
+					}
+					windowDef RedBarSelf {
+						rect		50, ( 133 + ( "gui::redrank_self" - 1 ) * 13 ), 540, 13
+						bordercolor 0.7, 0.8, 0.9, 0.9
+						backcolor		0.7, 0.8, 0.9, 0.2
+						bordersize	1
+						visible		("gui::redrank_self" != 0)	
+					}
+				}
+			}
+		
+			windowDef players {
+				rect 0,6,640,480
+				noTime 1
+				visible		("gui::teamdm" == 0)
+				
+				onTime 1 {
+					transition "player1name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player1wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player1score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player2name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player2wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player2score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player3name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player3wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player3score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player4name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player4wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player4score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player5name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player5wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player5score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player6name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player6wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player6score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player7name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player7wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player7score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player8name::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player8wins::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					transition "player8score::forecolor" "1 1 1 0" "1 1 1 .8" "250";
+					set "players::noTime" "1";
+				}
+				
+				onTime 1000 {
+					transition "player1name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player1wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player1score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player2name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player2wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player2score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player3name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player3wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player3score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player4name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player4wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player4score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player5name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player5wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player5score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player6name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player6wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player6score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player7name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player7wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player7score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player8name::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player8wins::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					transition "player8score::forecolor" "1 1 1 .8" "1 1 1 0" "250";
+					set "players::noTime" "1";
+				}
+				
+				windowDef player1 {
+					rect 0,135,640,13
+
+					windowDef player1name {  
+						text    	"gui::player1"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank1" != 0 )
+					}
+					
+					windowDef player1score {  
+						text    	"gui::player1_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank1" != 0 )
+					}
+
+					windowDef player1wins {  
+						text    	"gui::player1_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank1" != 0 )
+					}
+				}
+				windowDef player2 {
+					rect 0,148,640,13
+
+					windowDef player2name {  
+						text    	"gui::player2"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank2" != 0 )
+					}
+					
+					windowDef player2score {  
+						text    	"gui::player2_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank2" != 0 )
+					}
+
+					windowDef player2wins {  
+						text    	"gui::player2_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank2" != 0 )
+					}
+				}
+				windowDef player3 {
+					rect 0,161,640,13
+
+					windowDef player3name {  
+						text    	"gui::player3"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank3" != 0 )
+					}
+					
+					windowDef player3score {  
+						text    	"gui::player3_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank3" != 0 )
+					}
+
+					windowDef player3wins {  
+						text    	"gui::player3_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank3" != 0 )
+					}
+				}
+				windowDef player4 {
+					rect 0,174,640,13
+
+					windowDef player4name {  
+						text    	"gui::player4"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank4" != 0 )
+					}
+					
+					windowDef player4score {  
+						text    	"gui::player4_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank4" != 0 )
+					}
+
+					windowDef player4wins {  
+						text    	"gui::player4_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank4" != 0 )
+					}
+				}
+				windowDef player5 {
+					rect 0,187,640,13
+
+					windowDef player5name {  
+						text    	"gui::player5"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank5" != 0 )
+					}
+					
+					windowDef player5score {  
+						text    	"gui::player5_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank5" != 0 )
+					}
+
+					windowDef player5wins {  
+						text    	"gui::player5_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank5" != 0 )
+					}
+				}
+				windowDef player6 {
+					rect 0,200,640,13
+
+					windowDef player6name {  
+						text    	"gui::player6"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank6" != 0 )
+					}
+					
+					windowDef player6score {  
+						text    	"gui::player6_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank6" != 0 )
+					}
+
+					windowDef player6wins {  
+						text    	"gui::player6_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank6" != 0 )
+					}
+				}
+				windowDef player7 {
+					rect 0,213,640,13
+
+					windowDef player7name {  
+						text    	"gui::player7"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank7" != 0 )
+					}
+					
+					windowDef player7score {  
+						text    	"gui::player7_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank7" != 0 )
+					}
+
+					windowDef player7wins {  
+						text    	"gui::player7_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank7" != 0 )
+					}
+				}
+				windowDef player8 {
+					rect 0,226,640,13
+
+					windowDef player8name {  
+						text    	"gui::player8"
+						font		"fonts/menu"
+						shadow		1  
+						rect 		50, 0, 310, 19
+						textalign	0
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank8" != 0 )
+					}
+					
+					windowDef player8score {  
+						text    	"gui::player8_score" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		370, 0, 100, 19 
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank8" != 0 )
+					}
+
+					windowDef player8wins {  
+						text    	"gui::player8_deaths" 
+						font		"fonts/menu"
+						shadow		1 
+						rect 		470, 0, 100, 19  
+						textalign	1
+						forecolor	1, 1, 1, 0.8
+						textscale 	0.35
+						visible		( "gui::rank8" != 0 )
+					}
+				}
+				windowDef BarSelf {
+					rect		50, ( 133 + ( "gui::rank_self" - 1 ) * 13 ), 540, 15
+					bordercolor 0.7, 0.8, 0.9, 0.9
+					backcolor		0.7, 0.8, 0.9, 0.2
+					bordersize	1
+					visible		("gui::rank_self" != 0)	
+				}
+			}
+			
+			windowDef Options {
+				rect 0,0,640,480
+
+				windowDef ChangeTeamButton
+				{
+					rect 250,280,240,45
+					visible		"gui::showteambutton"
+
+					windowDef SettingsButtonGraphic
+					{
+						rect	0,0,20,20			// winmerge
+						visible	1
+						background	"guis/assets/hawk4/y_button"
+						matcolor	1,1,1,1
+					}
+					windowDef SettingsButtonText2
+					{
+						rect 23,5,214,40			// winmerge
+						visible	1
+						forecolor	1,1,1,1
+						text	"#str_16305"
+						textscale	.35
+						shadow		1
+						font	"fonts/menu"
+					}					
+				}
+				
+				windowDef ResumeFromPaused
+				{
+					rect	100,317,440,32
+					visible	1
+					dropshadow	1
+					forecolor	1,1,1,1
+					text	"#str_16061"
+					textscale	0.55
+					font	"fonts/menu"
+					textalign	1
+					noTime 1
+					
+					onTime 1 {
+						setFocus "nullWindow";
+					}
+					
+					onTime 50 {
+						set "cmd" "close" ;
+					}
+
+					onPadEnter {
+						transition	"ResumeFromPaused::forecolor" "1 1 1 1" "0 0 0 1" "200";
+						resetTime "MenuBar2H" "0";
+					}
+
+					onPadExit {
+						transition	"ResumeFromPaused::forecolor" "0 0 0 1" "1 1 1 1" "200";
+						resetTime "MenuBar2H" "1000";
+					}
+
+					onPadDown {
+						set "cmd" "play Venom_MenUp";
+						setFocus "PauseOptions";
+					}
+
+					onPadOpt2
+					{
+						set "cmd" "venom_changeTeam";
+					}
+					
+					onAction {
+						set "cmd" "play Venom_Sel";
+						resetTime "ResumeFromPaused" "0";
+					}
+
+					onPadCancel {
+						set "cmd" "play Venom_Back";
+						resetTime "ResumeFromPaused" "0";
+					}
+				}
+
+				windowDef PauseOptions
+				{
+					rect	100,349,440,32
+					textalign 1
+					visible	1
+					forecolor	1,1,1,1
+					text	"#str_16063"
+					textscale	.55
+					font	"fonts/menu"
+
+					onPadEnter {
+						transition	"PauseOptions::forecolor" "1 1 1 1" "0 0 0 1" "200";
+						resetTime "MenuBar3H" "0";
+					}
+
+					onPadExit {
+						transition	"PauseOptions::forecolor" "0 0 0 1" "1 1 1 1" "200";
+						resetTime "MenuBar3H" "1000";
+					}
+
+					onPadUp {
+						set "cmd" "play Venom_MenUp";
+						setFocus "ResumeFromPaused";
+					}
+
+					onPadDown {
+						set "cmd" "play Venom_MenUp";
+						setFocus "QuitGame";
+					}
+
+					onPadOpt2
+					{
+						set "cmd" "venom_changeTeam";
+					}
+					
+					onAction {
+						set "cmd" "play Venom_Sel";
+						resetTime "AnimPausedToOptions" "0";
+					}
+
+					onPadCancel {
+						set "cmd" "play Venom_Back";
+						resetTime "ResumeFromPaused" "0";
+					}
+				}
+				
+				windowDef QuitGame
+				{
+					rect	100,381,440,32
+					textalign	1
+					visible	1
+					forecolor	1,1,1,1
+					text	"#str_16064"
+					textscale	.55
+					font	"fonts/menu"
+					noTime	1
+
+					onPadEnter {
+						transition	"QuitGame::forecolor" "1 1 1 1" "0 0 0 1" "200";
+						resetTime "MenuBar4H" "0";
+					}
+
+					onPadExit {
+						transition	"QuitGame::forecolor" "0 0 0 1" "1 1 1 1" "200";
+						resetTime "MenuBar4H" "1000";
+					}
+
+					onPadUp {
+						set "cmd" "play Venom_MenUp";
+						setFocus "PauseOptions";
+					}
+
+					onAction {
+						set "cmd" "play Venom_Sel";
+						setFocus "NullWindow";
+						set "QuitConfirmBox::visible" "1";
+						setFocus "QuitConfirmNo";
+					}
+
+					onPadOpt2
+					{
+						set "cmd" "venom_changeTeam";
+					}
+					
+					onPadCancel {
+						set "cmd" "play Venom_Back";
+						resetTime "ResumeFromPaused" "0";
+					}
+
+					onTime 1 {
+						transition "Fadeout::backcolor" "0 0 0 0" "0 0 0 1" "250";
+					}
+					
+					onTime 350 {
+						set "cmd" "exec mp_disconnect";
+					}
+				}
+			}
+		}
+	}
+	windowDef QuitConfirmBox
+	{
+		rect 0,0,853,480
+		backcolor 0,0,0,.4
+		visible 0
+		
+		windowDef QuitConfirmBG
+		{
+			rect 186,160,480,160
+
+			windowDef QuitConfirmBGTL 
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGTM 
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef QuitConfirmBGTR
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGCL
+			{
+				rect		0,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef QuitConfirmBGCM
+			{
+				rect		16,16,448,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef QuitConfirmBGCR
+			{
+				rect		464,16,480,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef QuitConfirmBGBL 
+			{
+				rect		0,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef QuitConfirmBGBM 
+			{
+				rect		16,104,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGBR
+			{
+				rect		464,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef QuitConfirmBGTL2
+			{
+				rect		0,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGTM2
+			{
+				rect		16,0,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+			}
+			windowDef QuitConfirmBGTR2
+			{
+				rect		464,0,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGCL2
+			{
+				rect		0,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+			}
+			windowDef QuitConfirmBGCM2
+			{
+				rect		16,16,448,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit02"
+			}
+			windowDef QuitConfirmBGCR2
+			{
+				rect		464,16,16,88
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit03"
+				matscalex	-1
+			}
+			windowDef QuitConfirmBGBL2
+			{
+				rect		0,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+			}
+			windowDef QuitConfirmBGBM2
+			{
+				rect		16,104,448,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit04"
+				matscaley	-1
+			}
+			windowDef QuitConfirmBGBR2
+			{
+				rect		464,104,16,16
+				visible		1
+				matcolor	1,1,1,1
+				background	"guis/assets/hawk4/greykit01"
+				matscalex	-1
+			}
+			windowDef QuitConfirmMessage
+			{
+				rect		40,20,400,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_20124"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+			}
+			windowDef QuitConfirmBar1
+			{
+				rect		40,68,160,80
+				visible	1
+				windowDef QuitConfirmBar1L
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar1M
+				{
+					rect	40,0,80,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar1R
+				{
+					rect	120,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+					matscalex	-1
+				}
+				windowDef QuitConfirmBar1H
+				{
+					rect		0,0,160,80
+					visible	1
+					noTime	1
+
+					onTime 1 {
+						transition "QuitConfirmBar1LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar1MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar1RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					}
+
+					onTime 251 {
+						set "QuitConfirmBar1H::noTime" "1";
+					}
+
+					onTime 1001 {
+						transition "QuitConfirmBar1LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar1MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar1RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					}
+
+					onTime 1251 {
+						set "QuitConfirmBar1H::noTime" "1";
+					}
+
+					windowDef QuitConfirmBar1LH
+					{
+						rect	0,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar1MH
+					{
+						rect	40,0,80,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit02_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar1RH
+					{
+						rect	120,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+						matscalex	-1
+					}
+				}
+			}
+			windowDef QuitConfirmBar2
+			{
+				rect		280,68,160,80
+				visible	1
+				windowDef QuitConfirmBar2L
+				{
+					rect	0,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar2M
+				{
+					rect	40,0,80,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit02"
+					matcolor	1,1,1,1
+				}
+				windowDef QuitConfirmBar2R
+				{
+					rect	120,0,40,40
+					visible	1
+					background	"guis/assets/hawk4/bar_kit01"
+					matcolor	1,1,1,1
+					matscalex	-1
+				}
+				windowDef QuitConfirmBar2H
+				{
+					rect		0,0,160,80
+					visible	1
+					noTime	1
+
+					onTime 1 {
+						transition "QuitConfirmBar2LH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar2MH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+						transition "QuitConfirmBar2RH::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					}
+
+					onTime 251 {
+						set "QuitConfirmBar2H::noTime" "1";
+					}
+
+					onTime 1001 {
+						transition "QuitConfirmBar2LH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar2MH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+						transition "QuitConfirmBar2RH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					}
+
+					onTime 1251 {
+						set "QuitConfirmBar2H::noTime" "1";
+					}
+
+					windowDef QuitConfirmBar2LH
+					{
+						rect	0,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar2MH
+					{
+						rect	40,0,80,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit02_hilight"
+						matcolor	1,1,1,0
+					}
+					windowDef QuitConfirmBar2RH
+					{
+						rect	120,0,40,40
+						visible	1
+						background	"guis/assets/hawk4/bar_kit01_hilight"
+						matcolor	1,1,1,0
+						matscalex	-1
+					}
+				}
+			}
+			windowDef QuitConfirmYes
+			{
+				rect		40,80,160,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16052"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+				
+				onPadEnter {
+					transition "QuitConfirmYes::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					resetTime "QuitConfirmBar1H" "0";
+				}
+				
+				onPadExit {
+					transition "QuitConfirmYes::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					resetTime "QuitConfirmBar1H" "1000";
+				}
+				
+				onPadRight {
+					setFocus "QuitConfirmNo";
+				}
+				
+				onAction {
+					resetTime "QuitGame" "0";
+				}
+			}
+			windowDef QuitConfirmNo
+			{
+				rect		280,80,160,80
+				visible		1
+				forecolor	1,1,1,1
+				text		"#str_16053"
+				font		"fonts/menu"
+				textscale	.6
+				textalign	1
+				
+				onPadEnter {
+					transition "QuitConfirmNo::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					resetTime "QuitConfirmBar2H" "0";
+				}
+				
+				onPadExit {
+					transition "QuitConfirmNo::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					resetTime "QuitConfirmBar2H" "1000";
+				}
+				
+				onPadLeft {
+					setFocus "QuitConfirmYes";
+				}
+				
+				onAction {
+					set "QuitConfirmBox::visible" "0";
+					SetFocus "QuitGame";
+				}
+			}
+		}
+	}
+	windowDef AnimPausedToOptions
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "ScoreboardHolderOut" "0";
+		}
+		
+		onTime 250 {
+			transition "MenuBar1L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar1R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar1M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar5L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar5R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			transition "MenuBar5M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+			resetTime "OptionsMenuIn" "0";
+		}
+		
+		onTime 500 {
+			setFocus "Thumbsticks";
+		}
+	}
+	windowDef AnimOptionsToPaused
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			transition "MenuBar1L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar1R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar1M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar5L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar5R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			transition "MenuBar5M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			resetTime "OptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "ScoreboardHolderIn" "0";
+		}	
+	}
+	windowDef AnimOptionsToThumbsticks
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "Bars5Out" "0";
+			resetTime "OptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			set "cmd" "venom_remapPad";
+			resetTime "ThumbsticksMenuIn" "0";
+		}
+	}
+	windowDef AnimThumbsticksToOptions
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "ThumbsticksMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "Bars5In" "0";
+			resetTime "OptionsMenuIn" "0";
+		}
+		
+		onTime 500 {
+			setFocus "Thumbsticks";
+		}
+	}
+	windowDef AnimOptionsToButtons
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "Bars5Out" "0";
+			resetTime "OptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			set "cmd" "venom_remapPad";
+			resetTime "ButtonsMenuIn" "0";
+		}
+	}
+	windowDef AnimButtonsToOptions
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "ButtonsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "Bars5In" "0";
+			resetTime "OptionsMenuIn" "0";
+		}
+		
+		onTime 500 {
+			setFocus "Buttons";
+		}
+	}
+	windowDef AnimGameOptionsIn
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "Bars5Out" "0";
+			resetTime "OptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "GameOptionsMenuIn" "0";
+		}
+	}
+	windowDef AnimGameOptionsOut
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "GameOptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "Bars5In" "0";
+			resetTime "OptionsMenuIn" "0";
+		}
+		
+		onTime 500 {
+			setFocus "GameOptions";
+		}
+	}
+	windowDef AnimVideoOptionsIn
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "Bars5Out" "0";
+			resetTime "OptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "VideoOptionsMenuIn" "0";
+		}
+	}
+	windowDef AnimVideoOptionsOut
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "VideoOptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "Bars5In" "0";
+			resetTime "OptionsMenuIn" "0";
+		}
+		
+		onTime 500 {
+			setFocus "Video";
+		}
+	}
+	windowDef AnimSoundOptionsIn
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "Bars5Out" "0";
+			resetTime "OptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "SoundOptionsMenuIn" "0";
+		}
+	}
+	windowDef AnimSoundOptionsOut
+	{
+		rect	0,0,1,1
+		visible	1
+		noTime	1
+		
+		onTime 1 {
+			resetTime "SoundOptionsMenuOut" "0";
+		}
+		
+		onTime 250 {
+			resetTime "Bars5In" "0";
+			resetTime "OptionsMenuIn" "0";
+		}
+		
+		onTime 500 {
+			setFocus "Audio";
+		}
+	}
+	windowDef OptionsMenu
+	{
+		rect	106,32,633,448
+		visible	0
+
+		windowDef OptionsMenuOut
+		{
+			rect 0,0,1,1
+			noTime 1
+			visible 1
+			
+			onTime 1 {
+				setFocus "nullWindow";
+				transition "Thumbsticks::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "Buttons::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "GameOptions::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "Video::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "Audio::forecolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+			
+			onTime 250 {
+				set "OptionsMenu::visible" "0";
+			}
+		}
+		windowDef OptionsMenuIn
+		{
+			rect 0,0,1,1
+			noTime 1
+			visible 1
+			
+			onTime 1 {
+				set "OptionsMenu::visible" "1";
+				transition "Thumbsticks::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "Buttons::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "GameOptions::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "Video::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "Audio::forecolor" "1 1 1 0" "1 1 1 1" "250";
+			}
+		}
+		windowDef Thumbsticks
+		{
+			rect	180,253,280,32
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16070"
+			textscale	.6
+			textalign	1
+			font	"fonts/menu"
+
+			onPadEnter {
+				transition	"Thumbsticks::forecolor" "1 1 1 1" "0 0 0 1" "200";
+				resetTime "MenuBar1H" "0";
+			}
+
+			onPadExit {
+				transition	"Thumbsticks::forecolor" "0 0 0 1" "1 1 1 1" "200";
+				resetTime "MenuBar1H" "1000";
+			}
+
+			onPadDown {
+				set "cmd" "play Venom_MenUp";
+				setFocus "Buttons";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimOptionsToPaused" "0";
+			}
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				resetTime "AnimOptionsToThumbsticks" "0";
+			}
+		}
+		windowDef Buttons
+		{
+			rect	180,285,280,32
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16071"
+			textscale	.6
+			textalign	1
+			font	"fonts/menu"
+
+			onPadEnter {
+				transition	"Buttons::forecolor" "1 1 1 1" "0 0 0 1" "200";
+				resetTime "MenuBar2H" "0";
+			}
+
+			onPadExit {
+				transition	"Buttons::forecolor" "0 0 0 1" "1 1 1 1" "200";
+				resetTime "MenuBar2H" "1000";
+			}
+
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "Thumbsticks";
+			}
+
+			onPadDown {
+				set "cmd" "play Venom_MenUp";
+				setFocus "GameOptions";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimOptionsToPaused" "0";
+			}
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				resetTime "AnimOptionsToButtons" "0";
+			}
+		}
+		windowDef GameOptions
+		{
+			rect	180,317,280,32
+			visible	1
+			forecolor	1,1,1,0
+#localise LANG_SPANISH
+			text	"#str_18000"
+#else
+			text	"#str_16072"
+#endif
+			textscale	.6
+			textalign	1
+			font	"fonts/menu"
+
+			onPadEnter {
+				transition	"GameOptions::forecolor" "1 1 1 1" "0 0 0 1" "200";
+				resetTime "MenuBar3H" "0";
+			}
+
+			onPadExit {
+				transition	"GameOptions::forecolor" "0 0 0 1" "1 1 1 1" "200";
+				resetTime "MenuBar3H" "1000";
+			}
+
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "Buttons";
+			}
+
+			onPadDown {
+				set "cmd" "play Venom_MenUp";
+				setFocus "Video";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimOptionsToPaused" "0";
+			}
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				resetTime "AnimGameOptionsIn" "0";
+			}
+		}
+		windowDef Video
+		{
+			rect	180,349,280,32
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16073"
+			textscale	.6
+			textalign	1
+			font	"fonts/menu"
+
+			onPadEnter {
+				transition	"Video::forecolor" "1 1 1 1" "0 0 0 1" "200";
+				resetTime "MenuBar4H" "0";
+			}
+
+			onPadExit {
+				transition	"Video::forecolor" "0 0 0 1" "1 1 1 1" "200";
+				resetTime "MenuBar4H" "1000";
+			}
+
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "GameOptions";
+			}
+
+			onPadDown {
+				set "cmd" "play Venom_MenUp";
+				setFocus "Audio";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimOptionsToPaused" "0";
+			}
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				resetTime "AnimVideoOptionsIn" "0";
+			}
+		}
+		windowDef Audio
+		{
+			rect	180,381,280,32
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16074"
+			textscale	.6
+			textalign	1
+			font	"fonts/menu"
+
+			onPadEnter {
+				transition	"Audio::forecolor" "1 1 1 1" "0 0 0 1" "200";
+				resetTime "MenuBar5H" "0";
+			}
+
+			onPadExit {
+				transition	"Audio::forecolor" "0 0 0 1" "1 1 1 1" "200";
+				resetTime "MenuBar5H" "1000";
+			}
+
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "Video";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimOptionsToPaused" "0";
+			}
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				resetTime "AnimSoundOptionsIn" "0";
+			}
+		}
+	}
+	windowDef ThumbsticksMenu
+	{
+		rect	20,0,853,480
+		visible	0
+		
+		windowDef ThumbsticksMenuIn
+		{
+			rect		0,0,1,1
+			visible		1
+			noTime		1
+			
+			onTime 1 {
+				set "ThumbsticksMenu::visible" "1";
+				transition "ThumbsticksBG::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ThumbsticksConfigHeader::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ThumbsticksLeftArrow::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ThumbsticksRightArrow::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ThumbsticksConfigNumber::forecolor" "1 1 1 0" "1 1 1 0.4" "250";
+				transition "LeftStickText1::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "LeftStickText2::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "RightStickText1::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "RightStickText2::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "DPadText1::forecolor" "1 1 1 0" "1 1 1 1" "250";
+			}
+			
+			onTime 250 {
+				setFocus "ThumbsticksConfigNumber";
+			}
+		}
+
+		windowDef ThumbsticksMenuOut
+		{
+			rect		0,0,1,1
+			visible		1
+			noTime		1
+			
+			onTime 1 {
+				setFocus "nullWindow";
+				transition "ThumbsticksBG::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ThumbsticksConfigHeader::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ThumbsticksLeftArrow::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ThumbsticksRightArrow::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ThumbsticksConfigNumber::forecolor" "1 1 1 0.4" "1 1 1 0" "250";
+				transition "LeftStickText1::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "LeftStickText2::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "RightStickText1::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "RightStickText2::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "DPadText1::forecolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+			
+			onTime 250 {
+				set "ThumbsticksMenu::visible" "0";
+			}
+		}
+		
+		windowDef ThumbsticksBG
+		{
+			rect	102,80,688,344
+			visible	1
+			background	"guis/assets/hawk4/controller_thumbsticks"
+			matcolor	1,1,1,0
+		}
+		windowDef ThumbsticksConfigHeader
+		{
+			rect	320,136,310,24
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16093"
+			textscale	.6
+			textalign	2
+			font	"fonts/menu"
+		}
+		windowDef ThumbsticksConfigNumber
+		{
+			rect	639,136,104,152
+			visible	1
+			forecolor	1,1,1,0.3
+			text	"gui::venom_stickNumber"
+			textscale	1.3
+			textaligny	0
+			textalign	1
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				ResetTime "AnimThumbsticksToOptions" "0";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				ResetTime "AnimThumbsticksToOptions" "0";
+			}
+			
+			onPadLeft {
+				set "cmd" "venom_changePadConfig 1 -1";
+				set "cmd" "venom_remapPad";
+				set "cmd" "play Venom_LRSelect";
+				transition "ThumbsticksLeftArrowH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+
+			onPadRight {
+				set "cmd" "venom_changePadConfig 1 1";
+				set "cmd" "venom_remapPad";
+				set "cmd" "play Venom_LRSelect";
+				transition "ThumbsticksRightArrowH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+		}
+		windowDef ThumbsticksLeftArrow
+		{
+			rect	649,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_left01"
+			matcolor	1,1,1,0
+		}
+		windowDef ThumbsticksRightArrow
+		{
+			rect	709,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_right01"
+			matcolor	1,1,1,0
+		}
+		windowDef ThumbsticksLeftArrowH
+		{
+			rect	649,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_left02"
+			matcolor	1,1,1,0
+		}
+		windowDef ThumbsticksRightArrowH
+		{
+			rect	709,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_right02"
+			matcolor	1,1,1,0
+		}
+		windowDef RightStickText1
+		{
+			rect	375,330,200,16
+			visible	1
+			forecolor	1,1,1,1
+			text	"gui::venom_AxisName1"
+			textscale	.35
+			font	"fonts/menu"
+			textalign	2
+			shadow		1
+		}
+		windowDef RightStickText2
+		{
+			rect	275,346,300,16
+			visible	1
+			forecolor	1,1,1,1
+			text	"gui::venom_Stick1"
+			textscale	.35
+			font	"fonts/menu"
+			textalign	2
+			shadow		1
+		}
+		windowDef LeftStickText1
+		{
+			rect	78,244,290,16
+			visible	1
+			forecolor	1,1,1,1
+			text	"gui::venom_AxisName0"
+			textscale	.35
+			font	"fonts/menu"
+			textalign	2
+			shadow		1
+		}
+		windowDef LeftStickText2
+		{
+			rect	18,260,350,16
+			visible	1
+			forecolor	1,1,1,1
+			text	"gui::venom_Stick0"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	2
+			shadow		1
+		}
+		windowDef DPadText1
+		{
+			rect	70,287,290,50
+			visible	1
+			forecolor	1,1,1,1
+			text	"#str_16378"
+			textscale	.35
+			font	"fonts/menu"
+			textalign	2
+			shadow		1
+		}
+	}
+	windowDef ButtonsMenu
+	{
+		rect	20,0,853,480
+		visible	0
+
+		windowDef ButtonsMenuIn
+		{
+			rect		0,0,1,1
+			visible		1
+			noTime		1
+			
+			onTime 1 {
+				set "ButtonsMenu::visible" "1";
+				transition "ButtonsBG::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ButtonConfigHeader::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ButtonsLeftArrow::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ButtonsRightArrow::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ButtonConfigNumber::forecolor" "1 1 1 0" "1 1 1 0.4" "250";
+				transition "RightTriggerText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "LeftTriggerText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "RightShoulderText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "LeftShoulderText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "StartButtonText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "AButtonText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "BButtonText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "XButtonText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "YButtonText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+			}
+			
+			onTime 250 {
+				setFocus "ButtonConfigNumber";
+			}
+		}
+
+		windowDef ButtonsMenuOut
+		{
+			rect		0,0,1,1
+			visible		1
+			noTime		1
+			
+			onTime 1 {
+				setFocus "nullWindow";
+				transition "ButtonsBG::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ButtonConfigHeader::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ButtonsLeftArrow::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ButtonsRightArrow::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ButtonConfigNumber::forecolor" "1 1 1 0.4" "1 1 1 0" "250";
+				transition "RightTriggerText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "LeftTriggerText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "RightShoulderText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "LeftShoulderText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "StartButtonText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "AButtonText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "BButtonText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "XButtonText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "YButtonText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+			
+			onTime 250 {
+				set "ButtonsMenu::visible" "0";
+			}
+		}
+		windowDef ButtonsBG
+		{
+			rect	102,80,688,344
+			visible	1
+			background	"guis/assets/hawk4/controller_buttons"
+			matcolor	1,1,1,0
+		}
+		windowDef ButtonConfigHeader
+		{
+			rect	315,135,300,24
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16093"
+			textscale	.6
+			textalign	2
+			font	"fonts/menu"
+		}
+		windowDef ButtonConfigNumber
+		{
+			rect	639,136,104,152
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_buttonNumber"
+			textscale	1.3
+			textaligny	0
+			textalign	1
+
+			onAction {
+				set "cmd" "play Venom_Sel";
+				ResetTime "AnimButtonsToOptions" "0";
+			}
+
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				ResetTime "AnimButtonsToOptions" "0";
+			}
+			
+			onPadLeft {
+				set "cmd" "venom_changePadConfig 0 -1";
+				set "cmd" "venom_remapPad";
+				set "cmd" "play Venom_LRSelect";
+				transition "ButtonsLeftArrowH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+
+			onPadRight {
+				set "cmd" "venom_changePadConfig 0 1";
+				set "cmd" "venom_remapPad";
+				set "cmd" "play Venom_LRSelect";
+				transition "ButtonsRightArrowH::matcolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+		}
+		windowDef LeftTriggerText
+		{
+			rect	144,187,163,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad0"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	2
+			shadow		1
+		}
+		windowDef RightTriggerText
+		{
+			rect	528,187,150,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad2"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	0
+			shadow		1
+		}
+		windowDef RightShoulderText
+		{
+			rect	534,210,168,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad3"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	0
+			shadow		1
+		}
+		windowDef LeftShoulderText
+		{
+			rect	131,210,163,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad1"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	2
+			shadow		1
+		}
+		windowDef StartButtonText
+		{
+			rect	344,330,150,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16094"
+			textscale	.35
+			font	"fonts/menu"
+			textalign	1
+			shadow		1
+		}
+		windowDef YButtonText
+		{
+			rect	557,241,150,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad7"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	0
+			shadow		1
+		}
+		windowDef AButtonText
+		{
+			rect	568,272,150,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad4"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	0
+			shadow		1
+		}
+		windowDef BButtonText
+		{
+			rect	562,257,150,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad5"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	0
+			shadow		1
+		}
+		windowDef XButtonText
+		{
+			rect	574,288,150,16
+			visible	1
+			forecolor	1,1,1,0
+			text	"gui::venom_Pad6"
+			textscale	.35
+			font	"fonts/menu"
+			align	1
+			textalign	0
+			shadow		1
+		}
+		windowDef ButtonsLeftArrow
+		{
+			rect	649,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_left01"
+			matcolor	1,1,1,0
+		}
+		windowDef ButtonsRightArrow
+		{
+			rect	709,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_right01"
+			matcolor	1,1,1,0
+		}
+		windowDef ButtonsLeftArrowH
+		{
+			rect	649,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_left02"
+			matcolor	1,1,1,0
+		}
+		windowDef ButtonsRightArrowH
+		{
+			rect	709,145,24,24
+			visible	1
+			background	"guis/assets/hawk4/arrow_right02"
+			matcolor	1,1,1,0
+		}
+	}
+	windowDef GameOptionsMenu
+	{
+		rect	101,-2,853,480
+		visible	0
+		
+		windowDef GameOptionsMenuIn
+		{
+			rect	0,0,1,1
+			visible	1
+			noTime	1
+			
+			onTime 1 {
+				set "GameOptionsMenu::visible" "1";
+				resetTime "Anim8OptionsIn" "0";
+				transition "AutoWeaponSwitchText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "InvertAimText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "AimAssistText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "XSenseText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "YSenseText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "CrouchText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ZoomText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "VibrationText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "AutoWeaponSwitchOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "AimAssistOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "InvertAimOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "XSenseOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "YSenseOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "CrouchOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ZoomOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "VibrationOpt::forecolor" "1 1 1 0" "1 1 1 1" "250";
+			}
+			
+			onTime 250 {
+				setFocus "VibrationOpt";
+			}
+		}
+
+		windowDef GameOptionsMenuOut
+		{
+			rect	0,0,1,1
+			visible	1
+			noTime	1
+			
+			onTime 1 {
+				setFocus "nullWindow";
+				resetTime "Anim8OptionsOut" "0";
+				transition "AutoWeaponSwitchText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "InvertAimText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "AimAssistText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "XSenseText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "YSenseText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "CrouchText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ZoomText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "VibrationText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "AutoWeaponSwitchOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "AimAssistOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "InvertAimOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "XSenseOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "YSenseOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "CrouchOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ZoomOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "VibrationOpt::forecolor" "1 1 1 1" "1 1 1 0" "250";
+			}
+			
+			onTime 250 {
+				set "GameOptionsMenu::visible" "0";
+			}
+		}
+
+		windowDef GameOptionsPlainText
+		{
+			rect	-55,6,640,480
+			visible	1
+			windowDef VibrationText
+			{
+				rect	120,114,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16084"
+				textscale	.5
+				font	"fonts/menu"
+			}
+			windowDef AutoWeaponSwitchText
+			{
+				rect	120,144,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16085"
+				textscale	.5
+				font	"fonts/menu"
+			}
+			windowDef AimAssistText
+			{
+				rect	120,174,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16087"
+				textscale	.5
+				font	"fonts/menu"
+			}
+			windowDef InvertAimText
+			{
+				rect		120,204,400,24
+				visible		1
+				forecolor	1,1,1,0
+				text		"#str_16088"
+				textscale	.5
+				font		"fonts/menu"
+			}
+			windowDef CrouchText
+			{
+				rect	120,234,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16089"
+				textscale	.5
+				font	"fonts/menu"
+			}
+			windowDef ZoomText
+			{
+				rect	120,264,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16090"
+				textscale	.5
+				font	"fonts/menu"
+			}
+			windowDef XSenseText
+			{
+				rect	120,294,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16091"
+				textscale	.5
+				font	"fonts/menu"
+			}
+			windowDef YSenseText
+			{
+				rect	120,324,400,24
+				visible	1
+				forecolor	1,1,1,0
+				text	"#str_16092"
+				textscale	.5
+				font	"fonts/menu"
+			}
+		}
+		windowDef GameOptionsMenuOpts
+		{
+			rect	50,6,640,480
+			visible	1
+
+			choiceDef VibrationOpt
+			{
+				rect		400,114,150,24
+				visible		1
+				forecolor	1,1,1,0
+				choices			"#str_16297"
+				values			"0;1"
+				cvar			"ui_padVibration"
+				currentChoice	1
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar1H" "0";
+					transition "VibrationText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "VibrationOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft1::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight1::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar1H" "1000";
+					transition "VibrationText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "VibrationOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft1::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight1::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft1H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight1H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "AutoWeaponSwitchOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef AutoWeaponSwitchOpt
+			{
+				rect	400,144,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"#str_16297"
+				values			"0;1"
+				cvar			"ui_autoSwitch"
+				currentChoice	1
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar2H" "0";
+					transition "AutoWeaponSwitchText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "AutoWeaponSwitchOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft2::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight2::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar2H" "1000";
+					transition "AutoWeaponSwitchText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "AutoWeaponSwitchOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft2::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight2::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft2H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight2H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "VibrationOpt";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "AimAssistOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";						
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef AimAssistOpt
+			{
+				rect	400,174,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"#str_16297"
+				values			"0;1"
+				cvar			"ui_aimAssist"
+				currentChoice	1
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar3H" "0";
+					transition "AimAssistText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "AimAssistOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft3::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight3::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar3H" "1000";
+					transition "AimAssistText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "AimAssistOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft3::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight3::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft3H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight3H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "AutoWeaponSwitchOpt";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "InvertAimOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";						
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef InvertAimOpt
+			{
+				rect	400,204,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"#str_16295"
+				values			"1;0"
+				cvar			"ven_AxisLookPitchInvert"
+				currentChoice	1
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar4H" "0";
+					transition "InvertAimText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "InvertAimOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft4::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight4::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar4H" "1000";
+					transition "InvertAimText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "InvertAimOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft4::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight4::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft4H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight4H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "AimAssistOpt";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "CrouchOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";						
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef CrouchOpt
+			{
+				rect	400,234,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"#str_16298"
+				values			"0;1"
+				cvar			"in_toggleCrouch"
+				currentChoice	1
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar5H" "0";
+					transition "CrouchText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "CrouchOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft5::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight5::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar5H" "1000";
+					transition "CrouchText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "CrouchOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft5::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight5::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft5H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight5H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "InvertAimOpt";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "ZoomOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef ZoomOpt
+			{
+				rect	400,264,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"#str_16297"
+				values			"0;1"
+				cvar			"pm_viewbob"
+				currentChoice	1
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar6H" "0";
+					transition "ZoomText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "ZoomOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft6::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight6::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar6H" "1000";
+					transition "ZoomText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "ZoomOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft6::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight6::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft6H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight6H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "CrouchOpt";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "XSenseOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef XSenseOpt
+			{
+				rect	400,294,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"1;2;3;4;5;6;7;8;9"
+				values			"0.3;0.45;0.6;0.75;0.9;1.05;1.2;1.35;1.5"
+				cvar			"in_yawspeed"
+				currentChoice	5
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar7H" "0";
+					transition "XSenseText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "XSenseOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft7::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight7::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar7H" "1000";
+					transition "XSenseText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "XSenseOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft7::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight7::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft7H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					set "cmd" "venom_ScalePadAccel";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight7H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					set "cmd" "venom_ScalePadAccel";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "ZoomOpt";
+				}
+				
+				onPadDown	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "YSenseOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+			choiceDef YSenseOpt
+			{
+				rect	400,324,150,24
+				visible	1
+				forecolor	1,1,1,0
+				choices			"1;2;3;4;5;6;7;8;9"
+				values			"0.3;0.45;0.6;0.75;0.9;1.05;1.2;1.35;1.5"
+				cvar			"in_pitchspeed"
+				currentChoice	5
+				choiceType		1
+				textscale	.5
+				font	"fonts/menu"
+				textalign	1
+				
+				onPadEnter	{
+					resetTime "OptionBar8H" "0";
+					transition "YSenseText::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "YSenseOpt::forecolor" "1 1 1 1" "0 0 0 1" "250";
+					transition "GameOptionsArrowLeft8::matcolor" "1 1 1 0" "1 1 1 1" "250";
+					transition "GameOptionsArrowRight8::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				}
+				
+				onPadExit	{
+					resetTime "OptionBar8H" "1000";
+					transition "YSenseText::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "YSenseOpt::forecolor" "0 0 0 1" "1 1 1 1" "250";
+					transition "GameOptionsArrowLeft8::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					transition "GameOptionsArrowRight8::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				}
+			
+				onPadLeft	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowLeft8H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					set "cmd" "venom_ScalePadAccel";
+				}
+				
+				onPadRight	{
+					set "cmd" "play Venom_LRSelect";
+					transition "GameOptionsArrowRight8H::matcolor" "1 1 1 1" "1 1 1 0" "250";
+					set "cmd" "venom_ScalePadAccel";
+				}
+				
+				onPadUp	{
+					set "cmd" "play Venom_MenUp";
+					setFocus "XSenseOpt";
+				}
+				
+				onAction	{
+					set "cmd" "play Venom_Sel";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+				
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimGameOptionsOut" "0";
+				}
+			}
+		}
+		windowDef GameOptionsMenuArrows
+		{
+			rect	50,8,640,480
+			visible	1
+
+			windowDef GameOptionsArrowLeft1
+			{
+				rect	384,111,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft2
+			{
+				rect	384,141,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft3
+			{
+				rect	384,171,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft4
+			{
+				rect	384,201,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft5
+			{
+				rect	384,231,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft6
+			{
+				rect	384,261,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft7
+			{
+				rect	384,291,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft8
+			{
+				rect	384,321,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright1
+			{
+				rect	550,111,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright2
+			{
+				rect	550,141,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright3
+			{
+				rect	550,171,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright4
+			{
+				rect	550,201,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright5
+			{
+				rect	550,231,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright6
+			{
+				rect	550,261,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright7
+			{
+				rect	550,291,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright8
+			{
+				rect	550,321,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right01"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft1H
+			{
+				rect	384,111,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft2H
+			{
+				rect	384,141,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft3H
+			{
+				rect	384,171,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft4H
+			{
+				rect	384,201,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft5H
+			{
+				rect	384,231,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft6H
+			{
+				rect	384,261,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft7H
+			{
+				rect	384,291,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowLeft8H
+			{
+				rect	384,321,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_left02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright1H
+			{
+				rect	550,111,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright2H
+			{
+				rect	550,141,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright3H
+			{
+				rect	550,171,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright4H
+			{
+				rect	550,201,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright5H
+			{
+				rect	550,231,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright6H
+			{
+				rect	550,261,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright7H
+			{
+				rect	550,291,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+			windowDef GameOptionsArrowright8H
+			{
+				rect	550,321,16,16
+				visible	1
+				background	"guis/assets/hawk4/arrow_right02"
+				matcolor	1,1,1,0
+			}
+		}			
+	}
+	windowDef VideoOptionsMenu
+	{
+		rect	0,0,853,480
+		visible	0
+
+		windowDef VideoOptionsMenuIn {
+			rect	0,0,1,1
+			visible 1
+			noTime	1
+			
+			onTime 1 {
+				set "OptionBar1::rect"  "186 320 488 40";
+				set "OptionBar1M::rect" "40 0 400 40";
+				set "OptionBar1R::rect" "440 0 40 40";
+				set "OptionBar2::rect"  "186 350 488 40";
+				set "OptionBar2M::rect" "40 0 400 40";
+				set "OptionBar2R::rect" "440 0 40 40";
+				set "OptionBar3::rect"  "236 380 388 40";
+				set "OptionBar3M::rect" "40 0 300 40";
+				set "OptionBar3R::rect" "340 0 40 40";
+				set "OptionBar1H::rect"  "0 0 488 40";
+				set "OptionBar1MH::rect" "40 0 400 40";
+				set "OptionBar1RH::rect" "440 0 40 40";
+				set "OptionBar2H::rect"  "0 0 488 40";
+				set "OptionBar2MH::rect" "40 0 400 40";
+				set "OptionBar2RH::rect" "440 0 40 40";
+				set "OptionBar3H::rect"  "0 0 388 40";
+				set "OptionBar3MH::rect" "40 0 300 40";
+				set "OptionBar3RH::rect" "340 0 40 40";
+				transition "OptionBar1L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar1M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar1R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				set "OptionBars::visible" "1";
+				transition "BrightnessVideoText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "GammaVideoText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ResetVideoToDefaults::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				resetTime "VideoSlider1" "0";
+				resetTime "VideoSlider2" "0";
+				set "VideoOptionsMenu::visible" "1";
+			}
+			
+			onTime 250 {
+				setFocus "VideoLimiter1";
+			}
+		}
+
+		windowDef VideoOptionsMenuOut {
+			rect	0,0,1,1
+			visible 1
+			noTime	1
+			
+			onTime 1 {
+				setFocus "nullWindow";
+				transition "OptionBar1L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar1M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar1R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "BrightnessVideoText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "GammaVideoText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ResetVideoToDefaults::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				resetTime "VideoSlider1" "1000";
+				resetTime "VideoSlider2" "1000";
+			}
+			
+			onTime 250 {
+				set "VideoOptionsMenu::visible" "0";
+				set "OptionBars::visible" "0";
+			}
+		}
+		windowDef BrightnessVideoText
+		{
+			rect	210,332,400,24
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16076"
+			textscale	.5
+			font	"fonts/menu"
+		}
+		windowDef GammaVideoText
+		{
+			rect	210,362,400,24
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16077"
+			textscale	.5
+			font	"fonts/menu"			
+		}
+		windowDef ResetVideoToDefaults
+		{
+			rect	160,392,520,24
+			visible	1
+			forecolor	1,1,1,0
+			text	"#str_16078"
+			textscale	.5
+			font	"fonts/menu"
+			textalign	1
+			
+			onPadEnter {
+				transition "ResetVideoToDefaults::forecolor" "1 1 1 1" "0 0 0 1" "100";
+				resetTime "OptionBar3H" "0";
+			}
+			
+			onPadExit {
+				transition "ResetVideoToDefaults::forecolor" "0 0 0 1" "1 1 1 1" "100";
+				resetTime "OptionBar3H" "1000";
+			}
+
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "VideoLimiter2";
+			}
+			
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimVideoOptionsOut" "0";
+			}
+			
+			onAction {
+				set "cmd" "play Venom_Sel";
+				set "cmd" "venom_resetVideoSettings";
+			}
+		}
+		windowDef VideoSlider1
+		{
+			rect	490,325,168,32
+			visible	1
+			noTime 1
+			
+			onTime 1
+			{
+				transition "VideoBack1L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoBack1M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoBack1R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoScroller1::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoLimiter1::forecolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoLimiter1::hovercolor" "0 0 0 0" "0 0 0 .85" "500";
+				transition "VideoFront1L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoFront1M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoFront1R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				set "noTime" "1";
+			}
+			
+			onTime 1001
+			{
+				transition "VideoBack1L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoBack1M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoBack1R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoScroller1::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoLimiter1::forecolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoLimiter1::hovercolor" "0 0 0 .85" "0 0 0 0" "500";
+				transition "VideoFront1L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoFront1M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoFront1R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				set "noTime" "1";
+			}
+			
+			windowDef VideoBack1L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoBack1M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoBack1R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_right"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoScroller1
+			{
+				rect	8,7,140,16
+				visible	1
+				background	"guis/assets/hawk4/soundwave_scroller"
+				matcolor	1,1,1,0
+			}
+			sliderDef VideoLimiter1
+			{
+				rect	8,9,140,12
+				visible	1
+				foreColor 1,1,1,0
+				hoverColor 0,0,0,0
+				venomStyle	1
+				cvar    "r_brightness"
+				low			.5
+				high		2
+				step		.1
+				
+				onPadEnter {
+					transition "BrightnessVideoText::forecolor" "1 1 1 1" "0 0 0 1" "100";
+					resetTime "OptionBar1H" "0";
+				}
+				
+				onPadExit {
+					transition "BrightnessVideoText::forecolor" "0 0 0 1" "1 1 1 1" "100";
+					resetTime "OptionBar1H" "1000";
+				}
+				
+				onPadDown {
+					set "cmd" "play Venom_MenUp";
+					setFocus "VideoLimiter2";
+				}
+			
+				onAction {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimVideoOptionsOut" "0";
+				}
+
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimVideoOptionsOut" "0";
+				}
+				
+				onPadLeft {
+					set "cmd" "play Venom_LRSelect";
+				}
+				
+				onPadRight {
+					set "cmd" "play Venom_LRSelect";
+				}					
+			}
+			windowDef VideoFront1L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoFront1M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoFront1R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_right"
+				matcolor	1,1,1,0
+			}
+		}
+		windowDef VideoSlider2
+		{
+			rect	490,355,168,32
+			visible	1
+			noTime 1
+			
+			onTime 1
+			{
+				transition "VideoBack2L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoBack2M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoBack2R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoScroller2::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoLimiter2::forecolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoLimiter2::hovercolor" "0 0 0 0" "0 0 0 .85" "500";
+				transition "VideoFront2L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoFront2M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VideoFront2R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				set "noTime" "1";
+			}
+			
+			onTime 1001
+			{
+				transition "VideoBack2L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoBack2M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoBack2R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoScroller2::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoLimiter2::forecolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoLimiter2::hovercolor" "0 0 0 .85" "0 0 0 0" "500";
+				transition "VideoFront2L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoFront2M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VideoFront2R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				set "noTime" "1";
+			}
+
+			windowDef VideoBack2L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoBack2M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoBack2R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_right"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoScroller2
+			{
+				rect	8,7,140,16
+				visible	1
+				background	"guis/assets/hawk4/soundwave_scroller2"
+				matcolor	1,1,1,0
+			}
+			sliderDef VideoLimiter2
+			{
+				rect	8,9,140,12
+				visible	1
+				foreColor 1,1,1,1
+				hoverColor 0,0,0,1
+				venomStyle	1
+				cvar    "r_gamma"
+				low			.5
+				high		2
+				step		.1
+
+				onPadEnter {
+					transition "GammaVideoText::forecolor" "1 1 1 1" "0 0 0 1" "100";
+					resetTime "OptionBar2H" "0";
+				}
+				
+				onPadExit {
+					transition "GammaVideoText::forecolor" "0 0 0 1" "1 1 1 1" "100";
+					resetTime "OptionBar2H" "1000";
+				}
+
+				onPadUp {
+					set "cmd" "play Venom_MenUp";
+					setFocus "VideoLimiter1";
+				}
+				
+				onPadDown {
+					set "cmd" "play Venom_MenUp";
+					setFocus "ResetVideoToDefaults";
+				}
+			
+				onAction {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimVideoOptionsOut" "0";
+				}
+			
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimVideoOptionsOut" "0";
+				}
+				
+				onPadLeft {
+					set "cmd" "play Venom_LRSelect";
+				}
+				
+				onPadRight {
+					set "cmd" "play Venom_LRSelect";
+				}					
+			}
+			windowDef VideoFront2L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoFront2M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VideoFront2R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_right"
+				matcolor	1,1,1,0
+			}
+		}
+	}
+	windowDef SoundOptionsMenu
+	{
+		rect	106,0,853,480
+		visible	0
+
+		windowDef SoundOptionsMenuIn
+		{
+			rect 0,0,1,1
+			visible	1
+			noTime	1
+			
+			onTime 1 {
+				set "OptionBar1::rect"  "86 160 688 40";
+				set "OptionBar1M::rect" "40 0 600 40";
+				set "OptionBar1R::rect" "640 0 40 40";
+				set "OptionBar2::rect"  "86 200 688 40";
+				set "OptionBar2M::rect" "40 0 600 40";
+				set "OptionBar2R::rect" "640 0 40 40";
+				set "OptionBar3::rect"  "86 240 688 40";
+				set "OptionBar3M::rect" "40 0 600 40";
+				set "OptionBar3R::rect" "640 0 40 40";
+				set "OptionBar4::rect"  "236 280 688 40";
+				set "OptionBar4M::rect" "40 0 300 40";
+				set "OptionBar4R::rect" "340 0 40 40";
+				set "OptionBar1H::rect"  "0 0 688 40";
+				set "OptionBar1MH::rect" "40 0 600 40";
+				set "OptionBar1RH::rect" "640 0 40 40";
+				set "OptionBar2H::rect"  "0 0 688 40";
+				set "OptionBar2MH::rect" "40 0 600 40";
+				set "OptionBar2RH::rect" "640 0 40 40";
+				set "OptionBar3H::rect"  "0 0 688 40";
+				set "OptionBar3MH::rect" "40 0 600 40";
+				set "OptionBar3RH::rect" "640 0 40 40";
+				set "OptionBar4H::rect"  "0 0 688 40";
+				set "OptionBar4MH::rect" "40 0 300 40";
+				set "OptionBar4RH::rect" "340 0 40 40";
+				transition "OptionBar1L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar1M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar1R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar2R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar3R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar4L::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar4M::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "OptionBar4R::matcolor" "1 1 1 0" "1 1 1 1" "250";
+				set "OptionBars::visible" "1";
+				transition "SFXVolumeText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "MusicVolumeText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "SpeechVolumeText::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				transition "ResetToDefaults::forecolor" "1 1 1 0" "1 1 1 1" "250";
+				resetTime "VolumeSlider1" "0";
+				resetTime "VolumeSlider2" "0";
+				resetTime "VolumeSlider3" "0";
+				set "SoundOptionsMenu::visible" "1";
+			}
+			
+			onTime 250 {
+				setFocus "VolumeLimiter1";
+			}
+		}
+
+		windowDef SoundOptionsMenuOut
+		{
+			rect 0,0,1,1
+			visible	1
+			noTime	1
+			
+			onTime 1 {
+				setFocus "nullWindow";
+				transition "OptionBar1L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar1M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar1R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar2R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar3R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar4L::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar4M::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "OptionBar4R::matcolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "SFXVolumeText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "MusicVolumeText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "SpeechVolumeText::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				transition "ResetToDefaults::forecolor" "1 1 1 1" "1 1 1 0" "250";
+				resetTime "VolumeSlider1" "1000";
+				resetTime "VolumeSlider2" "1000";
+				resetTime "VolumeSlider3" "1000";
+			}
+			
+			onTime 250 {
+				set "OptionBars::visible" "0";
+				set "SoundOptionsMenu::visible" "0";
+			}
+		}
+		windowDef SFXVolumeText
+		{
+			rect	54,172,400,24
+			visible	1
+			forecolor	1,1,1,1
+			text	"#str_16080"
+			textscale	.5
+			font	"fonts/menu"
+		}
+		windowDef MusicVolumeText
+		{
+			rect	54,212,400,24
+			visible	1
+			forecolor	1,1,1,1
+			text	"#str_16081"
+			textscale	.5
+			font	"fonts/menu"
+		}
+		windowDef SpeechVolumeText
+		{
+			rect	54,252,400,24
+			visible	1
+			forecolor	1,1,1,1
+			text	"#str_16082"
+			textscale	.5
+			font	"fonts/menu"
+		}
+		windowDef ResetToDefaults
+		{
+			rect	54,292,527,24
+			visible	1
+			forecolor	1,1,1,1
+			text	"#str_16078"
+			textscale	.5
+			font	"fonts/menu"
+			textalign	1
+			
+			onPadEnter {
+				transition "ResetToDefaults::forecolor" "1 1 1 1" "0 0 0 1" "100";
+				resetTime "OptionBar4H" "0";
+			}
+			
+			onPadExit {
+				transition "ResetToDefaults::forecolor" "0 0 0 1" "1 1 1 1" "100";
+				resetTime "OptionBar4H" "1000";
+			}
+
+			onPadUp {
+				set "cmd" "play Venom_MenUp";
+				setFocus "VolumeLimiter3";
+			}
+			
+			onPadCancel {
+				set "cmd" "play Venom_Back";
+				resetTime "AnimSoundOptionsOut" "0";
+			}
+			
+			onAction {
+				set "cmd" "play Venom_Sel";
+				set "cmd" "venom_resetSoundVolumes";
+			}
+		}
+		windowDef VolumeSlider1
+		{
+			rect	434,165,168,32
+			visible	1
+			noTime 1
+			
+			onTime 1
+			{
+				transition "VolumeBack1L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeBack1M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeBack1R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeScroller1::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeLimiter1::forecolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeLimiter1::hovercolor" "0 0 0 0" "0 0 0 .85" "500";
+				transition "VolumeFront1L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeFront1M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeFront1R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				set "noTime" "1";
+			}
+			
+			onTime 1001
+			{
+				transition "VolumeBack1L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeBack1M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeBack1R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeScroller1::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeLimiter1::forecolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeLimiter1::hovercolor" "0 0 0 .85" "0 0 0 0" "500";
+				transition "VolumeFront1L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeFront1M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeFront1R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				set "noTime" "1";
+			}
+			
+			windowDef VolumeBack1L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeBack1M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeBack1R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_right"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeScroller1
+			{
+				rect	8,7,140,16
+				visible	1
+				background	"guis/assets/hawk4/soundwave_scroller"
+				matcolor	1,1,1,0
+				
+				onTime 1	{
+					transition "VolumeScroller1::rect" "8 7 140 16" "8 9 140 12" "150";
+				}
+				
+				onTime 150	{
+					transition "VolumeScroller1::rect" "8 9 140 12" "8 7 140 16" "150";
+				}
+				
+				onTime 300	{
+					transition "VolumeScroller1::rect" "8 7 140 16" "8 12 140 6" "150";
+				}
+				
+				onTime 450	{
+					transition "VolumeScroller1::rect" "8 12 140 6" "8 7 140 16" "150";
+				}
+				
+				onTime 600	{
+					transition "VolumeScroller1::rect" "8 7 140 16" "8 9 140 12" "150";
+				}
+				
+				onTime 750	{
+					transition "VolumeScroller1::rect" "8 9 140 12" "8 5 140 20" "150";
+				}
+				
+				onTime 900	{
+					transition "VolumeScroller1::rect" "8 5 140 20" "8 9 140 12" "150";
+				}
+				
+				onTime 1050	{
+					transition "VolumeScroller1::rect" "8 9 140 12" "8 7 140 16" "150";
+				}
+				
+				onTime 1200	{
+					transition "VolumeScroller1::rect" "8 7 140 16" "8 12 140 6" "150";
+				}
+				
+				onTime 1350	{
+					transition "VolumeScroller1::rect" "8 12 140 6" "8 7 140 16" "150";
+				}
+				
+				onTime 1500	{
+					resetTime "VolumeScroller1" "0";
+				}
+			}
+			sliderDef VolumeLimiter1
+			{
+				rect	8,9,140,12
+				visible	1
+				foreColor 1,1,1,0
+				hoverColor 0,0,0,0
+				venomStyle	1
+				cvar    "s_volume_db"
+				low			-64
+				high		-4
+				step		2
+				
+				onPadEnter {
+					transition "SFXVolumeText::forecolor" "1 1 1 1" "0 0 0 1" "100";
+					resetTime "OptionBar1H" "0";
+				}
+				
+				onPadExit {
+					transition "SFXVolumeText::forecolor" "0 0 0 1" "1 1 1 1" "100";
+					resetTime "OptionBar1H" "1000";
+				}
+				
+				onPadDown {
+					set "cmd" "play Venom_MenUp";
+					setFocus "VolumeLimiter2";
+				}
+			
+				onAction {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimSoundOptionsOut" "0";
+				}
+
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimSoundOptionsOut" "0";
+				}
+				
+				onPadLeft {
+					set "cmd" "play Venom_LRSelect";
+				}
+				
+				onPadRight {
+					set "cmd" "play Venom_LRSelect";
+				}					
+			}
+			windowDef VolumeFront1L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeFront1M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeFront1R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_right"
+				matcolor	1,1,1,0
+			}
+		}
+		windowDef VolumeSlider2
+		{
+			rect	434,205,168,32
+			visible	1
+			noTime 1
+			
+			onTime 1
+			{
+				transition "VolumeBack2L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeBack2M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeBack2R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeScroller2::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeLimiter2::forecolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeLimiter2::hovercolor" "0 0 0 0" "0 0 0 .85" "500";
+				transition "VolumeFront2L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeFront2M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeFront2R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				set "noTime" "1";
+			}
+			
+			onTime 1001
+			{
+				transition "VolumeBack2L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeBack2M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeBack2R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeScroller2::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeLimiter2::forecolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeLimiter2::hovercolor" "0 0 0 .85" "0 0 0 0" "500";
+				transition "VolumeFront2L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeFront2M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeFront2R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				set "noTime" "1";
+			}
+
+			windowDef VolumeBack2L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeBack2M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeBack2R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_right"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeScroller2
+			{
+				rect	8,7,140,16
+				visible	1
+				background	"guis/assets/hawk4/soundwave_scroller2"
+				matcolor	1,1,1,0
+				
+				onTime 1	{
+					transition "VolumeScroller2::rect" "8 7 140 16" "8 12 140 6" "150";
+				}
+				
+				onTime 150	{
+					transition "VolumeScroller2::rect" "8 12 140 6" "8 7 140 16" "150";
+				}
+				
+				onTime 300	{
+					transition "VolumeScroller2::rect" "8 7 140 16" "8 9 140 12" "150";
+				}
+				
+				onTime 450	{
+					transition "VolumeScroller2::rect" "8 9 140 12" "8 5 140 20" "150";
+				}
+				
+				onTime 600	{
+					transition "VolumeScroller2::rect" "8 5 140 20" "8 9 140 12" "150";
+				}
+				
+				onTime 750	{
+					transition "VolumeScroller2::rect" "8 9 140 12" "8 7 140 16" "150";
+				}
+				
+				onTime 900	{
+					transition "VolumeScroller2::rect" "8 7 140 16" "8 9 140 12" "150";
+				}
+				
+				onTime 1050	{
+					transition "VolumeScroller2::rect" "8 9 140 12" "8 7 140 16" "150";
+				}
+				
+				onTime 1200	{
+					transition "VolumeScroller2::rect" "8 7 140 16" "8 12 140 6" "150";
+				}
+				
+				onTime 1350	{
+					transition "VolumeScroller2::rect" "8 12 140 6" "8 7 140 16" "150";
+				}
+				
+				onTime 1500	{
+					resetTime "VolumeScroller2" "0";
+				}
+			}
+			sliderDef VolumeLimiter2
+			{
+				rect	8,9,140,12
+				visible	1
+				foreColor 1,1,1,1
+				hoverColor 0,0,0,1
+				venomStyle	1
+				cvar    "s_Musicvolume_dB"
+				low			-64
+				high		-4
+				step		2
+
+				onPadEnter {
+					transition "MusicVolumeText::forecolor" "1 1 1 1" "0 0 0 1" "100";
+					resetTime "OptionBar2H" "0";
+				}
+				
+				onPadExit {
+					transition "MusicVolumeText::forecolor" "0 0 0 1" "1 1 1 1" "100";
+					resetTime "OptionBar2H" "1000";
+				}
+
+				onPadUp {
+					set "cmd" "play Venom_MenUp";
+					setFocus "VolumeLimiter1";
+				}
+				
+				onPadDown {
+					set "cmd" "play Venom_MenUp";
+					setFocus "VolumeLimiter3";
+				}
+			
+				onAction {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimSoundOptionsOut" "0";
+				}
+			
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimSoundOptionsOut" "0";
+				}
+			}
+			windowDef VolumeFront2L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeFront2M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeFront2R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_right"
+				matcolor	1,1,1,0
+			}
+		}
+		windowDef VolumeSlider3
+		{
+			rect	434,245,168,32
+			visible	1
+			noTime 1
+			
+			onTime 1
+			{
+				transition "VolumeBack3L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeBack3M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeBack3R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeScroller3::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeLimiter3::forecolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeLimiter3::hovercolor" "0 0 0 0" "0 0 0 .85" "500";
+				transition "VolumeFront3L::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeFront3M::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				transition "VolumeFront3R::matcolor" "1 1 1 0" "1 1 1 1" "500";
+				set "noTime" "1";
+			}
+			
+			onTime 1001
+			{
+				transition "VolumeBack3L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeBack3M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeBack3R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeScroller3::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeLimiter3::forecolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeLimiter3::hovercolor" "0 0 0 .85" "0 0 0 0" "500";
+				transition "VolumeFront3L::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeFront3M::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				transition "VolumeFront3R::matcolor" "1 1 1 1" "1 1 1 0" "500";
+				set "noTime" "1";
+			}
+
+			windowDef VolumeBack3L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeBack3M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeBack3R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundbar_right"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeScroller3
+			{
+				rect	8,7,140,16
+				visible	1
+				background	"guis/assets/hawk4/soundwave_scroller3"
+				matcolor	1,1,1,0
+				
+				onTime 1	{
+					transition "VolumeScroller3::rect" "8 7 140 16" "8 9 140 12" "150";
+				}
+				
+				onTime 150	{
+					transition "VolumeScroller3::rect" "8 9 140 12" "8 7 140 16" "150";
+				}
+				
+				onTime 300	{
+					transition "VolumeScroller3::rect" "8 7 140 16" "8 9 140 12" "150";
+				}
+				
+				onTime 450	{
+					transition "VolumeScroller3::rect" "8 9 140 12" "8 5 140 20" "150";
+				}
+				
+				onTime 600	{
+					transition "VolumeScroller3::rect" "8 7 140 16" "8 12 140 6" "150";
+				}
+				
+				onTime 750	{
+					transition "VolumeScroller3::rect" "8 12 140 6" "8 7 140 16" "150";
+				}
+				
+				onTime 900	{
+					transition "VolumeScroller3::rect" "8 7 140 16" "8 12 140 6" "150";
+				}
+				
+				onTime 1050	{
+					transition "VolumeScroller3::rect" "8 12 140 6" "8 7 140 16" "150";
+				}
+				
+				onTime 1200	{
+					transition "VolumeScroller3::rect" "8 5 140 20" "8 9 140 12" "150";
+				}
+				
+				onTime 1350	{
+					transition "VolumeScroller3::rect" "8 9 140 12" "8 7 140 16" "150";
+				}
+				
+				onTime 1500	{
+					resetTime "VolumeScroller3" "0";
+				}
+			}
+			sliderDef VolumeLimiter3
+			{
+				rect	8,9,140,12
+				visible	1
+				foreColor 1,1,1,1
+				hoverColor 0,0,0,1
+				venomStyle	1
+				cvar    "s_Speechvolume_dB"
+				low			-64
+				high		-4
+				step		2
+
+				onPadEnter {
+					transition "SpeechVolumeText::forecolor" "1 1 1 1" "0 0 0 1" "100";
+					resetTime "OptionBar3H" "0";
+				}
+				
+				onPadExit {
+					transition "SpeechVolumeText::forecolor" "0 0 0 1" "1 1 1 1" "100";
+					resetTime "OptionBar3H" "1000";
+				}
+
+				onPadUp {
+					set "cmd" "play Venom_MenUp";
+					setFocus "VolumeLimiter2";
+				}
+				
+				onPadDown {
+					set "cmd" "play Venom_MenUp";
+					setFocus "ResetToDefaults";
+				}
+			
+				onAction {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimSoundOptionsOut" "0";
+				}
+			
+				onPadCancel {
+					set "cmd" "play Venom_Back";
+					resetTime "AnimSoundOptionsOut" "0";
+				}
+				
+				onPadLeft {
+					set "cmd" "play2 Venom_VoxTest";
+				}
+				
+				onPadRight {
+					set "cmd" "play2 Venom_VoxTest";
+				}					
+			}
+			windowDef VolumeFront3L
+			{
+				rect	0,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_left"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeFront3M
+			{
+				rect	24,2,112,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_mid"
+				matcolor	1,1,1,0
+			}
+			windowDef VolumeFront3R
+			{
+				rect	136,2,24,24
+				visible	1
+				background	"guis/assets/hawk4/soundshad_right"
+				matcolor	1,1,1,0
+			}
+		}
+	}
+	windowDef Fadeout
+	{
+		rect	0,0,853,480
+		visible	1
+		backcolor	0,0,0,0
+		noEvents	1
+	}
+	windowDef NullWindow
+	{
+		rect	0,0,10,10
+		visible	1
+		noevents	1
+
+		onAction {
+			setFocus "NullWindow";
+		}
+	}
+}
+

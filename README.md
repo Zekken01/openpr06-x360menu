@@ -12,11 +12,15 @@ intro, the talon main menu, and every screen behind it.
 - **System Link:** LAN games: join list, create match, player settings.
 - **Xbox Live:** openPR06's internet play: Quick Match, Custom Match,
   Create Match.
+- **In-match multiplayer menu:** the 360's pause menu with its player list
+  (kills and deaths, both teams in Team DM), Y to change team, the options
+  pages, and Quit Game.
 - **Loading screens** with the 360's level art and tips.
 - **For PC:** EXIT GAME and a MODS box on the main menu, mouse support, any
   screen shape (16:9 with black bars on wider screens).
 
-In-game multiplayer keeps openPR06's own scoreboard and menus.
+The scoreboard (Tab), chat and HUD stay openPR06's. Deaths are counted from
+the moment you join, so a late joiner sees other players' deaths since then.
 
 ![Main menu](docs/screenshots/main-menu.jpg)
 
